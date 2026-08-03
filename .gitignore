@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode build products and per-user state
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Swift Package Manager build artifacts
+.build/
+.swiftpm/
+
+# Logs and generated reports
+*.log
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
