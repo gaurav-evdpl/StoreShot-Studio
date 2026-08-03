@@ -1,0 +1,507 @@
+import SwiftUI
+
+enum AppPreferenceKeys {
+    static let enableSnapping = "enableSnapping"
+    static let enableAlignmentGuides = "enableAlignmentGuides"
+    static let enableHaptics = "enableHaptics"
+    static let defaultExportFormat = "defaultExportFormat"
+}
+
+// MARK: - Settings View
+
+public struct SettingsView: View {
+    @AppStorage(AppPreferenceKeys.enableSnapping) private var enableSnapping = true
+    @AppStorage(AppPreferenceKeys.enableAlignmentGuides) private var enableAlignmentGuides = true
+    @AppStorage(AppPreferenceKeys.defaultExportFormat) private var defaultExportFormat = "PNG"
+    @AppStorage(AppPreferenceKeys.enableHaptics) private var enableHaptics = true
+
+    @State private var storageUsageBytes: Int64 = 0
+    @State private var isCalculatingStorage = false
+
+    public init() {}
+
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+            ?? "1.0"
+    }
+
+    private var buildNumber: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+            ?? "1"
+    }
+
+    private var storageUsageDescription: String {
+        ByteCountFormatter.string(
+            fromByteCount: storageUsageBytes,
+            countStyle: .file
+        )
+    }
+
+    public var body: some View {
+        NavigationStack {
+            ZStack {
+                SettingsDashboardBackground()
+
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 20) {
+                        SettingsDashboardHeader()
+
+                        SettingsAppHero()
+
+                        SettingsSectionHeader(
+                            title: "Editor Workspace",
+                            subtitle: "Precision and interaction preferences"
+                        )
+
+                        SettingsSurfaceCard {
+                            SettingsToggleRow(
+                                icon: "scope",
+                                title: "Canvas Snapping",
+                                subtitle: "Snap elements to the canvas and nearby objects",
+                                isOn: $enableSnapping
+                            )
+
+                            SettingsDivider()
+
+                            SettingsToggleRow(
+                                icon: "ruler",
+                                title: "Alignment Guides",
+                                subtitle: "Show guide lines while moving elements",
+                                isOn: $enableAlignmentGuides
+                            )
+
+                            SettingsDivider()
+
+                            SettingsToggleRow(
+                                icon: "hand.tap",
+                                title: "Haptic Feedback",
+                                subtitle: "Feel a light tap when an element snaps",
+                                isOn: $enableHaptics
+                            )
+                        }
+
+                        SettingsSectionHeader(
+                            title: "Export Defaults",
+                            subtitle: "Applied when a new export begins"
+                        )
+
+                        ExportPreferenceCard(defaultExportFormat: $defaultExportFormat)
+
+                        SettingsSectionHeader(
+                            title: "Storage & App",
+                            subtitle: "Local project data and app information"
+                        )
+
+                        StorageInformationCard(
+                            storageUsage: storageUsageDescription,
+                            isCalculatingStorage: isCalculatingStorage,
+                            version: appVersion,
+                            buildNumber: buildNumber,
+                            onRefresh: {
+                                Task {
+                                    await refreshStorageUsage()
+                                }
+                            }
+                        )
+
+                        ResetPreferencesButton(onReset: resetPreferences)
+                    }
+                    .padding(.horizontal, DesignTokens.Spacing.containerMargin)
+                    .padding(.top, 8)
+                    .padding(.bottom, 84)
+                }
+                .scrollIndicators(.hidden)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .task {
+                await refreshStorageUsage()
+            }
+        }
+    }
+
+    private func resetPreferences() {
+        enableSnapping = true
+        enableAlignmentGuides = true
+        enableHaptics = true
+        defaultExportFormat = "PNG"
+    }
+
+    @MainActor
+    private func refreshStorageUsage() async {
+        guard !isCalculatingStorage else { return }
+        isCalculatingStorage = true
+        storageUsageBytes = await Task.detached(priority: .utility) {
+            ProjectFileStore().calculateTotalStorageSize()
+        }.value
+        isCalculatingStorage = false
+    }
+}
+
+// MARK: - Header and App Summary
+
+private struct SettingsDashboardHeader: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Settings")
+                .font(DesignTokens.Typography.displayLg)
+                .foregroundColor(DesignTokens.Colors.onBackground)
+
+            Text("Personalize your creative workspace")
+                .font(DesignTokens.Typography.bodyMd)
+                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.78))
+        }
+    }
+}
+
+private struct SettingsAppHero: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            Image("SplashIcon")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 64, height: 64)
+                .clipShape(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                }
+                .appShadow(DesignTokens.Shadows.cardShadow)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text("StoreShot Studio")
+                    .font(DesignTokens.Typography.headlineSm)
+                    .foregroundColor(DesignTokens.Colors.onBackground)
+
+                Text("Professional store screenshots, built locally.")
+                    .font(DesignTokens.Typography.bodyMd)
+                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .lineLimit(2)
+
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .background(
+            LinearGradient(
+                colors: [
+                    DesignTokens.Colors.primaryContainer.opacity(0.24),
+                    DesignTokens.Colors.surfaceContainerHigh.opacity(0.84)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.xl2))
+        .overlay {
+            RoundedRectangle(cornerRadius: DesignTokens.Radii.xl2)
+                .strokeBorder(
+                    DesignTokens.Colors.primary.opacity(0.28),
+                    lineWidth: 1
+                )
+        }
+    }
+}
+
+// MARK: - Settings Sections
+
+private struct SettingsSectionHeader: View {
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(DesignTokens.Typography.headlineSm)
+                .foregroundColor(DesignTokens.Colors.onBackground)
+
+            Text(subtitle)
+                .font(DesignTokens.Typography.labelMd)
+                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
+        }
+    }
+}
+
+private struct SettingsSurfaceCard<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content
+        }
+        .padding(.horizontal, 16)
+        .background(DesignTokens.Colors.surfaceContainerLow)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.xl))
+        .overlay {
+            RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
+                .strokeBorder(
+                    DesignTokens.Colors.outlineVariant.opacity(0.56),
+                    lineWidth: 0.8
+                )
+        }
+    }
+}
+
+private struct SettingsToggleRow: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(spacing: 13) {
+            SettingsIconWell(systemName: icon)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(DesignTokens.Colors.onBackground)
+
+                Text(subtitle)
+                    .font(DesignTokens.Typography.labelSm)
+                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                    .lineLimit(2)
+            }
+
+            Spacer(minLength: 10)
+
+            Toggle("", isOn: $isOn)
+                .labelsHidden()
+                .tint(DesignTokens.Colors.primaryContainer)
+        }
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+    }
+}
+
+private struct ExportPreferenceCard: View {
+    @Binding var defaultExportFormat: String
+
+    var body: some View {
+        SettingsSurfaceCard {
+            HStack(spacing: 13) {
+                SettingsIconWell(systemName: "square.and.arrow.up")
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Default Format")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundColor(DesignTokens.Colors.onBackground)
+
+                    Text("Used as the initial choice for every new export")
+                        .font(DesignTokens.Typography.labelSm)
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                        .lineLimit(2)
+                }
+
+                Spacer(minLength: 8)
+
+                Picker("Default Format", selection: $defaultExportFormat) {
+                    Text("PNG").tag("PNG")
+                    Text("JPEG").tag("JPEG")
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .tint(DesignTokens.Colors.primary)
+            }
+            .padding(.vertical, 14)
+        }
+    }
+}
+
+private struct StorageInformationCard: View {
+    let storageUsage: String
+    let isCalculatingStorage: Bool
+    let version: String
+    let buildNumber: String
+    let onRefresh: () -> Void
+
+    var body: some View {
+        SettingsSurfaceCard {
+            HStack(spacing: 13) {
+                SettingsIconWell(systemName: "internaldrive")
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Local Storage")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundColor(DesignTokens.Colors.onBackground)
+
+                    Text("Projects, imported images, and previews")
+                        .font(DesignTokens.Typography.labelSm)
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                }
+
+                Spacer(minLength: 8)
+
+                Text(isCalculatingStorage ? "Calculating…" : storageUsage)
+                    .font(DesignTokens.Typography.labelMd)
+                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+            }
+            .padding(.vertical, 14)
+
+            SettingsDivider()
+
+            Button(action: onRefresh) {
+                HStack(spacing: 13) {
+                    SettingsIconWell(systemName: "arrow.clockwise")
+
+                    Text("Refresh Storage Usage")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundColor(DesignTokens.Colors.onBackground)
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.58))
+                }
+                .padding(.vertical, 12)
+            }
+            .buttonStyle(.plain)
+            .disabled(isCalculatingStorage)
+
+            SettingsDivider()
+
+            HStack(spacing: 13) {
+                SettingsIconWell(systemName: "info.circle")
+
+                Text("App Version")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(DesignTokens.Colors.onBackground)
+
+                Spacer()
+
+                Text("\(version) (Build \(buildNumber))")
+                    .font(DesignTokens.Typography.labelMd)
+                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+            }
+            .padding(.vertical, 14)
+        }
+    }
+}
+
+private struct ResetPreferencesButton: View {
+    let onReset: () -> Void
+
+    var body: some View {
+        Button(action: onReset) {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.counterclockwise")
+                Text("Reset Editor & Export Defaults")
+                Spacer()
+            }
+            .font(.system(size: 14, weight: .medium))
+            .foregroundColor(DesignTokens.Colors.error)
+            .padding(.horizontal, 16)
+            .frame(height: 50)
+            .background(DesignTokens.Colors.errorContainer.opacity(0.16))
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.xl))
+            .overlay {
+                RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
+                    .strokeBorder(
+                        DesignTokens.Colors.error.opacity(0.2),
+                        lineWidth: 0.8
+                    )
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Restores snapping, guides, haptics, and export format defaults")
+    }
+}
+
+private struct SettingsIconWell: View {
+    let systemName: String
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundColor(DesignTokens.Colors.primary)
+            .frame(width: 38, height: 38)
+            .background(DesignTokens.Colors.primaryContainer.opacity(0.16))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .accessibilityHidden(true)
+    }
+}
+
+private struct SettingsDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(DesignTokens.Colors.outlineVariant.opacity(0.52))
+            .frame(height: 0.8)
+            .padding(.leading, 51)
+    }
+}
+
+// MARK: - Visual Foundation
+
+private struct SettingsDashboardBackground: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    DesignTokens.Colors.surfaceContainerLowest,
+                    DesignTokens.Colors.background
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+
+            RadialGradient(
+                colors: [
+                    DesignTokens.Colors.primaryContainer.opacity(0.14),
+                    Color.clear
+                ],
+                center: .topTrailing,
+                startRadius: 18,
+                endRadius: 350
+            )
+        }
+        .ignoresSafeArea()
+    }
+}
+
+private struct SettingsLiquidGlassModifier: ViewModifier {
+    let tint: Color
+    let cornerRadius: CGFloat
+    let interactive: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            content
+                .glassEffect(
+                    .regular.tint(tint).interactive(interactive),
+                    in: .rect(cornerRadius: cornerRadius)
+                )
+        } else {
+            content.glassSurface(.regular, cornerRadius: cornerRadius)
+        }
+        #else
+        content.glassSurface(.regular, cornerRadius: cornerRadius)
+        #endif
+    }
+}
+
+private extension View {
+    func settingsLiquidGlass(
+        tint: Color,
+        cornerRadius: CGFloat,
+        interactive: Bool
+    ) -> some View {
+        modifier(
+            SettingsLiquidGlassModifier(
+                tint: tint,
+                cornerRadius: cornerRadius,
+                interactive: interactive
+            )
+        )
+    }
+}

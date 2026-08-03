@@ -1,0 +1,79 @@
+# StoreShot Studio
+
+StoreShot Studio is a native SwiftUI iOS app for creating polished screenshots for App Store, Google Play, and custom marketplace listings. Create multi-page screenshot sets, arrange text and visual elements on a device-sized canvas, then export finished images locally.
+
+## Highlights
+
+- Create, rename, duplicate, pin, search, sort, and delete screenshot projects.
+- Start from professionally designed templates or a blank project.
+- Choose canvas presets for iPhone, iPad, Mac App Store, Apple Watch, Android phones, and Android tablets.
+- Build multi-page screenshot sets and reorder pages in the editor.
+- Import images from the photo library and add text, frames, backgrounds, cards, decorations, and other elements.
+- Customize solid and linear-gradient backgrounds, opacity, alignment, snapping, and guides.
+- Undo and redo canvas edits.
+- Render PNG or JPEG exports locally, save exports to Photos, and receive a local confirmation notification after saving.
+- Keep project data and exports in the app sandbox; no backend is required.
+
+## Requirements
+
+- macOS with the latest Xcode compatible with iOS 18.6.
+- iOS 18.6+ deployment target.
+- An iPhone Simulator or a signed physical iPhone for running the app.
+
+## Getting started
+
+1. Open [StoreShotStudio.xcodeproj](StoreShotStudio.xcodeproj) in Xcode.
+2. Allow Xcode to resolve the Swift package dependencies.
+3. Select the `StoreShotStudio` scheme and an iPhone simulator.
+4. Press **Run**.
+
+The app uses Swift Package Manager to fetch [Lottie](https://github.com/airbnb/lottie-spm) for export animations. Xcode resolves it automatically.
+
+### Build from Terminal
+
+```bash
+xcodebuild \
+  -project StoreShotStudio.xcodeproj \
+  -scheme StoreShotStudio \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  build
+```
+
+### Run tests
+
+```bash
+xcodebuild \
+  -project StoreShotStudio.xcodeproj \
+  -scheme StoreShotStudio \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  test
+```
+
+If that simulator name is unavailable on your machine, choose any installed iPhone simulator in Xcode or update the destination value.
+
+## Project structure
+
+```text
+StoreShotStudio/
+├── App/             App entry point, routing, and shared environment
+├── Data/            Persistence, file storage, templates, and repositories
+├── DesignSystem/    Color tokens, glass surfaces, and shared components
+├── Domain/          Project, page, canvas, preset, and element models
+├── Features/        Projects, templates, editor, import, export, and settings UI
+├── Resources/       Animations, tab artwork, and the AppIcon asset catalog
+└── Services/        Rendering, importing, exporting, notifications, undo, and thumbnails
+```
+
+## Privacy and permissions
+
+StoreShot Studio requests Photos add-only permission only when you choose to save exported screenshots to Photos. Projects, imported assets, and exports are stored locally on the device.
+
+## App icon
+
+The current app icon and splash artwork are stored in the Xcode asset catalog:
+
+`StoreShotStudio/Resources/Assets.xcassets/AppIcon.appiconset`
+
+## License
+
+This repository does not currently include a license file. Add one before distributing the source code publicly.

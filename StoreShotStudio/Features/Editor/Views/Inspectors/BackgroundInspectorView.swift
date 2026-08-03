@@ -1,0 +1,387 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+// MARK: - Background Inspector View
+
+public struct BackgroundInspectorView: View {
+    @Binding public var background: BackgroundDefinition
+    public let onApplyToAll: () -> Void
+    
+    @State private var selectedHue: Double = 0.7 // Default ~purple
+    @State private var selectedSat: Double = 0.6
+    @State private var selectedBright: Double = 0.9
+    @State private var selectedOpacity: Double = 1.0
+    @State private var activeColorTarget: ColorTarget = .primary
+    
+    private enum ColorTarget {
+        case primary, secondary
+    }
+    
+    private let presetHexes = [
+        "#13121b", "#6c5ce7", "#00d2ff", "#ffb1c8",
+        "#201f27", "#0e0d15", "#4cd964", "#ffffff",
+        "#ff4757", "#ffa502", "#eccc68", "#70a1ff"
+    ]
+    
+    public init(background: Binding<BackgroundDefinition>, onApplyToAll: @escaping () -> Void) {
+        self._background = background
+        self.onApplyToAll = onApplyToAll
+    }
+    
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                Text("Background Style")
+                    .font(DesignTokens.Typography.headlineSm)
+                    .foregroundColor(DesignTokens.Colors.onBackground)
+                
+                // Solid vs Gradient Style Pills
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    Button {
+                        background.style = .solid
+                        activeColorTarget = .primary
+                        synchronizePickerWithActiveColor()
+                    } label: {
+                        Text("Solid")
+                            .font(DesignTokens.Typography.labelMd)
+                            .foregroundColor(background.style == .solid ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 16)
+                            .background(background.style == .solid ? DesignTokens.Colors.primaryContainer : DesignTokens.Colors.surfaceContainerLow)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    
+                    Button {
+                        background.style = .linearGradient
+                        if background.secondaryColorHex == nil {
+                            background.secondaryColorHex = "#00d2ff"
+                        }
+                    } label: {
+                        Text("Linear Gradient")
+                            .font(DesignTokens.Typography.labelMd)
+                            .foregroundColor(background.style == .linearGradient ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 16)
+                            .background(background.style == .linearGradient ? DesignTokens.Colors.primaryContainer : DesignTokens.Colors.surfaceContainerLow)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                
+                // Color Target Toggle for Gradients
+                if background.style == .linearGradient {
+                    HStack(spacing: DesignTokens.Spacing.md) {
+                        Button {
+                            activeColorTarget = .primary
+                            synchronizePickerWithActiveColor()
+                        } label: {
+                            HStack {
+                                Circle()
+                                    .fill(Color(hex: UInt(background.primaryColorHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7))
+                                    .frame(width: 18, height: 18)
+                                Text("Primary")
+                                    .font(DesignTokens.Typography.labelMd)
+                            }
+                            .foregroundColor(activeColorTarget == .primary ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 12)
+                            .background(activeColorTarget == .primary ? DesignTokens.Colors.surfaceContainerHighest : Color.clear)
+                            .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        
+                        Button {
+                            activeColorTarget = .secondary
+                            synchronizePickerWithActiveColor()
+                        } label: {
+                            HStack {
+                                Circle()
+                                    .fill(Color(hex: UInt((background.secondaryColorHex ?? "00d2ff").replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x00d2ff))
+                                    .frame(width: 18, height: 18)
+                                Text("Secondary")
+                                    .font(DesignTokens.Typography.labelMd)
+                            }
+                            .foregroundColor(activeColorTarget == .secondary ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 12)
+                            .background(activeColorTarget == .secondary ? DesignTokens.Colors.surfaceContainerHighest : Color.clear)
+                            .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                
+                // 1. Large 2D Saturation & Brightness Color Area
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    Text("Custom Color (2D Saturation & Brightness)")
+                        .font(DesignTokens.Typography.labelSm)
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    
+                    GeometryReader { geo in
+                        let w = geo.size.width
+                        let h = geo.size.height
+                        let thumbX = selectedSat * w
+                        let thumbY = (1.0 - selectedBright) * h
+                        
+                        ZStack {
+                            // Base Hue Fill
+                            Rectangle()
+                                .fill(Color(hue: selectedHue, saturation: 1.0, brightness: 1.0))
+                            
+                            // Horizontal White Overlay (Saturation)
+                            Rectangle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.white, Color.white.opacity(0)],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                            
+                            // Vertical Black Overlay (Brightness)
+                            Rectangle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.black.opacity(0), Color.black],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            
+                            // Draggable Thumb Indicator
+                            Circle()
+                                .strokeBorder(Color.white, lineWidth: 2.5)
+                                .background(Circle().fill(Color(hue: selectedHue, saturation: selectedSat, brightness: selectedBright)))
+                                .frame(width: 24, height: 24)
+                                .shadow(radius: 4)
+                                .position(x: thumbX, y: thumbY)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.lg))
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { val in
+                                    let newSat = min(1.0, max(0.0, Double(val.location.x / w)))
+                                    let newBright = min(1.0, max(0.0, Double(1.0 - (val.location.y / h))))
+                                    selectedSat = newSat
+                                    selectedBright = newBright
+                                    applyCurrentColor()
+                                }
+                        )
+                    }
+                    .frame(height: 160)
+                }
+                
+                // 2. Horizontal Hue Spectrum Slider
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    Text("Hue Spectrum")
+                        .font(DesignTokens.Typography.labelSm)
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    
+                    GeometryReader { geo in
+                        let w = geo.size.width
+                        let thumbX = selectedHue * w
+                        
+                        ZStack(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [
+                                            Color(hue: 0.0, saturation: 1, brightness: 1),
+                                            Color(hue: 0.17, saturation: 1, brightness: 1),
+                                            Color(hue: 0.33, saturation: 1, brightness: 1),
+                                            Color(hue: 0.50, saturation: 1, brightness: 1),
+                                            Color(hue: 0.67, saturation: 1, brightness: 1),
+                                            Color(hue: 0.83, saturation: 1, brightness: 1),
+                                            Color(hue: 1.0, saturation: 1, brightness: 1)
+                                        ],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                            
+                            Circle()
+                                .strokeBorder(Color.white, lineWidth: 2)
+                                .background(Circle().fill(Color(hue: selectedHue, saturation: 1.0, brightness: 1.0)))
+                                .frame(width: 22, height: 22)
+                                .shadow(radius: 2)
+                                .position(x: thumbX, y: geo.size.height / 2.0)
+                        }
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { val in
+                                    let newHue = min(1.0, max(0.0, Double(val.location.x / w)))
+                                    selectedHue = newHue
+                                    applyCurrentColor()
+                                }
+                        )
+                    }
+                    .frame(height: 24)
+                }
+                
+                // 3. Opacity Slider with Checkerboard Pattern
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    HStack {
+                        Text("Opacity")
+                            .font(DesignTokens.Typography.labelSm)
+                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        Spacer()
+                        Text("\(Int(selectedOpacity * 100))%")
+                            .font(DesignTokens.Typography.labelSm)
+                            .foregroundColor(DesignTokens.Colors.primary)
+                    }
+                    
+                    ZStack {
+                        // Checkerboard Grid Background
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.white.opacity(0.1))
+                            .overlay(
+                                Image(systemName: "square.grid.2x2")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(Color.white.opacity(0.3))
+                            )
+                        
+                        Slider(
+                            value: $selectedOpacity,
+                            in: 0.0...1.0,
+                            step: 0.02
+                        )
+                        .tint(DesignTokens.Colors.primary)
+                        .onChange(of: selectedOpacity) {
+                            applyCurrentColor()
+                        }
+                    }
+                    .frame(height: 32)
+                }
+                
+                // 4. Quick Palette Preset Swatches
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    Text("Palette Presets")
+                        .font(DesignTokens.Typography.labelSm)
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
+                        ForEach(presetHexes, id: \.self) { hex in
+                            Circle()
+                                .fill(Color(hex: UInt(hex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x13121b))
+                                .frame(width: 32, height: 32)
+                                .overlay(
+                                    Circle()
+                                        .strokeBorder(Color.white.opacity(0.3), lineWidth: 1)
+                                )
+                                .onTapGesture {
+                                    if activeColorTarget == .primary || background.style == .solid {
+                                        background.primaryColorHex = hex
+                                    } else {
+                                        background.secondaryColorHex = hex
+                                    }
+                                    synchronizePickerWithActiveColor()
+                                }
+                        }
+                    }
+                }
+                
+                Spacer(minLength: 20)
+                
+                Button("Apply to All Pages", action: onApplyToAll)
+                    .font(DesignTokens.Typography.labelMd)
+                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(DesignTokens.Colors.primaryContainer)
+                    .clipShape(Capsule())
+                    .appShadow(DesignTokens.Shadows.primaryGlow)
+            }
+            .padding(DesignTokens.Spacing.lg)
+        }
+        .onAppear {
+            synchronizePickerWithActiveColor()
+        }
+        .onChange(of: background) {
+            synchronizePickerWithActiveColor()
+        }
+    }
+
+    private func synchronizePickerWithActiveColor() {
+        let hex: String
+        if activeColorTarget == .secondary, background.style == .linearGradient {
+            hex = background.secondaryColorHex ?? "#00d2ff"
+        } else {
+            hex = background.primaryColorHex
+        }
+
+        guard let components = hsbComponents(from: hex) else { return }
+        selectedHue = components.hue
+        selectedSat = components.saturation
+        selectedBright = components.brightness
+        selectedOpacity = components.opacity
+    }
+
+    private func hsbComponents(
+        from hex: String
+    ) -> (hue: Double, saturation: Double, brightness: Double, opacity: Double)? {
+        let cleanedHex = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "#", with: "")
+        guard cleanedHex.count == 6 || cleanedHex.count == 8,
+              let value = UInt64(cleanedHex, radix: 16)
+        else {
+            return nil
+        }
+
+        let hasAlpha = cleanedHex.count == 8
+        let redShift = hasAlpha ? 24 : 16
+        let greenShift = hasAlpha ? 16 : 8
+        let blueShift = hasAlpha ? 8 : 0
+        let red = Double((value >> redShift) & 0xFF) / 255
+        let green = Double((value >> greenShift) & 0xFF) / 255
+        let blue = Double((value >> blueShift) & 0xFF) / 255
+        let opacity = hasAlpha ? Double(value & 0xFF) / 255 : 1
+
+        let maximum = max(red, green, blue)
+        let minimum = min(red, green, blue)
+        let delta = maximum - minimum
+        let saturation = maximum == 0 ? 0 : delta / maximum
+        let hue: Double
+
+        if delta == 0 {
+            hue = 0
+        } else if maximum == red {
+            let rawHue = ((green - blue) / delta).truncatingRemainder(dividingBy: 6) / 6
+            hue = rawHue < 0 ? rawHue + 1 : rawHue
+        } else if maximum == green {
+            hue = (((blue - red) / delta) + 2) / 6
+        } else {
+            hue = (((red - green) / delta) + 4) / 6
+        }
+
+        return (hue, saturation, maximum, opacity)
+    }
+    
+    private func applyCurrentColor() {
+        let hex = hexFromHSB(hue: selectedHue, saturation: selectedSat, brightness: selectedBright)
+        if activeColorTarget == .primary || background.style == .solid {
+            background.primaryColorHex = hex
+        } else {
+            background.secondaryColorHex = hex
+        }
+    }
+    
+    private func hexFromHSB(hue: Double, saturation: Double, brightness: Double) -> String {
+        let color = Color(hue: hue, saturation: saturation, brightness: brightness)
+        #if os(iOS)
+        let uiColor = UIColor(color)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        uiColor.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "#%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255))
+        #elseif os(macOS)
+        let nsColor = NSColor(color).usingColorSpace(.sRGB) ?? NSColor.black
+        return String(format: "#%02X%02X%02X", Int(nsColor.redComponent * 255), Int(nsColor.greenComponent * 255), Int(nsColor.blueComponent * 255))
+        #else
+        return "#6c5ce7"
+        #endif
+    }
+}
