@@ -1,0 +1,362 @@
+{
+  "": {
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/primary.swiftdeps"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/App/AppDestination.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppDestination.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppDestination.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppDestination~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppDestination.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppDestination.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/App/AppEnvironment.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppEnvironment.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppEnvironment.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppEnvironment~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppEnvironment.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppEnvironment.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/App/AppRouter.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppRouter.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppRouter.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppRouter~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppRouter.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppRouter.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/App/AppTabView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppTabView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppTabView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppTabView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppTabView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AppTabView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/App/StoreShotStudioApp.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreShotStudioApp.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreShotStudioApp.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreShotStudioApp~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreShotStudioApp.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreShotStudioApp.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Data/FileStorage/ProjectFileStore.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectFileStore.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectFileStore.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectFileStore~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectFileStore.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectFileStore.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Data/Repositories/TemplateRepository.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateRepository.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateRepository.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateRepository~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateRepository.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateRepository.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Data/Templates/BundledTemplates.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BundledTemplates.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BundledTemplates.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BundledTemplates~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BundledTemplates.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BundledTemplates.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/DesignSystem/Components/AlignmentGuideView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuideView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuideView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuideView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuideView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuideView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/DesignSystem/Components/GlassTabBar.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassTabBar.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassTabBar.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassTabBar~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassTabBar.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassTabBar.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/DesignSystem/Components/GlassToolDock.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassToolDock.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassToolDock.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassToolDock~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassToolDock.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassToolDock.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/DesignSystem/DesignTokens.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DesignTokens.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DesignTokens.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DesignTokens~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DesignTokens.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DesignTokens.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/DesignSystem/GlassSurface.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassSurface.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassSurface.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassSurface~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassSurface.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/GlassSurface.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/DesignSystem/LiquidBackdrop.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LiquidBackdrop.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LiquidBackdrop.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LiquidBackdrop~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LiquidBackdrop.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LiquidBackdrop.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Domain/Models/AlignmentGuide.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuide.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuide.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuide~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuide.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/AlignmentGuide.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Domain/Models/CanvasElement.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasElement.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasElement.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasElement~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasElement.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasElement.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Domain/Models/ElementCategory.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementCategory.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementCategory.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementCategory~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementCategory.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementCategory.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Domain/Models/ElementFrame.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementFrame.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementFrame.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementFrame~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementFrame.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementFrame.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Domain/Models/ScreenshotPage.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotPage.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotPage.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotPage~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotPage.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotPage.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Domain/Models/StoreProject.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreProject.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreProject.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreProject~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreProject.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/StoreProject.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/CanvasView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CanvasView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/DeviceFrameView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceFrameView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceFrameView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceFrameView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceFrameView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceFrameView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/EditorWorkspaceView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/EditorWorkspaceView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/EditorWorkspaceView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/EditorWorkspaceView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/EditorWorkspaceView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/EditorWorkspaceView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/BackgroundInspectorView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BackgroundInspectorView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BackgroundInspectorView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BackgroundInspectorView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BackgroundInspectorView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/BackgroundInspectorView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/DeviceInspectorView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceInspectorView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceInspectorView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceInspectorView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceInspectorView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DeviceInspectorView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/ElementInspectorView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementInspectorView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementInspectorView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementInspectorView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementInspectorView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementInspectorView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/ElementsInspectorView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementsInspectorView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementsInspectorView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementsInspectorView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementsInspectorView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ElementsInspectorView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/LayersPanelView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LayersPanelView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LayersPanelView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LayersPanelView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LayersPanelView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LayersPanelView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/PagesInspectorView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/PagesInspectorView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/PagesInspectorView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/PagesInspectorView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/PagesInspectorView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/PagesInspectorView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/ScreenshotToolPanelView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotToolPanelView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotToolPanelView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotToolPanelView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotToolPanelView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotToolPanelView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/TemplateInspectorView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateInspectorView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateInspectorView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateInspectorView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateInspectorView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateInspectorView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Editor/Views/Inspectors/TextInspectorView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TextInspectorView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TextInspectorView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TextInspectorView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TextInspectorView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TextInspectorView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Export/Views/ExportConfettiView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportConfettiView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportConfettiView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportConfettiView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportConfettiView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportConfettiView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Export/Views/ExportSettingsView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSettingsView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSettingsView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSettingsView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSettingsView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSettingsView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Export/Views/ExportSuccessView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSuccessView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSuccessView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSuccessView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSuccessView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ExportSuccessView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Import/Views/ScreenshotImportView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotImportView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotImportView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotImportView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotImportView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ScreenshotImportView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Onboarding/Views/LaunchScreenView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LaunchScreenView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LaunchScreenView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LaunchScreenView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LaunchScreenView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/LaunchScreenView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/ProjectCreation/Views/CreateProjectView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CreateProjectView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CreateProjectView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CreateProjectView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CreateProjectView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/CreateProjectView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Projects/Views/ProjectDetailsView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectDetailsView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectDetailsView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectDetailsView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectDetailsView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectDetailsView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Projects/Views/ProjectsHomeView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectsHomeView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectsHomeView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectsHomeView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectsHomeView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ProjectsHomeView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Settings/Views/SettingsView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SettingsView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SettingsView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SettingsView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SettingsView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SettingsView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Templates/Views/TemplateGalleryView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateGalleryView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateGalleryView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateGalleryView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateGalleryView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplateGalleryView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Features/Templates/Views/TemplatePreviewView.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplatePreviewView.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplatePreviewView.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplatePreviewView~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplatePreviewView.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/TemplatePreviewView.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Services/ImageImportService.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ImageImportService.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ImageImportService.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ImageImportService~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ImageImportService.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ImageImportService.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Services/MultiPageExporter.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/MultiPageExporter.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/MultiPageExporter.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/MultiPageExporter~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/MultiPageExporter.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/MultiPageExporter.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Services/RenderService.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/RenderService.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/RenderService.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/RenderService~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/RenderService.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/RenderService.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Services/SnapManager.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnapManager.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnapManager.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnapManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnapManager.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnapManager.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Services/SnappingEngine.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnappingEngine.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnappingEngine.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnappingEngine~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnappingEngine.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/SnappingEngine.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Services/ThumbnailService.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ThumbnailService.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ThumbnailService.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ThumbnailService~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ThumbnailService.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/ThumbnailService.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/StoreShotStudio/Services/UndoManagerService.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/UndoManagerService.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/UndoManagerService.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/UndoManagerService~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/UndoManagerService.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/UndoManagerService.dia"
+  },
+  "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/DerivedSources/resource_bundle_accessor.swift": {
+    "dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/resource_bundle_accessor.d",
+    "object": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/resource_bundle_accessor.swift.o",
+    "swiftmodule": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/resource_bundle_accessor~partial.swiftmodule",
+    "swift-dependencies": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/resource_bundle_accessor.swiftdeps",
+    "diagnostics": "/Users/gauravkumargupta/Desktop/StoreShot Studio/.build/arm64-apple-macosx/debug/StoreShotStudio.build/resource_bundle_accessor.dia"
+  }
+}
