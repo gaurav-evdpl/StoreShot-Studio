@@ -152,25 +152,11 @@ public struct ExportConfettiView: View {
 }
 
 enum StoreShotResourceBundle {
-    static let usesLottieAnimations: Bool = {
-        #if targetEnvironment(simulator)
-        // Simulator graphics services do not support every IOSurface
-        // notification used by animated framework content. Real devices do.
-        false
-        #else
-        true
-        #endif
-    }()
+    static let usesLottieAnimations = true
 
-    static let animationConfiguration: LottieConfiguration = {
-        #if targetEnvironment(simulator)
-        // The Simulator can reject IOSurface notifications used by the
-        // Core Animation renderer. The main-thread renderer avoids that path.
-        LottieConfiguration(renderingEngine: .mainThread)
-        #else
-        .shared
-        #endif
-    }()
+    static let animationConfiguration = LottieConfiguration(
+        renderingEngine: .mainThread
+    )
 
     static var current: Bundle {
         #if SWIFT_PACKAGE

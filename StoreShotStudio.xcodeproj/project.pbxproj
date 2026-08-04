@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		06B0D116301B5F98000CE8C5 /* projects.gif in Resources */ = {isa = PBXBuildFile; fileRef = 06B0D115301B5F98000CE8C5 /* projects.gif */; };
 		A0010001 /* StoreShotStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010001 /* StoreShotStudioApp.swift */; };
 		A0010002 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010002 /* AppEnvironment.swift */; };
 		A0010003 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010003 /* AppRouter.swift */; };
@@ -62,11 +61,6 @@
 		A0010052 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = PKGPROD001 /* Lottie */; };
 		A0010053 /* success.json in Resources */ = {isa = PBXBuildFile; fileRef = 06F2348B3018BF90005BFB34 /* success.json */; };
 		A0010054 /* ExportSuccess.json in Resources */ = {isa = PBXBuildFile; fileRef = 066029B9301A26A20016F0C3 /* ExportSuccess.json */; };
-		A0010056 /* templates.gif in Resources */ = {isa = PBXBuildFile; fileRef = B0010056 /* templates.gif */; };
-		A0010057 /* settings.gif in Resources */ = {isa = PBXBuildFile; fileRef = B0010057 /* settings.gif */; };
-		A0010058 /* projects-poster.png in Resources */ = {isa = PBXBuildFile; fileRef = B0010058 /* projects-poster.png */; };
-		A0010059 /* templates-poster.png in Resources */ = {isa = PBXBuildFile; fileRef = B0010059 /* templates-poster.png */; };
-		A0010060 /* settings-poster.png in Resources */ = {isa = PBXBuildFile; fileRef = B0010060 /* settings-poster.png */; };
 		A0010061 /* LocalNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010061 /* LocalNotificationService.swift */; };
 		A0010062 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B0010062 /* Assets.xcassets */; };
 		A0010099 /* ElementInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010099 /* ElementInspectorView.swift */; };
@@ -91,7 +85,6 @@
 
 /* Begin PBXFileReference section */
 		066029B9301A26A20016F0C3 /* ExportSuccess.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = ExportSuccess.json; path = StoreShotStudio/Resources/Animations/ExportSuccess.json; sourceTree = "<group>"; };
-		06B0D115301B5F98000CE8C5 /* projects.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = projects.gif; sourceTree = "<group>"; };
 		06F234893018BF90005BFB34 /* ExportConfetti.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = ExportConfetti.json; path = StoreShotStudio/Resources/Animations/ExportConfetti.json; sourceTree = "<group>"; };
 		06F2348B3018BF90005BFB34 /* success.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = success.json; path = StoreShotStudio/Resources/Animations/success.json; sourceTree = "<group>"; };
 		B0010001 /* StoreShotStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoreShotStudioApp.swift; path = StoreShotStudio/App/StoreShotStudioApp.swift; sourceTree = "<group>"; };
@@ -144,11 +137,6 @@
 		B0010048 /* AlignmentGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AlignmentGuideView.swift; path = StoreShotStudio/DesignSystem/Components/AlignmentGuideView.swift; sourceTree = "<group>"; };
 		B0010049 /* ElementCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementCategory.swift; path = StoreShotStudio/Domain/Models/ElementCategory.swift; sourceTree = "<group>"; };
 		B0010050 /* ExportConfettiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExportConfettiView.swift; path = StoreShotStudio/Features/Export/Views/ExportConfettiView.swift; sourceTree = "<group>"; };
-		B0010056 /* templates.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; name = templates.gif; path = StoreShotStudio/Resources/TabIcons/templates.gif; sourceTree = "<group>"; };
-		B0010057 /* settings.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; name = settings.gif; path = StoreShotStudio/Resources/TabIcons/settings.gif; sourceTree = "<group>"; };
-		B0010058 /* projects-poster.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "projects-poster.png"; path = "StoreShotStudio/Resources/TabIcons/projects-poster.png"; sourceTree = "<group>"; };
-		B0010059 /* templates-poster.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "templates-poster.png"; path = "StoreShotStudio/Resources/TabIcons/templates-poster.png"; sourceTree = "<group>"; };
-		B0010060 /* settings-poster.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "settings-poster.png"; path = "StoreShotStudio/Resources/TabIcons/settings-poster.png"; sourceTree = "<group>"; };
 		B0010061 /* LocalNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalNotificationService.swift; path = StoreShotStudio/Services/LocalNotificationService.swift; sourceTree = "<group>"; };
 		B0010062 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = StoreShotStudio/Resources/Assets.xcassets; sourceTree = "<group>"; };
 		B0010099 /* ElementInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementInspectorView.swift; path = StoreShotStudio/Features/Editor/Views/Inspectors/ElementInspectorView.swift; sourceTree = "<group>"; };
@@ -392,7 +380,6 @@
 			children = (
 				B0010062 /* Assets.xcassets */,
 				G0010710 /* Animations */,
-				G0010720 /* Tab Icons */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -405,19 +392,6 @@
 				06F2348B3018BF90005BFB34 /* success.json */,
 			);
 			name = Animations;
-			sourceTree = "<group>";
-		};
-		G0010720 /* Tab Icons */ = {
-			isa = PBXGroup;
-			children = (
-				06B0D115301B5F98000CE8C5 /* projects.gif */,
-				B0010056 /* templates.gif */,
-				B0010057 /* settings.gif */,
-				B0010058 /* projects-poster.png */,
-				B0010059 /* templates-poster.png */,
-				B0010060 /* settings-poster.png */,
-			);
-			name = "Tab Icons";
 			sourceTree = "<group>";
 		};
 		G0020001 /* StoreShotStudioTests */ = {
@@ -533,12 +507,6 @@
 				A0010051 /* ExportConfetti.json in Resources */,
 				A0010053 /* success.json in Resources */,
 				A0010054 /* ExportSuccess.json in Resources */,
-				A0010056 /* templates.gif in Resources */,
-				A0010057 /* settings.gif in Resources */,
-				06B0D116301B5F98000CE8C5 /* projects.gif in Resources */,
-				A0010058 /* projects-poster.png in Resources */,
-				A0010059 /* templates-poster.png in Resources */,
-				A0010060 /* settings-poster.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

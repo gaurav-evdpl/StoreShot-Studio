@@ -17,13 +17,7 @@ final class NotificationAppDelegate: NSObject, UIApplicationDelegate, UNUserNoti
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        #if targetEnvironment(simulator)
-        // Keep the confirmation in Notification Center without asking the
-        // Simulator to render a foreground banner through unsupported IOSurface APIs.
-        [.list]
-        #else
-        [.banner, .sound]
-        #endif
+        [.banner, .list, .sound]
     }
 }
 #endif
@@ -48,11 +42,15 @@ public struct LocalNotificationService {
             ? "Your photo was saved to Photos."
             : "\(count) photos were saved to Photos."
         content.sound = .default
+        content.interruptionLevel = .active
 
         let request = UNNotificationRequest(
             identifier: "photos-saved-\(UUID().uuidString)",
             content: content,
-            trigger: nil
+            trigger: UNTimeIntervalNotificationTrigger(
+                timeInterval: 0.5,
+                repeats: false
+            )
         )
         try? await center.add(request)
         #endif

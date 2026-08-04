@@ -29,7 +29,8 @@ let package = Package(
             exclude: ["Data/Persistence/ProjectSchema.swift"],
             resources: [
                 .copy("Resources/Animations/ExportConfetti.json"),
-                .copy("Resources/TabIcons")
+                .copy("Resources/Animations/ExportSuccess.json"),
+                .copy("Resources/Animations/success.json")
             ]
         ),
         .testTarget(
