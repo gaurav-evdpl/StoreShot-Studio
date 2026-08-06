@@ -13,7 +13,11 @@ final class NotificationAppDelegate: NSObject, UIApplicationDelegate, UNUserNoti
         return true
     }
 
-    func userNotificationCenter(
+    // `nonisolated` is required under the Swift 6 language mode: UserNotifications calls this
+    // delegate method from a non-main context, and neither `UNUserNotificationCenter` nor
+    // `UNNotification` is `Sendable`, so they cannot cross into a main-actor-isolated body.
+    // Nothing here touches main-actor state, so opting out of isolation is safe.
+    nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {

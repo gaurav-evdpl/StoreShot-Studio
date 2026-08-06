@@ -247,7 +247,7 @@ public struct ProjectsHomeView: View {
         finalizePendingDeletion()
         withAnimation(.snappy) {
             recentlyDeletedProject = project
-            env.projects.removeAll { $0.id == project.id }
+            env.stageProjectRemoval(project)
         }
         pendingDeletionTask = Task { @MainActor in
             do {
@@ -267,8 +267,7 @@ public struct ProjectsHomeView: View {
         pendingDeletionTask?.cancel()
         pendingDeletionTask = nil
         guard let project = recentlyDeletedProject else { return }
-        env.projects.removeAll { $0.id == project.id }
-        env.projects.insert(project, at: 0)
+        env.restoreStagedProject(project)
         withAnimation(.snappy) {
             recentlyDeletedProject = nil
         }
@@ -723,7 +722,7 @@ private struct QuickStartTile: View {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
-                    .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
+                    .strokeBorder(DesignTokens.Colors.specular(0.07), lineWidth: 1)
             }
         }
         .buttonStyle(HomePressButtonStyle())
@@ -993,7 +992,7 @@ private struct ProjectRowCard: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radii.xl2)
-                .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
+                .strokeBorder(DesignTokens.Colors.specular(0.07), lineWidth: 1)
                 .allowsHitTesting(false)
         }
         .shadow(color: Color.black.opacity(0.22), radius: 12, x: 0, y: 7)
@@ -1143,12 +1142,18 @@ private struct ProjectThumbnailBanner: View {
     @ViewBuilder
     private var previewBackground: some View {
         if let firstPage = project.pages.first {
-            ExportCanvasView(page: firstPage, preset: project.preset)
-                .aspectRatio(project.preset.aspectRatio, contentMode: .fill)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .blur(radius: 16)
+            // Rendered small on purpose: this backdrop is blurred by 16pt and dropped to 62%
+            // opacity, so a low-resolution bitmap is indistinguishable from a full-size one and
+            // costs a fraction of the memory.
+            PageThumbnailView(
+                page: firstPage,
+                preset: project.preset,
+                size: backdropRenderSize
+            )
                 .scaleEffect(1.18)
+                .blur(radius: 16)
                 .opacity(0.62)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
         } else {
             LinearGradient(
@@ -1160,6 +1165,16 @@ private struct ProjectThumbnailBanner: View {
                 endPoint: .bottomTrailing
             )
         }
+    }
+
+    /// Size the blurred banner backdrop is rasterized at.
+    ///
+    /// Matches the banner's 158pt height and the preset's aspect ratio so the bitmap fills the
+    /// card without distortion once `scaleEffect` overscans it.
+    private var backdropRenderSize: CGSize {
+        let height: CGFloat = 158
+        let aspectRatio = max(0.01, project.preset.aspectRatio)
+        return CGSize(width: height * aspectRatio, height: height)
     }
 
     private var platformTitle: String {
@@ -1180,12 +1195,15 @@ private struct ProjectPageStack: View {
                     .frame(width: previewSize.width, height: previewSize.height)
             } else {
                 ForEach(Array(pages.enumerated()).reversed(), id: \.element.id) { index, page in
-                    ExportCanvasView(page: page, preset: project.preset)
-                        .frame(width: previewSize.width, height: previewSize.height)
+                    PageThumbnailView(
+                        page: page,
+                        preset: project.preset,
+                        size: previewSize
+                    )
                         .clipShape(RoundedRectangle(cornerRadius: 11))
                         .overlay {
                             RoundedRectangle(cornerRadius: 11)
-                                .strokeBorder(Color.white.opacity(index == 0 ? 0.34 : 0.16), lineWidth: 1)
+                                .strokeBorder(DesignTokens.Colors.specular(index == 0 ? 0.34 : 0.16), lineWidth: 1)
                         }
                         .shadow(color: Color.black.opacity(0.36), radius: 9, x: 0, y: 6)
                         .rotationEffect(.degrees(Double(index) * -2.2))
@@ -1379,7 +1397,7 @@ private struct EmptyProjectsView: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radii.xl2)
-                .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
+                .strokeBorder(DesignTokens.Colors.specular(0.07), lineWidth: 1)
         }
     }
 }

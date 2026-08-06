@@ -241,8 +241,11 @@ public struct ExportSettingsView: View {
         } label: {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 ZStack(alignment: .topTrailing) {
-                    ExportCanvasView(page: page, preset: project.preset)
-                        .frame(width: thumbnailWidth, height: thumbnailHeight)
+                    PageThumbnailView(
+                        page: page,
+                        preset: project.preset,
+                        size: CGSize(width: thumbnailWidth, height: thumbnailHeight)
+                    )
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .allowsHitTesting(false)
 
@@ -325,7 +328,7 @@ public struct ExportSettingsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay {
                     RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
+                        .strokeBorder(DesignTokens.Colors.specular(0.06), lineWidth: 1)
                 }
             }
         }
@@ -432,7 +435,7 @@ public struct ExportSettingsView: View {
                     .strokeBorder(
                         selectedFormat == format
                             ? DesignTokens.Colors.primary.opacity(0.5)
-                            : Color.white.opacity(0.06),
+                            : DesignTokens.Colors.specular(0.06),
                         lineWidth: 1
                     )
             }
@@ -478,7 +481,7 @@ public struct ExportSettingsView: View {
                                         .strokeBorder(
                                             selectedScalePreset == preset
                                                 ? DesignTokens.Colors.primary
-                                                : Color.white.opacity(0.08),
+                                                : DesignTokens.Colors.specular(0.08),
                                             lineWidth: 1
                                         )
                                 }
@@ -497,7 +500,7 @@ public struct ExportSettingsView: View {
                     }
                 }
 
-                Divider().background(Color.white.opacity(0.08))
+                Divider().background(DesignTokens.Colors.specular(0.08))
 
                 HStack {
                     Text("Output Size")
@@ -534,7 +537,7 @@ public struct ExportSettingsView: View {
                 .disabled(selectedFormat != .png)
                 .padding(.vertical, 8)
 
-                Divider().background(Color.white.opacity(0.08))
+                Divider().background(DesignTokens.Colors.specular(0.08))
 
                 Toggle(isOn: $numberFilesAutomatically) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -607,7 +610,7 @@ public struct ExportSettingsView: View {
                     RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
                         .strokeBorder(
                             canExport
-                                ? Color.white.opacity(0.24)
+                                ? DesignTokens.Colors.specular(0.24)
                                 : DesignTokens.Colors.outlineVariant,
                             lineWidth: 1
                         )
@@ -666,8 +669,8 @@ public struct ExportSettingsView: View {
                     .strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.16),
-                                Color.white.opacity(0.04)
+                                DesignTokens.Colors.specular(0.16),
+                                DesignTokens.Colors.specular(0.04)
                             ],
                             startPoint: .top,
                             endPoint: .bottom

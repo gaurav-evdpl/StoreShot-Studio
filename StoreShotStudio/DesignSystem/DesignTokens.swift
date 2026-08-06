@@ -1,88 +1,113 @@
 import SwiftUI
 
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
+
 // MARK: - Design System Tokens
 
 /// Centralized design tokens matching the Google Stitch design specification (Project ID 7833781685954583906).
 public enum DesignTokens {
     // MARK: - Colors
     public enum Colors {
-        /// Base app background (#13121b)
-        public static let background = Color(hex: 0x13121B)
-        
-        /// Surface Container Lowest - canvas surround wells (#0E0D15)
-        public static let surfaceContainerLowest = Color(hex: 0x0E0D15)
-        
-        /// Surface Container Low - grouped lists & secondary panels (#1C1B23)
-        public static let surfaceContainerLow = Color(hex: 0x1C1B23)
-        
-        /// Surface Container - standard cards & inspector glass fills (#201F27)
-        public static let surfaceContainer = Color(hex: 0x201F27)
-        
-        /// Surface Container High - tool docks & floating headers (#2A2932)
-        public static let surfaceContainerHigh = Color(hex: 0x2A2932)
-        
-        /// Surface Container Highest - active tab highlights & sheets (#35343D)
-        public static let surfaceContainerHighest = Color(hex: 0x35343D)
-        
-        /// Surface Bright - highlighted segmented controls (#3A3841)
-        public static let surfaceBright = Color(hex: 0x3A3841)
+        /// Base app background
+        public static let background = DesignTokens.dynamicColor(dark: 0x13121B, light: 0xFBF8FD)
 
-        /// Editor Pasteboard Top - restrained neutral surround that keeps the artboard dominant (#514E5D)
-        public static let editorPasteboardTop = Color(hex: 0x514E5D)
+        /// Surface Container Lowest - canvas surround wells
+        public static let surfaceContainerLowest = DesignTokens.dynamicColor(dark: 0x0E0D15, light: 0xFFFFFF)
 
-        /// Editor Pasteboard Bottom - deep lavender-gray workspace tone (#302E39)
-        public static let editorPasteboardBottom = Color(hex: 0x302E39)
+        /// Surface Container Low - grouped lists & secondary panels
+        public static let surfaceContainerLow = DesignTokens.dynamicColor(dark: 0x1C1B23, light: 0xF7F2FA)
 
-        /// Editor Pasteboard Mark - subtle dot-grid detail (#9691A4)
-        public static let editorPasteboardMark = Color(hex: 0x9691A4)
-        
-        /// Primary Accent - brand purple (#C6BFFF)
-        public static let primary = Color(hex: 0xC6BFFF)
-        
-        /// Primary Container - deep brand purple container (#6C5CE7)
-        public static let primaryContainer = Color(hex: 0x6C5CE7)
+        /// Surface Container - standard cards & inspector glass fills
+        public static let surfaceContainer = DesignTokens.dynamicColor(dark: 0x201F27, light: 0xF1ECF4)
 
-        /// High-contrast content placed on the primary container (#FAF6FF)
-        public static let onPrimaryContainer = Color(hex: 0xFAF6FF)
-        
-        /// Secondary Accent - vibrant cyan (#A5E7FF)
-        public static let secondary = Color(hex: 0xA5E7FF)
-        
-        /// Secondary Container - deep cyan container (#00D2FF)
-        public static let secondaryContainer = Color(hex: 0x00D2FF)
-        
-        /// Tertiary Accent - soft pink (#FFB1C8)
-        public static let tertiary = Color(hex: 0xFFB1C8)
-        
-        /// Tertiary Container - magenta container (#BD4775)
-        public static let tertiaryContainer = Color(hex: 0xBD4775)
-        
-        /// On Background / On Surface - primary high contrast text (#E5E0ED)
-        public static let onBackground = Color(hex: 0xE5E0ED)
-        
-        /// On Surface Variant - secondary subtitles & placeholder text (#C8C4D7)
-        public static let onSurfaceVariant = Color(hex: 0xC8C4D7)
-        
-        /// Outline - focused borders (#928EA0)
-        public static let outline = Color(hex: 0x928EA0)
-        
-        /// Outline Variant - subtle glass borders (#474554)
-        public static let outlineVariant = Color(hex: 0x474554)
-        
-        /// Glass Border Stroke (white 10%)
-        public static let glassBorder = Color.white.opacity(0.10)
-        
-        /// Glass Border Highlight (white 15%)
-        public static let glassBorderHighlight = Color.white.opacity(0.15)
-        
-        /// Error Accent (#FFB4AB)
-        public static let error = Color(hex: 0xFFB4AB)
-        
-        /// Error Container (#93000A)
-        public static let errorContainer = Color(hex: 0x93000A)
-        
-        /// Success Green (#4CD964)
-        public static let success = Color(hex: 0x4CD964)
+        /// Surface Container High - tool docks & floating headers
+        public static let surfaceContainerHigh = DesignTokens.dynamicColor(dark: 0x2A2932, light: 0xEBE6EF)
+
+        /// Surface Container Highest - active tab highlights & sheets
+        public static let surfaceContainerHighest = DesignTokens.dynamicColor(dark: 0x35343D, light: 0xE5E0EA)
+
+        /// Surface Bright - highlighted segmented controls
+        public static let surfaceBright = DesignTokens.dynamicColor(dark: 0x3A3841, light: 0xFBF8FD)
+
+        /// Editor Pasteboard Top - restrained neutral surround that keeps the artboard dominant
+        public static let editorPasteboardTop = DesignTokens.dynamicColor(dark: 0x514E5D, light: 0xE8E3ED)
+
+        /// Editor Pasteboard Bottom - deep lavender-gray workspace tone
+        public static let editorPasteboardBottom = DesignTokens.dynamicColor(dark: 0x302E39, light: 0xF5F0F9)
+
+        /// Editor Pasteboard Mark - subtle dot-grid detail
+        public static let editorPasteboardMark = DesignTokens.dynamicColor(dark: 0x9691A4, light: 0xC4C0CE)
+
+        /// Primary Accent - brand purple
+        public static let primary = DesignTokens.dynamicColor(dark: 0xC6BFFF, light: 0x6C5CE7)
+
+        /// Primary Container - deep brand purple container
+        public static let primaryContainer = DesignTokens.dynamicColor(dark: 0x6C5CE7, light: 0xEAE6FF)
+
+        /// High-contrast content placed on the primary container
+        public static let onPrimaryContainer = DesignTokens.dynamicColor(dark: 0xFAF6FF, light: 0x21005D)
+
+        /// Secondary Accent - vibrant cyan
+        public static let secondary = DesignTokens.dynamicColor(dark: 0xA5E7FF, light: 0x006B8F)
+
+        /// Secondary Container - deep cyan container
+        public static let secondaryContainer = DesignTokens.dynamicColor(dark: 0x00D2FF, light: 0xC2E8FF)
+
+        /// Tertiary Accent - soft pink
+        public static let tertiary = DesignTokens.dynamicColor(dark: 0xFFB1C8, light: 0xBD4775)
+
+        /// Tertiary Container - magenta container
+        public static let tertiaryContainer = DesignTokens.dynamicColor(dark: 0xBD4775, light: 0xFFD8E5)
+
+        /// On Background / On Surface - primary high contrast text
+        public static let onBackground = DesignTokens.dynamicColor(dark: 0xE5E0ED, light: 0x1C1B1F)
+
+        /// On Surface Variant - secondary subtitles & placeholder text
+        public static let onSurfaceVariant = DesignTokens.dynamicColor(dark: 0xC8C4D7, light: 0x49454F)
+
+        /// Outline - focused borders
+        public static let outline = DesignTokens.dynamicColor(dark: 0x928EA0, light: 0x79747E)
+
+        /// Outline Variant - subtle glass borders
+        public static let outlineVariant = DesignTokens.dynamicColor(dark: 0x474554, light: 0xC9C5D0)
+
+        /// Glass Border Stroke
+        public static let glassBorder = DesignTokens.dynamicColor(dark: 0xFFFFFF, light: 0x000000).opacity(0.10)
+
+        /// Glass Border Highlight
+        public static let glassBorderHighlight = DesignTokens.dynamicColor(dark: 0xFFFFFF, light: 0x000000).opacity(0.15)
+
+        /// Error Accent
+        public static let error = DesignTokens.dynamicColor(dark: 0xFFB4AB, light: 0xBA1A1A)
+
+        /// Error Container
+        public static let errorContainer = DesignTokens.dynamicColor(dark: 0x93000A, light: 0xFFDAD6)
+
+        /// Success Green
+        public static let success = DesignTokens.dynamicColor(dark: 0x4CD964, light: 0x2E8B44)
+
+        // MARK: Specular Highlights
+        //
+        // Glass surfaces get their lit edge from a white overlay. On a light background a white
+        // edge is invisible, so the light variant flips to black at a lower alpha — a dark edge
+        // reads as a subtle shadowed rim rather than a glare.
+        //
+        // These are for app chrome only. Highlights drawn *inside* the canvas stay literally
+        // white, because those pixels are baked into the exported screenshot and must not change
+        // with the editor's appearance.
+
+        /// A specular edge/sheen at the given dark-mode alpha.
+        ///
+        /// The light-mode alpha is derived rather than passed in so every glass surface keeps the
+        /// same relationship between its two appearances; a dark rim needs noticeably less alpha
+        /// than a white glare to read at the same strength.
+        public static func specular(_ darkAlpha: Double) -> Color {
+            DesignTokens.dynamicSpecular(darkAlpha: darkAlpha, lightAlpha: darkAlpha * 0.45)
+        }
     }
     
     // MARK: - Typography
@@ -142,6 +167,64 @@ public enum DesignTokens {
     }
 }
 
+// MARK: - Appearance-Aware Token Colors
+
+extension DesignTokens {
+    /// Builds a color that resolves differently in light and dark appearance.
+    ///
+    /// The token palette was originally dark-only, so every call site reads a plain
+    /// `DesignTokens.Colors.foo`. Resolving per-appearance inside the token itself keeps all of
+    /// those call sites unchanged — no view needs to branch on `colorScheme` itself.
+    ///
+    /// On platforms without a dynamic color type the dark value is returned, which matches the
+    /// app's original appearance.
+    /// Builds a specular highlight that inverts for light appearance.
+    ///
+    /// White-on-light is invisible, so the light variant uses black at a lower alpha, which reads
+    /// as a soft shadowed rim instead of a glare.
+    static func dynamicSpecular(darkAlpha: Double, lightAlpha: Double) -> Color {
+        #if os(iOS)
+        return Color(
+            UIColor { traits in
+                traits.userInterfaceStyle == .light
+                    ? UIColor.black.withAlphaComponent(lightAlpha)
+                    : UIColor.white.withAlphaComponent(darkAlpha)
+            }
+        )
+        #elseif os(macOS)
+        return Color(
+            NSColor(name: nil) { appearance in
+                let isLight = appearance.bestMatch(from: [.aqua, .darkAqua]) != .darkAqua
+                return isLight
+                    ? NSColor.black.withAlphaComponent(lightAlpha)
+                    : NSColor.white.withAlphaComponent(darkAlpha)
+            }
+        )
+        #else
+        return Color.white.opacity(darkAlpha)
+        #endif
+    }
+
+    static func dynamicColor(dark: UInt, light: UInt) -> Color {
+        #if os(iOS)
+        return Color(
+            UIColor { traits in
+                UIColor(Color(hex: traits.userInterfaceStyle == .light ? light : dark))
+            }
+        )
+        #elseif os(macOS)
+        return Color(
+            NSColor(name: nil) { appearance in
+                let isLight = appearance.bestMatch(from: [.aqua, .darkAqua]) != .darkAqua
+                return NSColor(Color(hex: isLight ? light : dark))
+            }
+        )
+        #else
+        return Color(hex: dark)
+        #endif
+    }
+}
+
 // MARK: - Color Hex Helper
 extension Color {
     init(hex: UInt, alpha: Double = 1.0) {
@@ -152,6 +235,115 @@ extension Color {
             blue: Double(hex & 0xFF) / 255.0,
             opacity: alpha
         )
+    }
+
+    /// Parses a user- or template-supplied hex string such as `#6C5CE7`, `6c5ce7`, or `#6C5CE7FF`.
+    ///
+    /// This is the single supported entry point for turning stored hex strings into colors.
+    /// Parsing happens in exactly one place so a malformed value always resolves to the same
+    /// documented fallback instead of silently differing between the editor and the exporter.
+    public init(appHex: String?, fallback: UInt = 0x13121B) {
+        guard let parsed = Color.parseHexComponents(appHex) else {
+            self.init(hex: fallback)
+            return
+        }
+        self.init(hex: parsed.value, alpha: parsed.alpha)
+    }
+
+    /// Returns the numeric RGB value and alpha for a hex string, or `nil` when the string is unusable.
+    static func parseHexComponents(_ hex: String?) -> (value: UInt, alpha: Double)? {
+        guard let hex else { return nil }
+
+        let cleaned = hex
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "#", with: "")
+
+        switch cleaned.count {
+        case 6:
+            guard let value = UInt(cleaned, radix: 16) else { return nil }
+            return (value, 1.0)
+        case 8:
+            // RRGGBBAA - strip the trailing alpha byte into the opacity channel.
+            guard let value = UInt(cleaned, radix: 16) else { return nil }
+            return (value >> 8, Double(value & 0xFF) / 255.0)
+        default:
+            return nil
+        }
+    }
+}
+
+// MARK: - Background Rendering Helpers
+
+extension BackgroundDefinition {
+    /// Fallback used when `primaryColorHex` cannot be parsed.
+    static let primaryFallback: UInt = 0x13121B
+    /// Fallback used when `secondaryColorHex` is absent or cannot be parsed.
+    static let secondaryFallback: UInt = 0x00D2FF
+
+    public var primaryColor: Color {
+        Color(appHex: primaryColorHex, fallback: Self.primaryFallback)
+    }
+
+    public var secondaryColor: Color {
+        Color(appHex: secondaryColorHex, fallback: Self.secondaryFallback)
+    }
+
+    /// Gradient stops in draw order.
+    public var gradientColors: [Color] {
+        [primaryColor, secondaryColor]
+    }
+
+    /// Converts `gradientAngleDegrees` into SwiftUI start/end unit points.
+    ///
+    /// 0° points straight up and the angle advances clockwise, matching how the value reads in
+    /// the inspector. The unit points are pushed onto the corners of the unit square so a 135°
+    /// angle reproduces the previous hardcoded `.topLeading` to `.bottomTrailing` sweep.
+    public var gradientUnitPoints: (start: UnitPoint, end: UnitPoint) {
+        let radians = (gradientAngleDegrees - 90) * .pi / 180
+        let dx = cos(radians)
+        let dy = sin(radians)
+
+        // Scale so the dominant axis reaches the edge of the unit square.
+        let magnitude = max(abs(dx), abs(dy))
+        guard magnitude > 0 else {
+            return (.top, .bottom)
+        }
+
+        let nx = dx / magnitude / 2
+        let ny = dy / magnitude / 2
+
+        return (
+            start: UnitPoint(x: 0.5 - nx, y: 0.5 - ny),
+            end: UnitPoint(x: 0.5 + nx, y: 0.5 + ny)
+        )
+    }
+}
+
+// MARK: - Shared Page Background View
+
+/// Draws a page background identically for the on-screen canvas, every preview, and the exporter.
+///
+/// Both the editor and `RenderService` render through this view so a background can never look
+/// one way while editing and another way once exported.
+public struct PageBackgroundView: View {
+    private let background: BackgroundDefinition
+
+    public init(background: BackgroundDefinition) {
+        self.background = background
+    }
+
+    public var body: some View {
+        switch background.style {
+        case .solid:
+            background.primaryColor
+        case .linearGradient:
+            let points = background.gradientUnitPoints
+            LinearGradient(
+                colors: background.gradientColors,
+                startPoint: points.start,
+                endPoint: points.end
+            )
+        }
     }
 }
 

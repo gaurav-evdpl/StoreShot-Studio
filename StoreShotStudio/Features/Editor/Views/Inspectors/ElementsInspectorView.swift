@@ -7,20 +7,32 @@ public struct ElementsInspectorView: View {
     @Binding public var selectedElementId: UUID?
     public let onMutation: () -> Void
     public let onElementInserted: () -> Void
-    
+
     @State private var activeCategory: ElementCategoryType? = nil
-    @State private var inspectorTab: Int = 0
-    
+    @State private var inspectorTab: Int
+
     public init(
         page: Binding<ScreenshotPage>,
         selectedElementId: Binding<UUID?>,
         onMutation: @escaping () -> Void,
-        onElementInserted: @escaping () -> Void = {}
+        onElementInserted: @escaping () -> Void = {},
+        initialTab: InspectorTab = .library
     ) {
         self._page = page
         self._selectedElementId = selectedElementId
         self.onMutation = onMutation
         self.onElementInserted = onElementInserted
+        self._inspectorTab = State(initialValue: initialTab.rawValue)
+    }
+
+    /// Which pane the sheet opens on.
+    ///
+    /// Tapping "Elements" in the dock means "add something", so it opens the library. Tapping
+    /// "Edit" on a selected element means "change this one", so it opens the editor directly —
+    /// landing on the library there made the button look broken.
+    public enum InspectorTab: Int, Sendable {
+        case library = 0
+        case editor = 1
     }
     
     private var selectedElementIndex: Int? {
@@ -35,7 +47,7 @@ public struct ElementsInspectorView: View {
                     // Segmented Tab Picker when an element is selected
                     Picker("Mode", selection: $inspectorTab) {
                         Text("Elements Library").tag(0)
-                        Text("Style & Color").tag(1)
+                        Text("Edit Element").tag(1)
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, DesignTokens.Spacing.lg)

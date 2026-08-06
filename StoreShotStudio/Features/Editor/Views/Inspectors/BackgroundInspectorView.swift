@@ -82,7 +82,7 @@ public struct BackgroundInspectorView: View {
                         } label: {
                             HStack {
                                 Circle()
-                                    .fill(Color(hex: UInt(background.primaryColorHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7))
+                                    .fill(background.primaryColor)
                                     .frame(width: 18, height: 18)
                                 Text("Primary")
                                     .font(DesignTokens.Typography.labelMd)
@@ -94,14 +94,14 @@ public struct BackgroundInspectorView: View {
                             .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
-                        
+
                         Button {
                             activeColorTarget = .secondary
                             synchronizePickerWithActiveColor()
                         } label: {
                             HStack {
                                 Circle()
-                                    .fill(Color(hex: UInt((background.secondaryColorHex ?? "00d2ff").replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x00d2ff))
+                                    .fill(background.secondaryColor)
                                     .frame(width: 18, height: 18)
                                 Text("Secondary")
                                     .font(DesignTokens.Typography.labelMd)
@@ -114,6 +114,8 @@ public struct BackgroundInspectorView: View {
                         }
                         .buttonStyle(.plain)
                     }
+
+                    gradientAngleControl
                 }
                 
                 // 1. Large 2D Saturation & Brightness Color Area
@@ -238,11 +240,11 @@ public struct BackgroundInspectorView: View {
                     ZStack {
                         // Checkerboard Grid Background
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.white.opacity(0.1))
+                            .fill(DesignTokens.Colors.specular(0.1))
                             .overlay(
                                 Image(systemName: "square.grid.2x2")
                                     .font(.system(size: 14))
-                                    .foregroundColor(Color.white.opacity(0.3))
+                                    .foregroundColor(DesignTokens.Colors.specular(0.3))
                             )
                         
                         Slider(
@@ -267,11 +269,11 @@ public struct BackgroundInspectorView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
                         ForEach(presetHexes, id: \.self) { hex in
                             Circle()
-                                .fill(Color(hex: UInt(hex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x13121b))
+                                .fill(Color(appHex: hex))
                                 .frame(width: 32, height: 32)
                                 .overlay(
                                     Circle()
-                                        .strokeBorder(Color.white.opacity(0.3), lineWidth: 1)
+                                        .strokeBorder(DesignTokens.Colors.specular(0.3), lineWidth: 1)
                                 )
                                 .onTapGesture {
                                     if activeColorTarget == .primary || background.style == .solid {
@@ -306,6 +308,92 @@ public struct BackgroundInspectorView: View {
         }
     }
 
+    /// Angle control for linear gradients, with quick presets for the common directions.
+    private var gradientAngleControl: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+            HStack {
+                Text("Gradient Angle")
+                    .font(DesignTokens.Typography.labelSm)
+                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                Spacer()
+                Text("\(Int(background.gradientAngleDegrees.rounded()))°")
+                    .font(DesignTokens.Typography.labelSm)
+                    .foregroundColor(DesignTokens.Colors.primary)
+                    .monospacedDigit()
+            }
+
+            HStack(spacing: DesignTokens.Spacing.gutter) {
+                // Live preview of the current angle.
+                RoundedRectangle(cornerRadius: DesignTokens.Radii.md)
+                    .fill(Color.clear)
+                    .overlay(PageBackgroundView(background: background))
+                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.md))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: DesignTokens.Radii.md)
+                            .strokeBorder(DesignTokens.Colors.glassBorder, lineWidth: 1)
+                    }
+                    .frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
+
+                Slider(
+                    value: $background.gradientAngleDegrees,
+                    in: 0...360,
+                    step: 1
+                )
+                .tint(DesignTokens.Colors.primary)
+                .accessibilityLabel("Gradient angle")
+                .accessibilityValue("\(Int(background.gradientAngleDegrees.rounded())) degrees")
+            }
+
+            HStack(spacing: DesignTokens.Spacing.sm) {
+                ForEach(Self.anglePresets) { preset in
+                    Button {
+                        background.gradientAngleDegrees = preset.degrees
+                    } label: {
+                        Text(preset.symbol)
+                            .font(DesignTokens.Typography.labelSm)
+                            .foregroundColor(
+                                isAngleSelected(preset.degrees)
+                                ? DesignTokens.Colors.onBackground
+                                : DesignTokens.Colors.onSurfaceVariant
+                            )
+                            .padding(.vertical, 6)
+                            .frame(maxWidth: .infinity)
+                            .background(
+                                isAngleSelected(preset.degrees)
+                                ? DesignTokens.Colors.surfaceContainerHighest
+                                : DesignTokens.Colors.surfaceContainerLow
+                            )
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(preset.accessibilityLabel)
+                }
+            }
+        }
+    }
+
+    /// A quick-pick gradient direction. A named type is used because SwiftUI key paths
+    /// cannot address tuple elements.
+    private struct AnglePreset: Identifiable {
+        let symbol: String
+        let accessibilityLabel: String
+        let degrees: Double
+
+        var id: Double { degrees }
+    }
+
+    private static let anglePresets: [AnglePreset] = [
+        AnglePreset(symbol: "↓", accessibilityLabel: "Top to bottom", degrees: 180),
+        AnglePreset(symbol: "→", accessibilityLabel: "Left to right", degrees: 90),
+        AnglePreset(symbol: "↘", accessibilityLabel: "Top leading to bottom trailing", degrees: 135),
+        AnglePreset(symbol: "↗", accessibilityLabel: "Bottom leading to top trailing", degrees: 45)
+    ]
+
+    private func isAngleSelected(_ degrees: Double) -> Bool {
+        abs(background.gradientAngleDegrees - degrees) < 0.5
+    }
+
     private func synchronizePickerWithActiveColor() {
         let hex: String
         if activeColorTarget == .secondary, background.style == .linearGradient {
@@ -324,22 +412,14 @@ public struct BackgroundInspectorView: View {
     private func hsbComponents(
         from hex: String
     ) -> (hue: Double, saturation: Double, brightness: Double, opacity: Double)? {
-        let cleanedHex = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "#", with: "")
-        guard cleanedHex.count == 6 || cleanedHex.count == 8,
-              let value = UInt64(cleanedHex, radix: 16)
-        else {
-            return nil
-        }
+        // Parsing is delegated to the one shared hex parser so this picker accepts exactly the
+        // same strings the renderer does — including the `RRGGBBAA` form.
+        guard let parsed = Color.parseHexComponents(hex) else { return nil }
 
-        let hasAlpha = cleanedHex.count == 8
-        let redShift = hasAlpha ? 24 : 16
-        let greenShift = hasAlpha ? 16 : 8
-        let blueShift = hasAlpha ? 8 : 0
-        let red = Double((value >> redShift) & 0xFF) / 255
-        let green = Double((value >> greenShift) & 0xFF) / 255
-        let blue = Double((value >> blueShift) & 0xFF) / 255
-        let opacity = hasAlpha ? Double(value & 0xFF) / 255 : 1
+        let red = Double((parsed.value >> 16) & 0xFF) / 255
+        let green = Double((parsed.value >> 8) & 0xFF) / 255
+        let blue = Double(parsed.value & 0xFF) / 255
+        let opacity = parsed.alpha
 
         let maximum = max(red, green, blue)
         let minimum = min(red, green, blue)

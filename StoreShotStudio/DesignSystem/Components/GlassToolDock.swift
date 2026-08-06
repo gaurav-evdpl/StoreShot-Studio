@@ -82,7 +82,7 @@ public struct GlassToolDock: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay {
             RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
         .shadow(color: Color.black.opacity(0.3), radius: 12, x: 0, y: 6)
         .padding(.horizontal, DesignTokens.Spacing.sm)

@@ -442,11 +442,8 @@ private struct ProfessionalTemplateCard: View {
 
     private var accentColor: Color {
         Color(
-            hex: UInt(
-                template.defaultPaletteHexes.first?
-                    .replacingOccurrences(of: "#", with: "") ?? "6c5ce7",
-                radix: 16
-            ) ?? 0x6c5ce7
+            appHex: template.defaultPaletteHexes.first,
+            fallback: 0x6C5CE7
         )
     }
 }
@@ -554,12 +551,7 @@ private struct TemplateThumbnailPreview: View {
     }
 
     private func color(from value: String, fallback: UInt) -> Color {
-        Color(
-            hex: UInt(
-                value.replacingOccurrences(of: "#", with: ""),
-                radix: 16
-            ) ?? fallback
-        )
+        Color(appHex: value, fallback: fallback)
     }
 }
 

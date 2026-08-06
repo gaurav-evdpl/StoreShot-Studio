@@ -24,17 +24,39 @@ public enum GlassStyle: Sendable {
 public struct GlassSurfaceModifier: ViewModifier {
     public let style: GlassStyle
     public let cornerRadius: CGFloat
-    
+
+    @Environment(\.glassRenderMode) private var renderMode
+
     public init(style: GlassStyle = .regular, cornerRadius: CGFloat = DesignTokens.Radii.xl) {
         self.style = style
         self.cornerRadius = cornerRadius
     }
-    
+
+    /// Draws the blur layer, substituting an opaque approximation when rasterizing.
+    ///
+    /// `ImageRenderer` cannot rasterize SwiftUI `Material`, so an exported image would lose the
+    /// backdrop entirely. In `.rasterized` mode the material is replaced with a flat fill tuned
+    /// to match how the blur reads on screen.
+    @ViewBuilder
+    private func backdrop(_ material: Material, rasterFallback: Color) -> some View {
+        switch renderMode {
+        case .interactive:
+            Rectangle().fill(material)
+        case .rasterized:
+            Rectangle().fill(rasterFallback)
+        }
+    }
+
     public func body(content: Content) -> some View {
         switch style {
         case .regular:
             content
-                .background(.ultraThinMaterial)
+                .background(
+                    backdrop(
+                        .ultraThinMaterial,
+                        rasterFallback: DesignTokens.Colors.surfaceContainer.opacity(0.72)
+                    )
+                )
                 .background(
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .fill(DesignTokens.Colors.surfaceContainer.opacity(0.45))
@@ -44,7 +66,7 @@ public struct GlassSurfaceModifier: ViewModifier {
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .strokeBorder(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.35), Color.white.opacity(0.08)],
+                                colors: [DesignTokens.Colors.specular(0.35), DesignTokens.Colors.specular(0.08)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
@@ -55,7 +77,12 @@ public struct GlassSurfaceModifier: ViewModifier {
             
         case .prominent:
             content
-                .background(.regularMaterial)
+                .background(
+                    backdrop(
+                        .regularMaterial,
+                        rasterFallback: DesignTokens.Colors.surfaceContainerHigh.opacity(0.88)
+                    )
+                )
                 .background(
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .fill(DesignTokens.Colors.surfaceContainerHigh.opacity(0.75))
@@ -65,7 +92,7 @@ public struct GlassSurfaceModifier: ViewModifier {
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .strokeBorder(
                             LinearGradient(
-                                colors: [DesignTokens.Colors.primary.opacity(0.7), Color.white.opacity(0.2)],
+                                colors: [DesignTokens.Colors.primary.opacity(0.7), DesignTokens.Colors.specular(0.2)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
@@ -82,7 +109,7 @@ public struct GlassSurfaceModifier: ViewModifier {
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .strokeBorder(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.2), Color.white.opacity(0.05)],
+                                colors: [DesignTokens.Colors.specular(0.2), DesignTokens.Colors.specular(0.05)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
@@ -94,18 +121,23 @@ public struct GlassSurfaceModifier: ViewModifier {
             content
                 .background(
                     LinearGradient(
-                        colors: [Color.white.opacity(0.09), Color.white.opacity(0.03)],
+                        colors: [DesignTokens.Colors.specular(0.09), DesignTokens.Colors.specular(0.03)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
                 )
-                .background(.ultraThinMaterial)
+                .background(
+                    backdrop(
+                        .ultraThinMaterial,
+                        rasterFallback: DesignTokens.Colors.surfaceContainer.opacity(0.72)
+                    )
+                )
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
                 .overlay(
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .strokeBorder(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.25), Color.white.opacity(0.06)],
+                                colors: [DesignTokens.Colors.specular(0.25), DesignTokens.Colors.specular(0.06)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
@@ -126,13 +158,18 @@ public struct GlassSurfaceModifier: ViewModifier {
                         endPoint: .bottomTrailing
                     )
                 )
-                .background(.ultraThinMaterial)
+                .background(
+                    backdrop(
+                        .ultraThinMaterial,
+                        rasterFallback: DesignTokens.Colors.surfaceContainerHigh.opacity(0.7)
+                    )
+                )
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
                 .overlay(
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .strokeBorder(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.6), Color.white.opacity(0.15)],
+                                colors: [DesignTokens.Colors.specular(0.6), DesignTokens.Colors.specular(0.15)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
@@ -141,6 +178,33 @@ public struct GlassSurfaceModifier: ViewModifier {
                 )
                 .shadow(color: DesignTokens.Colors.primaryContainer.opacity(0.45), radius: 16, x: 0, y: 8)
         }
+    }
+}
+
+// MARK: - Glass Render Mode
+
+/// Controls how translucent surfaces are drawn.
+///
+/// SwiftUI `Material` is a live backdrop-blur effect that `ImageRenderer` cannot rasterize —
+/// a material drawn into an exported bitmap comes out empty. Views that need to render both
+/// on screen and into an image read this from the environment and swap in an opaque
+/// approximation when rasterizing, so one view tree serves both paths.
+public enum GlassRenderMode: Sendable {
+    /// On-screen rendering. Uses real `Material` blur.
+    case interactive
+    /// Offscreen rasterization via `ImageRenderer`. Substitutes opaque fills for materials.
+    case rasterized
+}
+
+private struct GlassRenderModeKey: EnvironmentKey {
+    static let defaultValue: GlassRenderMode = .interactive
+}
+
+extension EnvironmentValues {
+    /// How translucent surfaces should be drawn in the current view tree.
+    public var glassRenderMode: GlassRenderMode {
+        get { self[GlassRenderModeKey.self] }
+        set { self[GlassRenderModeKey.self] = newValue }
     }
 }
 

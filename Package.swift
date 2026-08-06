@@ -26,7 +26,6 @@ let package = Package(
                 .product(name: "Lottie", package: "lottie-spm")
             ],
             path: "StoreShotStudio",
-            exclude: ["Data/Persistence/ProjectSchema.swift"],
             resources: [
                 .copy("Resources/Animations/ExportConfetti.json"),
                 .copy("Resources/Animations/ExportSuccess.json"),
