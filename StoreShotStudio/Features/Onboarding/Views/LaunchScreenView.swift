@@ -28,7 +28,7 @@ public struct LaunchScreenView: View {
                     )
                     .overlay {
                         RoundedRectangle(cornerRadius: 28, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                            .strokeBorder(DesignTokens.Colors.specular(0.12), lineWidth: 1)
                     }
                     .appShadow(DesignTokens.Shadows.cardShadow)
                     .accessibilityHidden(true)

@@ -268,24 +268,9 @@ public struct CanvasView: View {
             ZStack {
                 // Background Layer
                 Rectangle()
-                    .fill(
-                        page.background.style == .solid
-                        ? Color(hex: UInt(page.background.primaryColorHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x13121b)
-                        : Color.clear
-                    )
+                    .fill(Color.clear)
                     .overlay(
-                        Group {
-                            if page.background.style == .linearGradient {
-                                LinearGradient(
-                                    colors: [
-                                        Color(hex: UInt(page.background.primaryColorHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7),
-                                        Color(hex: UInt(page.background.secondaryColorHex?.replacingOccurrences(of: "#", with: "") ?? "13121b", radix: 16) ?? 0x13121b)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            }
-                        }
+                        PageBackgroundView(background: page.background)
                     )
                     .overlay {
                         if zoomScale > EditorCanvasViewport.fitZoom {
@@ -710,19 +695,234 @@ private struct InteractiveElementView: View {
         )
     }
     
+    var body: some View {
+        let posX = element.normalizedCenterX * canvasWidth
+        let posY = element.normalizedCenterY * canvasHeight
+        let elemW = element.normalizedWidth * canvasWidth
+        let elemH = element.normalizedHeight * canvasHeight
+        
+        ZStack {
+            // Content comes from the one shared renderer so the editor and the exported
+            // image can never drift apart. Selection chrome and gestures stay here.
+            ElementContentView(
+                element: element,
+                canvasWidth: canvasWidth,
+                canvasHeight: canvasHeight
+            )
+            .frame(width: elemW, height: elemH)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onTap)
+            .gesture(moveGesture())
+            
+            selectionOverlay(
+                elemW: elemW,
+                elemH: elemH,
+                posX: posX,
+                posY: posY
+            )
+            .opacity(isSelected ? 1 : 0)
+            .allowsHitTesting(isSelected)
+            .accessibilityHidden(!isSelected)
+            .animation(
+                .easeOut(duration: 0.12),
+                value: isSelected
+            )
+        }
+        .frame(
+            width: elemW + selectionInteractionPadding * 2,
+            height: elemH + selectionInteractionPadding * 2
+        )
+        .rotationEffect(.degrees(effectiveRotationDegrees))
+        .opacity(element.opacity)
+        .position(x: posX, y: posY)
+    }
+}
+
+// MARK: - Shared Element Content Renderer
+
+/// Draws a single canvas element's visual content.
+///
+/// This is the one and only element renderer. The interactive editor wraps it with selection
+/// chrome and gestures; `ExportCanvasView` draws it with `glassRenderMode` set to `.rasterized`.
+/// Because both paths render this same tree, an element cannot look one way while editing and
+/// another way once exported — which is exactly the drift this type was extracted to remove.
+public struct ElementContentView: View {
+    private let element: CanvasElement
+    private let canvasWidth: CGFloat
+    private let canvasHeight: CGFloat
+    private let fileStore: ProjectFileStore
+
+    @Environment(\.glassRenderMode) private var renderMode
+
+    public init(
+        element: CanvasElement,
+        canvasWidth: CGFloat,
+        canvasHeight: CGFloat,
+        fileStore: ProjectFileStore = ProjectFileStore()
+    ) {
+        self.element = element
+        self.canvasWidth = canvasWidth
+        self.canvasHeight = canvasHeight
+        self.fileStore = fileStore
+    }
+
+    private var elementWidth: CGFloat { element.normalizedWidth * canvasWidth }
+    private var elementHeight: CGFloat { element.normalizedHeight * canvasHeight }
+
+    /// Fill color shared by cards, shapes, decorations, charts, and UI components.
+    private var primaryFill: Color {
+        Color(
+            appHex: element.fillColorHex ?? element.textColorHex,
+            fallback: 0x6C5CE7
+        )
+    }
+
+    public var body: some View {
+        Group {
+            switch element.elementType {
+            case .text:
+                textContent
+            case .screenshot:
+                screenshotContent
+            case .badge:
+                badgeContent
+            case .card:
+                renderCardContent(elemW: elementWidth, elemH: elementHeight)
+            case .icon:
+                Image(systemName: element.iconName ?? "star.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundColor(
+                        Color(appHex: element.textColorHex, fallback: 0x6C5CE7)
+                    )
+            case .shape:
+                renderShapeContent()
+            case .decoration:
+                renderDecorationContent(elemW: elementWidth, elemH: elementHeight)
+            case .chart:
+                renderChartContent(elemW: elementWidth, elemH: elementHeight)
+            case .uiComponent:
+                renderUIComponentContent(elemW: elementWidth, elemH: elementHeight)
+            case .sticker, .emoji:
+                Text(element.textContent ?? "🔥")
+                    .font(.system(size: min(elementWidth, elementHeight) * 0.75))
+                    .minimumScaleFactor(0.01)
+                    .lineLimit(1)
+                    .shadow(radius: 4)
+            default:
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(DesignTokens.Colors.surfaceContainerHigh)
+            }
+        }
+    }
+
+    // MARK: Text
+
+    /// Empty text shows an editor-only hint. Exports omit it so a forgotten string never
+    /// gets baked into a shipped screenshot as the literal word "Heading Text".
     @ViewBuilder
-    private func renderCardContent(elemW: CGFloat, elemH: CGFloat) -> some View {
+    private var textContent: some View {
+        let resolved = element.textContent ?? ""
+        let display = resolved.isEmpty && renderMode == .interactive
+            ? "Heading Text"
+            : resolved
+
+        if !display.isEmpty {
+            let size = CGFloat(element.textFontSize ?? 28) * (canvasWidth / 390.0)
+            Text(display)
+                .font(getFontForOption(id: element.textFontFamily, size: size))
+                .foregroundColor(
+                    Color(appHex: element.textColorHex, fallback: 0xE5E0ED)
+                )
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    // MARK: Screenshot
+
+    @ViewBuilder
+    private var screenshotContent: some View {
+        DeviceFrameView(
+            cornerRadius: CGFloat(element.cornerRadius ?? 20),
+            deviceModelRaw: element.deviceFrameModelRaw,
+            styleRaw: element.frameStyleRaw,
+            orientationRaw: element.frameOrientationRaw,
+            renderScale: canvasWidth / 390,
+            appliesOrientationRotation: false
+        ) {
+            loadedScreenshot
+        }
+    }
+
+    @ViewBuilder
+    private var loadedScreenshot: some View {
+        let placeholderRadius = CGFloat(element.cornerRadius ?? 16)
+
+        if let relPath = element.imageRelativePath {
+            let path = fileStore.absoluteURL(for: relPath).path
+            #if os(iOS)
+            if let uiImage = UIImage(contentsOfFile: path) {
+                Image(uiImage: uiImage).resizable().scaledToFill()
+            } else {
+                PlaceholderScreenshotBox(cornerRadius: placeholderRadius)
+            }
+            #elseif os(macOS)
+            if let nsImage = NSImage(contentsOfFile: path) {
+                Image(nsImage: nsImage).resizable().scaledToFill()
+            } else {
+                PlaceholderScreenshotBox(cornerRadius: placeholderRadius)
+            }
+            #else
+            PlaceholderScreenshotBox(cornerRadius: placeholderRadius)
+            #endif
+        } else {
+            PlaceholderScreenshotBox(cornerRadius: placeholderRadius)
+        }
+    }
+
+    // MARK: Badge
+
+    private var badgeContent: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "star.fill")
+                .font(.system(size: 10))
+                .foregroundColor(DesignTokens.Colors.tertiary)
+            Text(element.textContent ?? "PRO")
+                .font(DesignTokens.Typography.labelSm)
+                .foregroundColor(DesignTokens.Colors.onBackground)
+        }
+        .padding(.vertical, 6)
+        .padding(.horizontal, 12)
+        .glassSurface(.prominent, cornerRadius: DesignTokens.Radii.full)
+        .overlay(
+            Capsule()
+                .strokeBorder(
+                    DesignTokens.Colors.tertiary.opacity(0.6),
+                    lineWidth: 1
+                )
+        )
+    }
+}
+
+// MARK: - Shared Element Renderer: Cards & Shapes
+
+extension ElementContentView {
+    @ViewBuilder
+    fileprivate func renderCardContent(elemW: CGFloat, elemH: CGFloat) -> some View {
         let cardType = element.cardTypeRaw ?? ""
         let cornerR = CGFloat(element.cornerRadius ?? 16)
-        let primaryHex = element.fillColorHex ?? element.textColorHex ?? "#6c5ce7"
-        let cardColor = Color(hex: UInt(primaryHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7)
-        
+        let cardColor = primaryFill
+
         ZStack {
             if cardType == "gradient_card" {
                 RoundedRectangle(cornerRadius: cornerR)
                     .fill(
                         LinearGradient(
-                            colors: [cardColor.opacity(0.9), cardColor.opacity(0.4), DesignTokens.Colors.surfaceContainerHigh],
+                            colors: [
+                                cardColor.opacity(0.9),
+                                cardColor.opacity(0.4),
+                                DesignTokens.Colors.surfaceContainerHigh
+                            ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -731,7 +931,7 @@ private struct InteractiveElementView: View {
                         RoundedRectangle(cornerRadius: cornerR)
                             .strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
                     )
-                
+
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(element.name.isEmpty ? "Gradient Card" : element.name)
@@ -754,9 +954,16 @@ private struct InteractiveElementView: View {
                     .glassSurface(.prominent, cornerRadius: cornerR)
                     .overlay(
                         RoundedRectangle(cornerRadius: cornerR)
-                            .strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [.white.opacity(0.5), .white.opacity(0.1)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1.5
+                            )
                     )
-                
+
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Circle()
@@ -776,29 +983,29 @@ private struct InteractiveElementView: View {
                 RoundedRectangle(cornerRadius: cornerR)
                     .fill(cardColor.opacity(element.showBackground ? 0.85 : 0.0))
                     .glassSurface(.regular, cornerRadius: cornerR)
-                
+
                 VStack(alignment: .leading, spacing: 4) {
                     Text(element.name.isEmpty ? "Weekly Active Users" : element.name)
                         .font(.system(size: 10, weight: .medium))
                         .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
-                    
+
                     HStack(alignment: .firstTextBaseline) {
                         Text(element.textContent ?? "45.2k")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundColor(DesignTokens.Colors.onBackground)
-                        
+
                         Spacer()
-                        
+
                         HStack(spacing: 2) {
                             Image(systemName: "arrow.up.right")
                                 .font(.system(size: 9, weight: .bold))
                             Text(element.subtextContent ?? "+12.4%")
                                 .font(.system(size: 9, weight: .bold))
                         }
-                        .foregroundColor(Color(hex: 0x2ed573))
+                        .foregroundColor(DesignTokens.Colors.success)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
-                        .background(Color(hex: 0x2ed573).opacity(0.15))
+                        .background(DesignTokens.Colors.success.opacity(0.15))
                         .clipShape(Capsule())
                     }
                     Spacer()
@@ -808,7 +1015,7 @@ private struct InteractiveElementView: View {
                 RoundedRectangle(cornerRadius: cornerR)
                     .fill(cardColor.opacity(element.showBackground ? 0.85 : 0.0))
                     .glassSurface(.regular, cornerRadius: cornerR)
-                
+
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
                         ZStack {
@@ -823,7 +1030,7 @@ private struct InteractiveElementView: View {
                             .font(.system(size: 13, weight: .bold))
                             .foregroundColor(DesignTokens.Colors.onBackground)
                     }
-                    
+
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 4) {
                             Image(systemName: "checkmark")
@@ -853,7 +1060,7 @@ private struct InteractiveElementView: View {
                         RoundedRectangle(cornerRadius: cornerR)
                             .strokeBorder(Color.white.opacity(0.15), lineWidth: 1)
                     )
-                
+
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(element.name.isEmpty ? "Floating Card" : element.name)
@@ -878,7 +1085,7 @@ private struct InteractiveElementView: View {
                         RoundedRectangle(cornerRadius: cornerR)
                             .strokeBorder(cardColor.opacity(0.4), lineWidth: 1)
                     )
-                
+
                 VStack(alignment: .leading, spacing: 4) {
                     Text(element.name)
                         .font(.system(size: 13, weight: .bold))
@@ -893,13 +1100,12 @@ private struct InteractiveElementView: View {
             }
         }
     }
-    
+
     @ViewBuilder
-    private func renderShapeContent() -> some View {
-        let primaryHex = element.fillColorHex ?? element.textColorHex ?? "#6c5ce7"
-        let color = Color(hex: UInt(primaryHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7)
+    fileprivate func renderShapeContent() -> some View {
+        let color = primaryFill
         let shapeType = element.shapeTypeRaw ?? "rectangle"
-        
+
         switch shapeType {
         case "circle":
             Circle().fill(color)
@@ -930,13 +1136,12 @@ private struct InteractiveElementView: View {
                 .fill(color)
         }
     }
-    
+
     @ViewBuilder
-    private func renderDecorationContent(elemW: CGFloat, elemH: CGFloat) -> some View {
+    fileprivate func renderDecorationContent(elemW: CGFloat, elemH: CGFloat) -> some View {
         let decType = element.decorationTypeRaw ?? "gradient_blob"
-        let primaryHex = element.fillColorHex ?? element.textColorHex ?? "#6c5ce7"
-        let decColor = Color(hex: UInt(primaryHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7)
-        
+        let decColor = primaryFill
+
         ZStack {
             switch decType {
             case "gradient_blob":
@@ -978,8 +1183,16 @@ private struct InteractiveElementView: View {
                     let w = elemW
                     let h = elemH
                     path.move(to: CGPoint(x: 0, y: h * 0.5))
-                    path.addCurve(to: CGPoint(x: w * 0.5, y: h * 0.2), control1: CGPoint(x: w * 0.25, y: h * 0.8), control2: CGPoint(x: w * 0.35, y: 0))
-                    path.addCurve(to: CGPoint(x: w, y: h * 0.6), control1: CGPoint(x: w * 0.65, y: h * 0.4), control2: CGPoint(x: w * 0.85, y: h))
+                    path.addCurve(
+                        to: CGPoint(x: w * 0.5, y: h * 0.2),
+                        control1: CGPoint(x: w * 0.25, y: h * 0.8),
+                        control2: CGPoint(x: w * 0.35, y: 0)
+                    )
+                    path.addCurve(
+                        to: CGPoint(x: w, y: h * 0.6),
+                        control1: CGPoint(x: w * 0.65, y: h * 0.4),
+                        control2: CGPoint(x: w * 0.85, y: h)
+                    )
                 }
                 .stroke(decColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
             case "grid":
@@ -1018,21 +1231,24 @@ private struct InteractiveElementView: View {
             }
         }
     }
-    
+}
+
+// MARK: - Shared Element Renderer: Charts & UI Components
+
+extension ElementContentView {
     @ViewBuilder
-    private func renderUIComponentContent(elemW: CGFloat, elemH: CGFloat) -> some View {
+    fileprivate func renderUIComponentContent(elemW: CGFloat, elemH: CGFloat) -> some View {
         let compType = element.uiComponentTypeRaw ?? "search_bar"
-        let primaryHex = element.fillColorHex ?? element.textColorHex ?? "#6c5ce7"
-        let compColor = Color(hex: UInt(primaryHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7)
+        let compColor = primaryFill
         let cornerR: CGFloat = element.showBackground ? CGFloat(element.cornerRadius ?? 16) : 0
-        
+
         ZStack {
             if element.showBackground {
                 RoundedRectangle(cornerRadius: cornerR)
                     .fill(compColor.opacity(0.85))
                     .glassSurface(.regular, cornerRadius: cornerR)
             }
-            
+
             switch compType {
             case "search_bar":
                 HStack(spacing: 8) {
@@ -1065,15 +1281,25 @@ private struct InteractiveElementView: View {
                 HStack {
                     Spacer()
                     VStack(spacing: 2) {
-                        Image(systemName: "house.fill").font(.system(size: 13)).foregroundColor(compColor)
-                        Circle().fill(compColor).frame(width: 4, height: 4)
+                        Image(systemName: "house.fill")
+                            .font(.system(size: 13))
+                            .foregroundColor(compColor)
+                        Circle()
+                            .fill(compColor)
+                            .frame(width: 4, height: 4)
                     }
                     Spacer()
-                    Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 13))
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
-                    Image(systemName: "bell.fill").font(.system(size: 13)).foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    Image(systemName: "bell.fill")
+                        .font(.system(size: 13))
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
-                    Image(systemName: "person.fill").font(.system(size: 13)).foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 13))
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                 }
             case "alert":
@@ -1117,16 +1343,26 @@ private struct InteractiveElementView: View {
             case "notification":
                 HStack(spacing: 8) {
                     ZStack {
-                        Circle().fill(compColor).frame(width: 22, height: 22)
-                        Image(systemName: "bell.fill").font(.system(size: 10)).foregroundColor(.white)
+                        Circle()
+                            .fill(compColor)
+                            .frame(width: 22, height: 22)
+                        Image(systemName: "bell.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(.white)
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         HStack {
-                            Text("StoreShot").font(.system(size: 10, weight: .bold)).foregroundColor(DesignTokens.Colors.onBackground)
+                            Text("StoreShot")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundColor(DesignTokens.Colors.onBackground)
                             Spacer()
-                            Text("now").font(.system(size: 8)).foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            Text("now")
+                                .font(.system(size: 8))
+                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                         }
-                        Text("Export completed successfully").font(.system(size: 9)).foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        Text("Export completed successfully")
+                            .font(.system(size: 9))
+                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
                 .padding(.horizontal, 10)
@@ -1144,10 +1380,16 @@ private struct InteractiveElementView: View {
                     .fill(Color.black)
                     .overlay(
                         HStack(spacing: 6) {
-                            Circle().fill(compColor).frame(width: 6, height: 6)
-                            Text("Live Call").font(.system(size: 9, weight: .semibold)).foregroundColor(.white)
+                            Circle()
+                                .fill(compColor)
+                                .frame(width: 6, height: 6)
+                            Text("Live Call")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundColor(.white)
                             Spacer()
-                            Image(systemName: "waveform").font(.system(size: 9)).foregroundColor(compColor)
+                            Image(systemName: "waveform")
+                                .font(.system(size: 9))
+                                .foregroundColor(compColor)
                         }
                         .padding(.horizontal, 10)
                     )
@@ -1161,28 +1403,35 @@ private struct InteractiveElementView: View {
             }
         }
     }
-    
+
     @ViewBuilder
-    private func renderChartContent(elemW: CGFloat, elemH: CGFloat) -> some View {
+    fileprivate func renderChartContent(elemW: CGFloat, elemH: CGFloat) -> some View {
         let chartType = element.chartTypeRaw ?? "bar_chart"
-        let primaryHex = element.fillColorHex ?? element.textColorHex ?? "#6c5ce7"
-        let chartColor = Color(hex: UInt(primaryHex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7)
+        let chartColor = primaryFill
         let cornerR: CGFloat = element.showBackground ? CGFloat(element.cornerRadius ?? 16) : 0
-        
+
         ZStack {
             if element.showBackground {
                 RoundedRectangle(cornerRadius: cornerR)
                     .fill(chartColor.opacity(0.85))
                     .glassSurface(.regular, cornerRadius: cornerR)
             }
-            
+
             switch chartType {
             case "bar_chart":
                 HStack(alignment: .bottom, spacing: 6) {
-                    RoundedRectangle(cornerRadius: 4).fill(chartColor.opacity(0.5)).frame(height: elemH * 0.35)
-                    RoundedRectangle(cornerRadius: 4).fill(chartColor).frame(height: elemH * 0.75)
-                    RoundedRectangle(cornerRadius: 4).fill(DesignTokens.Colors.tertiary).frame(height: elemH * 0.5)
-                    RoundedRectangle(cornerRadius: 4).fill(chartColor).frame(height: elemH * 0.85)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(chartColor.opacity(0.5))
+                        .frame(height: elemH * 0.35)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(chartColor)
+                        .frame(height: elemH * 0.75)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(DesignTokens.Colors.tertiary)
+                        .frame(height: elemH * 0.5)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(chartColor)
+                        .frame(height: elemH * 0.85)
                 }
                 .padding(10)
             case "line_chart":
@@ -1191,9 +1440,21 @@ private struct InteractiveElementView: View {
                         let w = elemW - 20
                         let h = elemH - 20
                         path.move(to: CGPoint(x: 10, y: h * 0.8))
-                        path.addCurve(to: CGPoint(x: w * 0.35 + 10, y: h * 0.3), control1: CGPoint(x: w * 0.15 + 10, y: h * 0.8), control2: CGPoint(x: w * 0.25 + 10, y: h * 0.1))
-                        path.addCurve(to: CGPoint(x: w * 0.7 + 10, y: h * 0.6), control1: CGPoint(x: w * 0.45 + 10, y: h * 0.5), control2: CGPoint(x: w * 0.6 + 10, y: h * 0.8))
-                        path.addCurve(to: CGPoint(x: w + 10, y: h * 0.15), control1: CGPoint(x: w * 0.85 + 10, y: h * 0.4), control2: CGPoint(x: w * 0.95 + 10, y: h * 0.1))
+                        path.addCurve(
+                            to: CGPoint(x: w * 0.35 + 10, y: h * 0.3),
+                            control1: CGPoint(x: w * 0.15 + 10, y: h * 0.8),
+                            control2: CGPoint(x: w * 0.25 + 10, y: h * 0.1)
+                        )
+                        path.addCurve(
+                            to: CGPoint(x: w * 0.7 + 10, y: h * 0.6),
+                            control1: CGPoint(x: w * 0.45 + 10, y: h * 0.5),
+                            control2: CGPoint(x: w * 0.6 + 10, y: h * 0.8)
+                        )
+                        path.addCurve(
+                            to: CGPoint(x: w + 10, y: h * 0.15),
+                            control1: CGPoint(x: w * 0.85 + 10, y: h * 0.4),
+                            control2: CGPoint(x: w * 0.95 + 10, y: h * 0.1)
+                        )
                     }
                     .stroke(chartColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 }
@@ -1228,14 +1489,22 @@ private struct InteractiveElementView: View {
             case "progress_bar":
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("Storage Used").font(.system(size: 10, weight: .medium)).foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        Text("Storage Used")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
-                        Text("64GB / 128GB").font(.system(size: 9, weight: .bold)).foregroundColor(chartColor)
+                        Text("64GB / 128GB")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundColor(chartColor)
                     }
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.15)).frame(height: 8)
-                            Capsule().fill(chartColor).frame(width: g.size.width * 0.65, height: 8)
+                            Capsule()
+                                .fill(Color.white.opacity(0.15))
+                                .frame(height: 8)
+                            Capsule()
+                                .fill(chartColor)
+                                .frame(width: g.size.width * 0.65, height: 8)
                         }
                     }
                     .frame(height: 8)
@@ -1254,134 +1523,16 @@ private struct InteractiveElementView: View {
                 .padding(10)
             default:
                 HStack(alignment: .bottom, spacing: 4) {
-                    RoundedRectangle(cornerRadius: 3).fill(chartColor).frame(height: 20)
-                    RoundedRectangle(cornerRadius: 3).fill(chartColor).frame(height: 35)
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(chartColor)
+                        .frame(height: 20)
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(chartColor)
+                        .frame(height: 35)
                 }
                 .padding(10)
             }
         }
-    }
-    
-    var body: some View {
-        let posX = element.normalizedCenterX * canvasWidth
-        let posY = element.normalizedCenterY * canvasHeight
-        let elemW = element.normalizedWidth * canvasWidth
-        let elemH = element.normalizedHeight * canvasHeight
-        
-        ZStack {
-            // Render Content
-            Group {
-                switch element.elementType {
-                case .text:
-                    let size = CGFloat(element.textFontSize ?? 28) * (canvasWidth / 390.0)
-                    Text(element.textContent ?? "Heading Text")
-                        .font(getFontForOption(id: element.textFontFamily, size: size))
-                        .foregroundColor(Color(hex: UInt(element.textColorHex?.replacingOccurrences(of: "#", with: "") ?? "e5e0ed", radix: 16) ?? 0xe5e0ed))
-                        .multilineTextAlignment(.center)
-                case .screenshot:
-                    DeviceFrameView(
-                        cornerRadius: CGFloat(element.cornerRadius ?? 20),
-                        deviceModelRaw: element.deviceFrameModelRaw,
-                        styleRaw: element.frameStyleRaw,
-                        orientationRaw: element.frameOrientationRaw,
-                        renderScale: canvasWidth / 390,
-                        appliesOrientationRotation: false
-                    ) {
-                        Group {
-                            if let relPath = element.imageRelativePath {
-                                let path = ProjectFileStore().absoluteURL(for: relPath).path
-                                #if os(iOS)
-                                if let uiImage = UIImage(contentsOfFile: path) {
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .scaledToFill()
-                                } else {
-                                    PlaceholderScreenshotBox(cornerRadius: CGFloat(element.cornerRadius ?? 16))
-                                }
-                                #elseif os(macOS)
-                                if let nsImage = NSImage(contentsOfFile: path) {
-                                    Image(nsImage: nsImage)
-                                        .resizable()
-                                        .scaledToFill()
-                                } else {
-                                    PlaceholderScreenshotBox(cornerRadius: CGFloat(element.cornerRadius ?? 16))
-                                }
-                                #else
-                                PlaceholderScreenshotBox(cornerRadius: CGFloat(element.cornerRadius ?? 16))
-                                #endif
-                            } else {
-                                PlaceholderScreenshotBox(cornerRadius: CGFloat(element.cornerRadius ?? 16))
-                            }
-                        }
-                    }
-                case .badge:
-                    HStack(spacing: 4) {
-                        Image(systemName: "star.fill")
-                            .font(.system(size: 10))
-                            .foregroundColor(DesignTokens.Colors.tertiary)
-                        Text(element.textContent ?? "PRO")
-                            .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
-                    }
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 12)
-                    .glassSurface(.prominent, cornerRadius: DesignTokens.Radii.full)
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(DesignTokens.Colors.tertiary.opacity(0.6), lineWidth: 1)
-                    )
-                case .card:
-                    renderCardContent(elemW: elemW, elemH: elemH)
-                case .icon:
-                    Image(systemName: element.iconName ?? "star.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .foregroundColor(Color(hex: UInt(element.textColorHex?.replacingOccurrences(of: "#", with: "") ?? "6c5ce7", radix: 16) ?? 0x6c5ce7))
-                case .shape:
-                    renderShapeContent()
-                case .decoration:
-                    renderDecorationContent(elemW: elemW, elemH: elemH)
-                case .chart:
-                    renderChartContent(elemW: elemW, elemH: elemH)
-                case .uiComponent:
-                    renderUIComponentContent(elemW: elemW, elemH: elemH)
-                case .sticker, .emoji:
-                    Text(element.textContent ?? "🔥")
-                        .font(.system(size: min(elemW, elemH) * 0.75))
-                        .minimumScaleFactor(0.01)
-                        .lineLimit(1)
-                        .shadow(radius: 4)
-                default:
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(DesignTokens.Colors.surfaceContainerHigh)
-                }
-            }
-            .frame(width: elemW, height: elemH)
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onTap)
-            .gesture(moveGesture())
-            
-            selectionOverlay(
-                elemW: elemW,
-                elemH: elemH,
-                posX: posX,
-                posY: posY
-            )
-            .opacity(isSelected ? 1 : 0)
-            .allowsHitTesting(isSelected)
-            .accessibilityHidden(!isSelected)
-            .animation(
-                .easeOut(duration: 0.12),
-                value: isSelected
-            )
-        }
-        .frame(
-            width: elemW + selectionInteractionPadding * 2,
-            height: elemH + selectionInteractionPadding * 2
-        )
-        .rotationEffect(.degrees(effectiveRotationDegrees))
-        .opacity(element.opacity)
-        .position(x: posX, y: posY)
     }
 }
 

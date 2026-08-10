@@ -28,6 +28,7 @@ public struct ExportBatchResult: Sendable {
 public enum MultiPageExportError: LocalizedError {
     case noPages
     case pageRenderingFailed(String)
+    case pageRenderingFailedWithReason(page: String, reason: String)
 
     public var errorDescription: String? {
         switch self {
@@ -35,6 +36,8 @@ public enum MultiPageExportError: LocalizedError {
             return "This project does not contain any pages to export."
         case .pageRenderingFailed(let pageName):
             return "The page “\(pageName)” could not be rendered. No incomplete export was reported."
+        case .pageRenderingFailedWithReason(let pageName, let reason):
+            return "The page “\(pageName)” could not be rendered. \(reason)"
         }
     }
 }
@@ -82,20 +85,24 @@ public final class MultiPageExporter: Sendable {
                 ? String(format: "%02d_%@.%@", index + 1, pageName, extensionName)
                 : "\(pageName).\(extensionName)"
             let fileURL = exportsDir.appendingPathComponent(pageFilename)
-            
-            guard let imageData = renderService.renderPageToData(
-                page: page,
-                preset: project.preset,
-                format: format,
-                scaleMultiplier: scaleMultiplier,
-                transparentBackground: transparentBackground
-            ) else {
-                throw MultiPageExportError.pageRenderingFailed(page.pageName)
-            }
 
-            try imageData.write(to: fileURL, options: .atomic)
-            urls.append(fileURL)
-            totalSize += Int64(imageData.count)
+            do {
+                let imageData = try renderService.renderPage(
+                    page: page,
+                    preset: project.preset,
+                    format: format,
+                    scaleMultiplier: scaleMultiplier,
+                    transparentBackground: transparentBackground
+                )
+                try imageData.write(to: fileURL, options: .atomic)
+                urls.append(fileURL)
+                totalSize += Int64(imageData.count)
+            } catch {
+                throw MultiPageExportError.pageRenderingFailedWithReason(
+                    page: page.pageName,
+                    reason: error.localizedDescription
+                )
+            }
         }
         
         return ExportBatchResult(

@@ -100,15 +100,18 @@ public struct PagesInspectorView: View {
                     activePageIndex = index
                 }
             } label: {
-                ExportCanvasView(page: page, preset: project.preset)
-                    .frame(width: 36, height: 54)
+                PageThumbnailView(
+                    page: page,
+                    preset: project.preset,
+                    size: CGSize(width: 36, height: 54)
+                )
                     .clipShape(RoundedRectangle(cornerRadius: 7))
                     .overlay {
                         RoundedRectangle(cornerRadius: 7)
                             .strokeBorder(
                                 isSelected
                                     ? DesignTokens.Colors.primary
-                                    : Color.white.opacity(0.1),
+                                    : DesignTokens.Colors.specular(0.1),
                                 lineWidth: isSelected ? 2 : 1
                             )
                     }
@@ -194,7 +197,7 @@ public struct PagesInspectorView: View {
                 .strokeBorder(
                     isSelected
                         ? DesignTokens.Colors.primary.opacity(0.46)
-                        : Color.white.opacity(0.06),
+                        : DesignTokens.Colors.specular(0.06),
                     lineWidth: 1
                 )
         }

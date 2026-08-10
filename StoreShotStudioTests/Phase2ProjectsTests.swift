@@ -87,7 +87,7 @@ final class Phase2ProjectsTests: XCTestCase {
             ]
         )
         
-        env.projects = [original]
+        _ = env.addProject(original)
         env.duplicateProject(original)
         
         XCTAssertEqual(env.projects.count, 2)
@@ -156,11 +156,9 @@ final class Phase2ProjectsTests: XCTestCase {
         let environment = AppEnvironment(
             projectFileStore: fileStore
         )
-        environment.projects = [
-            StoreProject(name: "My App Screenshots"),
-            StoreProject(name: "My App Screenshots 1"),
-            StoreProject(name: "my app screenshots 2")
-        ]
+        _ = environment.addProject(StoreProject(name: "My App Screenshots"))
+        _ = environment.addProject(StoreProject(name: "My App Screenshots 1"))
+        _ = environment.addProject(StoreProject(name: "my app screenshots 2"))
 
         XCTAssertEqual(
             environment.availableProjectName(for: "My App Screenshots"),
@@ -245,5 +243,56 @@ final class Phase2ProjectsTests: XCTestCase {
         try Data(repeating: 0xAB, count: 2_048).write(to: exportURL)
 
         XCTAssertGreaterThanOrEqual(fileStore.calculateTotalStorageSize(), 2_048)
+    }
+
+    @MainActor
+    func testDeferredEditIsFlushedOnceAndOnlyOnce() throws {
+        let environment = AppEnvironment(projectFileStore: fileStore)
+        guard let project = environment.createProject(
+            name: "Dirty Tracking",
+            platform: .appStore,
+            preset: .iphone15Pro
+        ) else {
+            return XCTFail("Project creation failed")
+        }
+
+        // A fresh save leaves nothing pending.
+        XCTAssertFalse(environment.hasUnsavedChanges)
+
+        // The editor's debounced autosave path defers the write.
+        var edited = project
+        edited.name = "Dirty Tracking Edited"
+        environment.updateProject(edited, persist: false)
+        XCTAssertTrue(environment.hasUnsavedChanges)
+
+        // Backgrounding flushes it, and the change actually reaches disk.
+        environment.persistAllProjects()
+        XCTAssertFalse(environment.hasUnsavedChanges)
+
+        let reloaded = AppEnvironment(projectFileStore: fileStore)
+        XCTAssertEqual(reloaded.projects.first?.name, "Dirty Tracking Edited")
+        XCTAssertFalse(reloaded.hasUnsavedChanges)
+    }
+
+    @MainActor
+    func testDeletedProjectIsNotResurrectedByLaterFlush() throws {
+        let environment = AppEnvironment(projectFileStore: fileStore)
+        guard let project = environment.createProject(
+            name: "Doomed",
+            platform: .appStore,
+            preset: .iphone15Pro
+        ) else {
+            return XCTFail("Project creation failed")
+        }
+
+        var edited = project
+        edited.name = "Doomed Edited"
+        environment.updateProject(edited, persist: false)
+        environment.deleteProject(edited)
+
+        environment.persistAllProjects()
+
+        let reloaded = AppEnvironment(projectFileStore: fileStore)
+        XCTAssertTrue(reloaded.projects.isEmpty)
     }
 }

@@ -25,7 +25,6 @@
 		A0010016 /* TemplateGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010016 /* TemplateGalleryView.swift */; };
 		A0010017 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010017 /* SettingsView.swift */; };
 		A0010018 /* EditorWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010018 /* EditorWorkspaceView.swift */; };
-		A0010019 /* ProjectSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010019 /* ProjectSchema.swift */; };
 		A0010020 /* ProjectFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010020 /* ProjectFileStore.swift */; };
 		A0010021 /* ThumbnailService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010021 /* ThumbnailService.swift */; };
 		A0010022 /* ProjectDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010022 /* ProjectDetailsView.swift */; };
@@ -105,7 +104,6 @@
 		B0010016 /* TemplateGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TemplateGalleryView.swift; path = StoreShotStudio/Features/Templates/Views/TemplateGalleryView.swift; sourceTree = "<group>"; };
 		B0010017 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = StoreShotStudio/Features/Settings/Views/SettingsView.swift; sourceTree = "<group>"; };
 		B0010018 /* EditorWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EditorWorkspaceView.swift; path = StoreShotStudio/Features/Editor/Views/EditorWorkspaceView.swift; sourceTree = "<group>"; };
-		B0010019 /* ProjectSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProjectSchema.swift; path = StoreShotStudio/Data/Persistence/ProjectSchema.swift; sourceTree = "<group>"; };
 		B0010020 /* ProjectFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProjectFileStore.swift; path = StoreShotStudio/Data/FileStorage/ProjectFileStore.swift; sourceTree = "<group>"; };
 		B0010021 /* ThumbnailService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThumbnailService.swift; path = StoreShotStudio/Services/ThumbnailService.swift; sourceTree = "<group>"; };
 		B0010022 /* ProjectDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProjectDetailsView.swift; path = StoreShotStudio/Features/Projects/Views/ProjectDetailsView.swift; sourceTree = "<group>"; };
@@ -367,7 +365,6 @@
 		G0010600 /* Data */ = {
 			isa = PBXGroup;
 			children = (
-				B0010019 /* ProjectSchema.swift */,
 				B0010020 /* ProjectFileStore.swift */,
 				B0010023 /* BundledTemplates.swift */,
 				B0010024 /* TemplateRepository.swift */,
@@ -535,7 +532,6 @@
 				A0010016 /* TemplateGalleryView.swift in Sources */,
 				A0010017 /* SettingsView.swift in Sources */,
 				A0010018 /* EditorWorkspaceView.swift in Sources */,
-				A0010019 /* ProjectSchema.swift in Sources */,
 				A0010020 /* ProjectFileStore.swift in Sources */,
 				A0010021 /* ThumbnailService.swift in Sources */,
 				A0010022 /* ProjectDetailsView.swift in Sources */,
@@ -604,13 +600,13 @@
 				CLANG_ENABLE_MODULES = YES;
 				COLOR_DIAGNOSTICS = YES;
 				ENABLE_TESTABILITY = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -621,11 +617,11 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				COLOR_DIAGNOSTICS = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;

@@ -5,6 +5,46 @@ enum AppPreferenceKeys {
     static let enableAlignmentGuides = "enableAlignmentGuides"
     static let enableHaptics = "enableHaptics"
     static let defaultExportFormat = "defaultExportFormat"
+    static let appearancePreference = "appearancePreference"
+}
+
+// MARK: - Appearance Preference
+
+/// The user's chosen interface appearance.
+///
+/// The app previously forced `.dark` at the scene root. This lets the person pick, while
+/// `.system` remains available for people who switch appearance on a schedule.
+enum AppearancePreference: String, CaseIterable, Identifiable {
+    case system
+    case light
+    case dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    var iconName: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max.fill"
+        case .dark: "moon.fill"
+        }
+    }
+
+    /// The scheme to force, or `nil` to follow the device setting.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 }
 
 // MARK: - Settings View
@@ -14,6 +54,7 @@ public struct SettingsView: View {
     @AppStorage(AppPreferenceKeys.enableAlignmentGuides) private var enableAlignmentGuides = true
     @AppStorage(AppPreferenceKeys.defaultExportFormat) private var defaultExportFormat = "PNG"
     @AppStorage(AppPreferenceKeys.enableHaptics) private var enableHaptics = true
+    @AppStorage(AppPreferenceKeys.appearancePreference) private var appearanceRaw = AppearancePreference.dark.rawValue
 
     @State private var storageUsageBytes: Int64 = 0
     @State private var isCalculatingStorage = false
@@ -47,6 +88,13 @@ public struct SettingsView: View {
                         SettingsDashboardHeader()
 
                         SettingsAppHero()
+
+                        SettingsSectionHeader(
+                            title: "Appearance",
+                            subtitle: "How StoreShot Studio looks on this device"
+                        )
+
+                        AppearancePreferenceCard(selectionRaw: $appearanceRaw)
 
                         SettingsSectionHeader(
                             title: "Editor Workspace",
@@ -124,6 +172,7 @@ public struct SettingsView: View {
         enableAlignmentGuides = true
         enableHaptics = true
         defaultExportFormat = "PNG"
+        appearanceRaw = AppearancePreference.dark.rawValue
     }
 
     @MainActor
@@ -166,7 +215,7 @@ private struct SettingsAppHero: View {
                 )
                 .overlay {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                        .strokeBorder(DesignTokens.Colors.specular(0.12), lineWidth: 1)
                 }
                 .appShadow(DesignTokens.Shadows.cardShadow)
                 .accessibilityHidden(true)
@@ -279,6 +328,46 @@ private struct SettingsToggleRow: View {
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())
+    }
+}
+
+private struct AppearancePreferenceCard: View {
+    @Binding var selectionRaw: String
+
+    private var selection: AppearancePreference {
+        AppearancePreference(rawValue: selectionRaw) ?? .dark
+    }
+
+    var body: some View {
+        SettingsSurfaceCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 13) {
+                    SettingsIconWell(systemName: selection.iconName)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Theme")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(DesignTokens.Colors.onBackground)
+
+                        Text("Applies to the app interface, not your screenshots")
+                            .font(DesignTokens.Typography.labelSm)
+                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                            .lineLimit(2)
+                    }
+
+                    Spacer(minLength: 8)
+                }
+
+                Picker("Theme", selection: $selectionRaw) {
+                    ForEach(AppearancePreference.allCases) { option in
+                        Text(option.title).tag(option.rawValue)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+            }
+            .padding(.vertical, 14)
+        }
     }
 }
 

@@ -452,7 +452,7 @@ private struct DeviceFrameCard: View {
                     .frame(height: 180)
                     .overlay(
                         RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
-                            .strokeBorder(isSelected ? DesignTokens.Colors.primary : Color.white.opacity(0.08), lineWidth: isSelected ? 2 : 1)
+                            .strokeBorder(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.specular(0.08), lineWidth: isSelected ? 2 : 1)
                     )
                 
                 // Device Mockup Graphic Rendering
@@ -462,7 +462,7 @@ private struct DeviceFrameCard: View {
                     ZStack {
                         // Phone Outer Shell Graphic
                         RoundedRectangle(cornerRadius: shellRadius)
-                            .strokeBorder(Color.white.opacity(0.3), lineWidth: 2)
+                            .strokeBorder(DesignTokens.Colors.specular(0.3), lineWidth: 2)
                             .background(
                                 RoundedRectangle(cornerRadius: shellRadius)
                                     .fill(Color.black.opacity(0.85))

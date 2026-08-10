@@ -131,9 +131,9 @@ public struct GlassTabBar: View {
                 .strokeBorder(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.28),
+                            DesignTokens.Colors.specular(0.28),
                             DesignTokens.Colors.primary.opacity(0.12),
-                            Color.white.opacity(0.05)
+                            DesignTokens.Colors.specular(0.05)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing

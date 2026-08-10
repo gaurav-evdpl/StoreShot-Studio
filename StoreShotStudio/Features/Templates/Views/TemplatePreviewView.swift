@@ -101,11 +101,11 @@ public struct TemplatePreviewView: View {
                                 HStack(spacing: DesignTokens.Spacing.sm) {
                                     ForEach(template.defaultPaletteHexes, id: \.self) { hex in
                                         Circle()
-                                            .fill(Color(hex: UInt(hex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7))
+                                            .fill(Color(appHex: hex, fallback: 0x6C5CE7))
                                             .frame(width: 28, height: 28)
                                             .overlay(
                                                 Circle()
-                                                    .strokeBorder(Color.white.opacity(0.2), lineWidth: 1)
+                                                    .strokeBorder(DesignTokens.Colors.specular(0.2), lineWidth: 1)
                                             )
                                     }
                                 }

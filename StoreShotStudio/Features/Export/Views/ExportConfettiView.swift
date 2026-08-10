@@ -154,7 +154,13 @@ public struct ExportConfettiView: View {
 enum StoreShotResourceBundle {
     static let usesLottieAnimations = true
 
-    static let animationConfiguration = LottieConfiguration(
+    // `nonisolated(unsafe)` opts out of strict concurrency checking for this single stored
+    // property. `LottieConfiguration` is not `Sendable` (as of Lottie 4.6.1), so under the
+    // Swift 6 language mode, a plain `static let` would fail with "static property
+    // 'animationConfiguration' is not concurrency-safe." This value is read-only after
+    // initialization, never mutated, and accessed only from the main actor, so the escape
+    // hatch is safe in practice.
+    nonisolated(unsafe) static let animationConfiguration = LottieConfiguration(
         renderingEngine: .mainThread
     )
 

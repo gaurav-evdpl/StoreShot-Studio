@@ -124,7 +124,7 @@ public struct TextInspectorView: View {
                 }
                 
                 Divider()
-                    .background(Color.white.opacity(0.1))
+                    .background(DesignTokens.Colors.specular(0.1))
                 
                 // Distinct Font Family Selection
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
@@ -155,7 +155,7 @@ public struct TextInspectorView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.md))
                                     .overlay(
                                         RoundedRectangle(cornerRadius: DesignTokens.Radii.md)
-                                            .strokeBorder(isSelected ? DesignTokens.Colors.primary : Color.white.opacity(0.1), lineWidth: 1)
+                                            .strokeBorder(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.specular(0.1), lineWidth: 1)
                                     )
                                 }
                                 .buttonStyle(.plain)
@@ -199,11 +199,11 @@ public struct TextInspectorView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8) {
                         ForEach(presetHexes, id: \.self) { hex in
                             Circle()
-                                .fill(Color(hex: UInt(hex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0xe5e0ed))
+                                .fill(Color(appHex: hex, fallback: 0xE5E0ED))
                                 .frame(width: 32, height: 32)
                                 .overlay(
                                     Circle()
-                                        .strokeBorder(element.textColorHex == hex ? DesignTokens.Colors.primary : Color.white.opacity(0.2), lineWidth: element.textColorHex == hex ? 2.5 : 1)
+                                        .strokeBorder(element.textColorHex == hex ? DesignTokens.Colors.primary : DesignTokens.Colors.specular(0.2), lineWidth: element.textColorHex == hex ? 2.5 : 1)
                                 )
                                 .onTapGesture {
                                     element.textColorHex = hex

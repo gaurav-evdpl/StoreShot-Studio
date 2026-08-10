@@ -35,7 +35,9 @@ public struct ElementInspectorView: View {
                         .background(DesignTokens.Colors.primaryContainer)
                         .clipShape(Capsule())
                 }
-                
+
+                contentSection
+
                 // Background Container Toggle (For Cards, Charts, UI Components)
                 if element.elementType == .chart || element.elementType == .card || element.elementType == .uiComponent {
                     Toggle(isOn: Binding(
@@ -57,7 +59,7 @@ public struct ElementInspectorView: View {
                     .tint(DesignTokens.Colors.primary)
                     
                     Divider()
-                        .background(Color.white.opacity(0.1))
+                        .background(DesignTokens.Colors.specular(0.1))
                 }
                 
                 // Color Palette Selector (Fill Color for shapes/cards/decorations/icons/charts)
@@ -72,11 +74,11 @@ public struct ElementInspectorView: View {
                             let isSelected = activeHex.lowercased() == hex.lowercased()
                             
                             Circle()
-                                .fill(Color(hex: UInt(hex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x6c5ce7))
+                                .fill(Color(appHex: hex, fallback: 0x6C5CE7))
                                 .frame(width: 32, height: 32)
                                 .overlay(
                                     Circle()
-                                        .strokeBorder(isSelected ? DesignTokens.Colors.primary : Color.white.opacity(0.2), lineWidth: isSelected ? 2.5 : 1)
+                                        .strokeBorder(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.specular(0.2), lineWidth: isSelected ? 2.5 : 1)
                                 )
                                 .onTapGesture {
                                     element.fillColorHex = hex
@@ -88,7 +90,7 @@ public struct ElementInspectorView: View {
                 }
                 
                 Divider()
-                    .background(Color.white.opacity(0.1))
+                    .background(DesignTokens.Colors.specular(0.1))
                 
                 // Rotation Angle Control
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
@@ -144,7 +146,7 @@ public struct ElementInspectorView: View {
                 }
                 
                 Divider()
-                    .background(Color.white.opacity(0.1))
+                    .background(DesignTokens.Colors.specular(0.1))
                 
                 // Corner Radius (For cards & rectangle shapes)
                 if element.elementType == .card || element.elementType == .shape || element.elementType == .screenshot {
@@ -201,6 +203,180 @@ public struct ElementInspectorView: View {
                 }
             }
             .padding(DesignTokens.Spacing.lg)
+        }
+    }
+
+    // MARK: - Editable Content
+
+    /// The text this element type actually draws.
+    ///
+    /// Kept deliberately in sync with `ElementContentView`: a field is listed here only when the
+    /// renderer reads that property for this element type. Cards, badges, charts and UI components
+    /// all paint text but store it in different slots, so before this existed the only way to
+    /// change a card's title was to delete it and insert a new one from the library.
+    @ViewBuilder
+    private var contentSection: some View {
+        let fields = contentFields
+
+        if !fields.isEmpty {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+                Text("Content")
+                    .font(DesignTokens.Typography.labelMd)
+                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+
+                ForEach(fields) { field in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(field.label)
+                            .font(DesignTokens.Typography.labelSm)
+                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+
+                        TextField(field.placeholder, text: binding(for: field.slot))
+                            .font(DesignTokens.Typography.bodyMd)
+                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .padding(DesignTokens.Spacing.sm)
+                            .glassSurface(.input, cornerRadius: DesignTokens.Radii.md)
+                        #if os(iOS)
+                            .textInputAutocapitalization(.sentences)
+                        #endif
+                    }
+                }
+            }
+
+            Divider()
+                .background(DesignTokens.Colors.specular(0.1))
+        }
+    }
+
+    /// Which stored property a content field writes to.
+    private enum ContentSlot {
+        case name
+        case primary
+        case secondary
+    }
+
+    private struct ContentField: Identifiable {
+        let id: String
+        let label: String
+        let placeholder: String
+        let slot: ContentSlot
+    }
+
+    private var contentFields: [ContentField] {
+        switch element.elementType {
+        case .card:
+            return [
+                ContentField(
+                    id: "name",
+                    label: "Card Title",
+                    placeholder: "Feature Highlight",
+                    slot: .name
+                ),
+                ContentField(
+                    id: "primary",
+                    label: "Primary Line",
+                    placeholder: "Fast & Efficient Execution",
+                    slot: .primary
+                ),
+                ContentField(
+                    id: "secondary",
+                    label: "Secondary Line",
+                    placeholder: "Cloud Sync Enabled",
+                    slot: .secondary
+                )
+            ]
+        case .badge:
+            return [
+                ContentField(
+                    id: "primary",
+                    label: "Badge Label",
+                    placeholder: "PRO",
+                    slot: .primary
+                )
+            ]
+        case .chart:
+            return [
+                ContentField(
+                    id: "name",
+                    label: "Chart Title",
+                    placeholder: "Weekly Active Users",
+                    slot: .name
+                ),
+                ContentField(
+                    id: "secondary",
+                    label: "Change Label",
+                    placeholder: "+12.4%",
+                    slot: .secondary
+                )
+            ]
+        case .uiComponent:
+            return [
+                ContentField(
+                    id: "name",
+                    label: "Component Title",
+                    placeholder: "Dashboard",
+                    slot: .name
+                )
+            ]
+        case .emoji, .sticker:
+            return [
+                ContentField(
+                    id: "primary",
+                    label: "Symbol",
+                    placeholder: "🔥",
+                    slot: .primary
+                )
+            ]
+        case .text:
+            return [
+                ContentField(
+                    id: "primary",
+                    label: "Text",
+                    placeholder: "Heading text…",
+                    slot: .primary
+                )
+            ]
+        case .icon, .shape, .decoration, .screenshot, .deviceFrame:
+            // These carry no drawn text, so the only useful string is the layer's own name.
+            return [
+                ContentField(
+                    id: "name",
+                    label: "Layer Name",
+                    placeholder: "Element name",
+                    slot: .name
+                )
+            ]
+        }
+    }
+
+    /// Empty strings are stored as-is rather than as `nil` so clearing a field genuinely blanks the
+    /// text. Writing `nil` would make the renderer fall back to its built-in sample copy, which
+    /// reads as the app ignoring the edit.
+    private func binding(for slot: ContentSlot) -> Binding<String> {
+        switch slot {
+        case .name:
+            return Binding(
+                get: { element.name },
+                set: {
+                    element.name = $0
+                    onMutation()
+                }
+            )
+        case .primary:
+            return Binding(
+                get: { element.textContent ?? "" },
+                set: {
+                    element.textContent = $0
+                    onMutation()
+                }
+            )
+        case .secondary:
+            return Binding(
+                get: { element.subtextContent ?? "" },
+                set: {
+                    element.subtextContent = $0
+                    onMutation()
+                }
+            )
         }
     }
 }

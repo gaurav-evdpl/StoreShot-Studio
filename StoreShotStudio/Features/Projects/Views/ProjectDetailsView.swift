@@ -383,7 +383,7 @@ private struct ProjectHeroCard: View {
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.xl))
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
     }
 
@@ -426,12 +426,15 @@ private struct ProjectHeroCard: View {
         let height: CGFloat = 150
         let width = min(170, height * aspectRatio)
 
-        return ExportCanvasView(page: page, preset: project.preset)
-            .frame(width: width, height: height)
+        return PageThumbnailView(
+            page: page,
+            preset: project.preset,
+            size: CGSize(width: width, height: height)
+        )
             .clipShape(RoundedRectangle(cornerRadius: 13))
             .overlay {
                 RoundedRectangle(cornerRadius: 13)
-                    .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
+                    .strokeBorder(DesignTokens.Colors.specular(0.28), lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.5), radius: 14, x: 0, y: 8)
     }
@@ -518,7 +521,7 @@ private struct StorageUsageCard: View {
 private struct ProjectActionDivider: View {
     var body: some View {
         Rectangle()
-            .fill(Color.white.opacity(0.1))
+            .fill(DesignTokens.Colors.specular(0.1))
             .frame(height: 1)
     }
 }

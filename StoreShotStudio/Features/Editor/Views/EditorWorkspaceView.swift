@@ -142,6 +142,8 @@ public struct EditorWorkspaceView: View {
     @State private var activeTool: EditorTool? = nil
     @State private var activePageIndex: Int = 0
     @State private var selectedElementId: UUID? = nil
+    /// Which pane the elements sheet opens on — the library when adding, the editor when editing.
+    @State private var elementsInspectorTab: ElementsInspectorView.InspectorTab = .library
     @State private var zoomScale: CGFloat = 1.0
     @State private var canvasOffset: CGSize = .zero
     @State private var panStartOffset: CGSize?
@@ -354,7 +356,139 @@ public struct EditorWorkspaceView: View {
         case .deviceFrame:
             isShowingDeviceInspector = true
         default:
+            // Everything else (cards, badges, charts, icons, shapes…) is edited in the elements
+            // sheet. Open its editor pane rather than the library — the person already has the
+            // element they want, so offering the insert grid was a dead end.
+            elementsInspectorTab = .editor
             activeTool = .elements
+        }
+    }
+
+    /// The text styles offered when adding text from the Text tool.
+    ///
+    /// These mirror the presets in the elements library so a headline added here and a headline
+    /// added there are the same object — otherwise the two entry points would drift apart.
+    enum TextPreset: String, CaseIterable, Identifiable {
+        case headline
+        case subheading
+        case body
+        case caption
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .headline: return "Headline"
+            case .subheading: return "Subheading"
+            case .body: return "Body Text"
+            case .caption: return "Caption"
+            }
+        }
+
+        var sampleText: String {
+            switch self {
+            case .headline: return "Big Bold Headline"
+            case .subheading: return "A supporting subheading"
+            case .body: return "Describe the feature in a sentence or two."
+            case .caption: return "Small caption"
+            }
+        }
+
+        var fontSize: Double {
+            switch self {
+            case .headline: return 36
+            case .subheading: return 24
+            case .body: return 16
+            case .caption: return 12
+            }
+        }
+
+        /// Roughly how much vertical space the preset needs at its font size.
+        var normalizedHeight: Double {
+            switch self {
+            case .headline: return 0.15
+            case .subheading: return 0.10
+            case .body: return 0.09
+            case .caption: return 0.06
+            }
+        }
+    }
+
+    /// Inserts a text element and selects it so the sheet flips straight to the formatting controls.
+    ///
+    /// New text lands below whatever is already on the page rather than always at the same spot —
+    /// adding three headlines in a row used to stack them exactly on top of each other.
+    private func addTextElement(_ preset: TextPreset) {
+        guard project.pages.indices.contains(activePageIndex) else { return }
+
+        recordSnapshot()
+
+        let existingTextCount = project.pages[activePageIndex].elements
+            .filter { $0.elementType == .text }
+            .count
+        let verticalOffset = Double(existingTextCount % 5) * 0.06
+        let nextZIndex = (project.pages[activePageIndex].elements.map(\.zIndex).max() ?? -1) + 1
+
+        let element = CanvasElement(
+            name: preset.title,
+            elementType: .text,
+            normalizedCenterX: 0.5,
+            normalizedCenterY: min(0.25 + verticalOffset, 0.9),
+            normalizedWidth: 0.7,
+            normalizedHeight: preset.normalizedHeight,
+            zIndex: nextZIndex,
+            textContent: preset.sampleText,
+            textFontSize: preset.fontSize
+        )
+
+        project.pages[activePageIndex].elements.append(element)
+        selectedElementId = element.id
+    }
+
+    /// Shown by the Text tool when nothing is selected.
+    ///
+    /// No selection means the person opened this tool to *add* text rather than restyle it, so the
+    /// old "tap a text headline on the canvas" message left them with nothing to do. Inserting a
+    /// preset selects it, which flips this pane straight to the formatting controls.
+    private var addTextPane: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Add Text")
+                        .font(DesignTokens.Typography.headlineSm)
+                        .foregroundColor(DesignTokens.Colors.onBackground)
+                    Text("Pick a style to drop it on the canvas, or tap text already there to restyle it.")
+                        .font(DesignTokens.Typography.bodyMd)
+                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                }
+
+                ForEach(TextPreset.allCases) { preset in
+                    Button {
+                        addTextElement(preset)
+                    } label: {
+                        HStack(spacing: DesignTokens.Spacing.md) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(preset.title)
+                                    .font(DesignTokens.Typography.labelMd)
+                                    .foregroundColor(DesignTokens.Colors.onBackground)
+                                Text(preset.sampleText)
+                                    .font(.system(size: CGFloat(min(preset.fontSize, 20)), weight: .semibold))
+                                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 22))
+                                .foregroundColor(DesignTokens.Colors.primary)
+                        }
+                        .padding(DesignTokens.Spacing.md)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .glassSurface(.card, cornerRadius: DesignTokens.Radii.lg)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(DesignTokens.Spacing.lg)
         }
     }
 
@@ -882,6 +1016,11 @@ public struct EditorWorkspaceView: View {
                             } else if tool == .screenshot {
                                 activeTool = nil
                                 isShowingScreenshotPicker = true
+                            } else if tool == .elements {
+                                // Tapping "Elements" in the dock means "add something", so send the
+                                // sheet back to the library — otherwise it would stay on the editor
+                                // pane the Edit button last left it on.
+                                elementsInspectorTab = .library
                             }
                         },
                         onEditSelection: editSelectedElement,
@@ -946,8 +1085,12 @@ public struct EditorWorkspaceView: View {
                 case .device:
                     EmptyView()
                 case .text:
+                    // Only a *text* element belongs in the formatting pane. With a card selected,
+                    // the old check still opened the text inspector, whose font and alignment
+                    // controls do nothing for a card — so fall through to the add pane instead.
                     if let selectedId = selectedElementId,
-                       let elemIndex = currentPage.wrappedValue.elements.firstIndex(where: { $0.id == selectedId }) {
+                       let elemIndex = currentPage.wrappedValue.elements.firstIndex(where: { $0.id == selectedId }),
+                       currentPage.wrappedValue.elements[elemIndex].elementType == .text {
                         TextInspectorView(
                             element: Binding(
                                 get: { currentPage.wrappedValue.elements[elemIndex] },
@@ -956,17 +1099,7 @@ public struct EditorWorkspaceView: View {
                             onMutation: { recordSnapshot() }
                         )
                     } else {
-                        VStack(spacing: DesignTokens.Spacing.md) {
-                            Text("Text Formatting")
-                                .font(DesignTokens.Typography.headlineSm)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
-                            Text("Tap a text headline on the canvas to customize font size, color, and alignment.")
-                                .font(DesignTokens.Typography.bodyMd)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
-                                .multilineTextAlignment(.center)
-                            Spacer()
-                        }
-                        .padding(DesignTokens.Spacing.lg)
+                        addTextPane
                     }
                 case .elements:
                     ElementsInspectorView(
@@ -975,7 +1108,8 @@ public struct EditorWorkspaceView: View {
                         onMutation: { recordSnapshot() },
                         onElementInserted: {
                             activeTool = nil
-                        }
+                        },
+                        initialTab: elementsInspectorTab
                     )
                 case .background:
                     BackgroundInspectorView(
@@ -1118,8 +1252,11 @@ public struct EditorWorkspaceView: View {
                                 }
                             } label: {
                                 ZStack(alignment: .topLeading) {
-                                    ExportCanvasView(page: page, preset: project.preset)
-                                        .frame(width: 30, height: 44)
+                                    PageThumbnailView(
+                                        page: page,
+                                        preset: project.preset,
+                                        size: CGSize(width: 30, height: 44)
+                                    )
                                         .clipShape(RoundedRectangle(cornerRadius: 6))
                                         .allowsHitTesting(false)
 
@@ -1147,7 +1284,7 @@ public struct EditorWorkspaceView: View {
                                         .strokeBorder(
                                             isSelected
                                                 ? DesignTokens.Colors.primary
-                                                : Color.white.opacity(0.08),
+                                                : DesignTokens.Colors.specular(0.08),
                                             lineWidth: isSelected ? 2 : 1
                                         )
                                 }
@@ -1274,7 +1411,7 @@ public struct EditorWorkspaceView: View {
         .background(DesignTokens.Colors.surfaceContainerLow.opacity(0.62))
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.white.opacity(0.06))
+                .fill(DesignTokens.Colors.specular(0.06))
                 .frame(height: 1)
         }
         .alert("Rename Page", isPresented: pageRenameAlertIsPresented) {
@@ -1321,7 +1458,7 @@ public struct EditorWorkspaceView: View {
 
                     RadialGradient(
                         colors: [
-                            Color.white.opacity(0.09),
+                            DesignTokens.Colors.specular(0.09),
                             Color.clear
                         ],
                         center: .top,
@@ -1379,7 +1516,7 @@ public struct EditorWorkspaceView: View {
                                     )
 
                                     RoundedRectangle(cornerRadius: 14)
-                                        .strokeBorder(Color.white.opacity(0.2), lineWidth: 1)
+                                        .strokeBorder(DesignTokens.Colors.specular(0.2), lineWidth: 1)
                                         .allowsHitTesting(false)
                                 }
                                 .frame(width: fittedWidth, height: fittedHeight)
@@ -1528,7 +1665,7 @@ public struct EditorWorkspaceView: View {
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
         .overlay {
             RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
         .allowsHitTesting(false)
     }
@@ -1589,7 +1726,7 @@ public struct EditorWorkspaceView: View {
                     width: isVertical ? 18 : nil,
                     height: isVertical ? nil : 16
                 )
-                .overlay(Color.white.opacity(0.12))
+                .overlay(DesignTokens.Colors.specular(0.12))
 
             Button {
                 withAnimation(.snappy) {
@@ -1612,7 +1749,7 @@ public struct EditorWorkspaceView: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
     }
 
@@ -1716,7 +1853,7 @@ public struct EditorWorkspaceView: View {
                         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.xl2))
                         .overlay(
                             RoundedRectangle(cornerRadius: DesignTokens.Radii.xl2)
-                                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                                .strokeBorder(DesignTokens.Colors.specular(0.12), lineWidth: 1)
                         )
                         .appShadow(DesignTokens.Shadows.canvasShadow)
                 } else {
@@ -1730,7 +1867,7 @@ public struct EditorWorkspaceView: View {
             }
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.Radii.xl2)
-                    .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
+                    .strokeBorder(DesignTokens.Colors.specular(0.06), lineWidth: 1)
             )
         }
     }
@@ -2075,7 +2212,7 @@ private struct EditorCanvasEmptyState: View {
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.xl))
         .overlay {
             RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
-                .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
         .overlay(alignment: .topTrailing) {
             Button(action: onDismiss) {
@@ -2115,7 +2252,7 @@ private struct EditorGestureHint: View {
             .background(.ultraThinMaterial, in: Capsule())
             .overlay {
                 Capsule()
-                    .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                    .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
             }
             .accessibilityLabel("Canvas gestures")
             .accessibilityValue("Pinch to zoom, drag to pan, and double-tap to fit")
@@ -2251,7 +2388,7 @@ private struct EditorTopToolbar: View {
         .background(DesignTokens.Colors.surfaceContainerLow.opacity(0.82))
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.white.opacity(0.06))
+                .fill(DesignTokens.Colors.specular(0.06))
                 .frame(height: 1)
         }
     }
