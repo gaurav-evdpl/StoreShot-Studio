@@ -31,6 +31,7 @@ public enum EditorTool: String, CaseIterable, Identifiable, Hashable {
 // MARK: - Editor Bottom Liquid Glass Tool Dock
 
 public struct GlassToolDock: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Binding public var activeTool: EditorTool?
     public let selectedElement: CanvasElement?
     public let onToolSelected: (EditorTool) -> Void
@@ -78,13 +79,22 @@ public struct GlassToolDock: View {
         }
         .padding(4)
         .background(.ultraThinMaterial)
-        .background(DesignTokens.Colors.surfaceContainerHigh.opacity(0.72))
+        .background(
+            DesignTokens.Colors.surfaceContainerHigh.opacity(
+                colorScheme == .light ? 0.96 : 0.72
+            )
+        )
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay {
             RoundedRectangle(cornerRadius: 18)
                 .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
-        .shadow(color: Color.black.opacity(0.3), radius: 12, x: 0, y: 6)
+        .shadow(
+            color: DesignTokens.dynamicShadow(darkAlpha: 0.3, lightAlpha: 0.11),
+            radius: 12,
+            x: 0,
+            y: 6
+        )
         .padding(.horizontal, DesignTokens.Spacing.sm)
         .padding(.bottom, 4)
     }

@@ -107,9 +107,9 @@ public struct LayersPanelView: View {
                 Text("Layers")
                     .font(DesignTokens.Typography.headlineSm)
                     .foregroundColor(DesignTokens.Colors.onBackground)
-                
+
                 Spacer()
-                
+
                 Menu {
                     Button {
                         addLayer(
@@ -168,12 +168,12 @@ public struct LayersPanelView: View {
                     .clipShape(Capsule())
                 }
             }
-            
+
             // Reorderable Layer List
             List {
                 ForEach(sortedElements) { element in
                     let isSelected = (selectedElementId == element.id)
-                    
+
                     LayerRowItem(
                         element: element,
                         isSelected: isSelected,
@@ -215,6 +215,7 @@ public struct LayersPanelView: View {
                                     imageRelativePath: dup.imageRelativePath,
                                     textContent: dup.textContent,
                                     subtextContent: dup.subtextContent,
+                                    tertiaryTextContent: dup.tertiaryTextContent,
                                     textFontSize: dup.textFontSize,
                                     textColorHex: dup.textColorHex,
                                     textFontFamily: dup.textFontFamily,
@@ -264,7 +265,7 @@ public struct LayersPanelView: View {
             #if os(iOS)
             .environment(\.editMode, .constant(.active))
             #endif
-            
+
             // Selected Layer Opacity Control
             if let selectedId = selectedElementId,
                let elemIndex = page.elements.firstIndex(where: { $0.id == selectedId }) {
@@ -278,7 +279,7 @@ public struct LayersPanelView: View {
                             .font(DesignTokens.Typography.labelSm)
                             .foregroundColor(DesignTokens.Colors.primary)
                     }
-                    
+
                     Slider(
                         value: Binding(
                             get: { page.elements[elemIndex].opacity },
@@ -296,6 +297,22 @@ public struct LayersPanelView: View {
             }
         }
         .padding(DesignTokens.Spacing.lg)
+        .modifier(LayerGlassContainerModifier())
+    }
+}
+
+// MARK: - Layer Glass Styling
+
+private struct LayerGlassContainerModifier: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            GlassEffectContainer(spacing: DesignTokens.Spacing.xs) {
+                content
+            }
+        } else {
+            content
+        }
     }
 }
 
@@ -376,6 +393,31 @@ private struct LayerRowItem: View {
         }
         .padding(.vertical, DesignTokens.Spacing.xs)
         .padding(.leading, DesignTokens.Spacing.xs)
-        .glassSurface(isSelected ? .prominent : .regular, cornerRadius: DesignTokens.Radii.lg)
+        .modifier(LayerRowGlassModifier(isSelected: isSelected))
+    }
+}
+
+private struct LayerRowGlassModifier: ViewModifier {
+    let isSelected: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            content.glassEffect(
+                isSelected
+                    ? .regular
+                        .tint(DesignTokens.Colors.primaryContainer.opacity(0.42))
+                        .interactive()
+                    : .regular
+                        .tint(DesignTokens.Colors.surfaceContainer.opacity(0.12))
+                        .interactive(),
+                in: .rect(cornerRadius: DesignTokens.Radii.lg)
+            )
+        } else {
+            content.glassSurface(
+                isSelected ? .prominent : .regular,
+                cornerRadius: DesignTokens.Radii.lg
+            )
+        }
     }
 }

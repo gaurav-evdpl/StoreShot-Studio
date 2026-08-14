@@ -256,6 +256,7 @@ public final class AppEnvironment {
             imageRelativePath: element.imageRelativePath,
             textContent: element.textContent,
             subtextContent: element.subtextContent,
+            tertiaryTextContent: element.tertiaryTextContent,
             textFontSize: element.textFontSize,
             textColorHex: element.textColorHex,
             textFontFamily: element.textFontFamily,

@@ -616,7 +616,8 @@ private struct HomeHeroButton: View {
             if isProminent {
                 button
                     .buttonStyle(.glassProminent)
-                    .tint(DesignTokens.Colors.primaryContainer)
+                    .tint(DesignTokens.Colors.primaryAction)
+                    .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
             } else {
                 button
                     .buttonStyle(.glass)
@@ -995,7 +996,12 @@ private struct ProjectRowCard: View {
                 .strokeBorder(DesignTokens.Colors.specular(0.07), lineWidth: 1)
                 .allowsHitTesting(false)
         }
-        .shadow(color: Color.black.opacity(0.22), radius: 12, x: 0, y: 7)
+        .shadow(
+            color: DesignTokens.dynamicShadow(darkAlpha: 0.22, lightAlpha: 0.08),
+            radius: 12,
+            x: 0,
+            y: 7
+        )
         .alert("Rename Project", isPresented: $isRenaming) {
             TextField("Project name", text: $renameDraft)
                 .textInputAutocapitalization(.words)
@@ -1205,7 +1211,12 @@ private struct ProjectPageStack: View {
                             RoundedRectangle(cornerRadius: 11)
                                 .strokeBorder(DesignTokens.Colors.specular(index == 0 ? 0.34 : 0.16), lineWidth: 1)
                         }
-                        .shadow(color: Color.black.opacity(0.36), radius: 9, x: 0, y: 6)
+                        .shadow(
+                            color: DesignTokens.dynamicShadow(darkAlpha: 0.36, lightAlpha: 0.12),
+                            radius: 9,
+                            x: 0,
+                            y: 6
+                        )
                         .rotationEffect(.degrees(Double(index) * -2.2))
                         .offset(x: CGFloat(index) * -18, y: CGFloat(index) * 4)
                         .zIndex(Double(pages.count - index))
@@ -1515,6 +1526,7 @@ private struct HomeLiquidGlassModifier: ViewModifier {
         #if os(iOS)
         if #available(iOS 26.0, *) {
             content
+                .lightModeGlassUnderlay(cornerRadius: cornerRadius)
                 .glassEffect(
                     .regular.tint(tint).interactive(interactive),
                     in: .rect(cornerRadius: cornerRadius)

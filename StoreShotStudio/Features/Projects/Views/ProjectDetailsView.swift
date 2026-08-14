@@ -436,7 +436,12 @@ private struct ProjectHeroCard: View {
                 RoundedRectangle(cornerRadius: 13)
                     .strokeBorder(DesignTokens.Colors.specular(0.28), lineWidth: 1)
             }
-            .shadow(color: .black.opacity(0.5), radius: 14, x: 0, y: 8)
+            .shadow(
+                color: DesignTokens.dynamicShadow(darkAlpha: 0.5, lightAlpha: 0.15),
+                radius: 14,
+                x: 0,
+                y: 8
+            )
     }
 }
 

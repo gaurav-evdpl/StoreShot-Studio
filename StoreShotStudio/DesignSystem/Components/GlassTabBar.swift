@@ -42,6 +42,7 @@ public struct GlassTabBar: View {
         if #available(iOS 26.0, *) {
             tabBarContent
                 .padding(4)
+                .lightModeGlassUnderlay(cornerRadius: 22, opacity: 0.94)
                 .glassEffect(
                     .regular
                         .tint(DesignTokens.Colors.primaryContainer.opacity(0.12))

@@ -533,7 +533,7 @@ public struct ExportSettingsView: View {
                         .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
-                .tint(DesignTokens.Colors.primaryContainer)
+                .tint(DesignTokens.Colors.primaryAction)
                 .disabled(selectedFormat != .png)
                 .padding(.vertical, 8)
 
@@ -549,7 +549,7 @@ public struct ExportSettingsView: View {
                             .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
-                .tint(DesignTokens.Colors.primaryContainer)
+                .tint(DesignTokens.Colors.primaryAction)
                 .padding(.vertical, 8)
             }
         }

@@ -69,50 +69,17 @@ public struct TextInspectorView: View {
                     .font(DesignTokens.Typography.headlineSm)
                     .foregroundColor(DesignTokens.Colors.onBackground)
                 
-                // Multi-Text Fields (Heading, Body/Metric, Subcaption)
+                // A text element draws exactly one string. The layer name is metadata and
+                // subtext is reserved for compound elements, so neither belongs in this editor.
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Title / Heading")
+                        Text("Text")
                             .font(DesignTokens.Typography.labelSm)
                             .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
-                        TextField("Title / Heading...", text: Binding(
-                            get: { element.name },
-                            set: {
-                                element.name = $0
-                                onMutation()
-                            }
-                        ))
-                        .font(DesignTokens.Typography.bodyMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
-                        .padding(DesignTokens.Spacing.sm)
-                        .glassSurface(.input, cornerRadius: DesignTokens.Radii.md)
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Body / Metric Value")
-                            .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
-                        TextField("Body text / metric value...", text: Binding(
-                            get: { element.textContent ?? "" },
+                        TextField("Enter text...", text: Binding(
+                            get: { element.resolvedTextContent ?? "" },
                             set: {
                                 element.textContent = $0
-                                onMutation()
-                            }
-                        ))
-                        .font(DesignTokens.Typography.bodyMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
-                        .padding(DesignTokens.Spacing.sm)
-                        .glassSurface(.input, cornerRadius: DesignTokens.Radii.md)
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Subheading / Caption")
-                            .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
-                        TextField("Subheading / caption...", text: Binding(
-                            get: { element.subtextContent ?? "" },
-                            set: {
-                                element.subtextContent = $0
                                 onMutation()
                             }
                         ))

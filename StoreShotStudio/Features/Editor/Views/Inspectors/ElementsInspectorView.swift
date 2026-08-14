@@ -232,6 +232,13 @@ private struct CategoryItemsBrowserView: View {
         
         switch category {
         case .text:
+            let fontSize: Double
+            switch item.id {
+            case "headline": fontSize = 36
+            case "body": fontSize = 16
+            case "caption": fontSize = 12
+            default: fontSize = 24
+            }
             newElem = CanvasElement(
                 name: item.title,
                 elementType: .text,
@@ -240,8 +247,8 @@ private struct CategoryItemsBrowserView: View {
                 normalizedWidth: 0.7,
                 normalizedHeight: 0.15,
                 zIndex: page.elements.count,
-                textContent: item.previewText ?? item.title,
-                textFontSize: item.title.contains("Headline") ? 36 : (item.title.contains("Body") ? 16 : 24)
+                textContent: item.title,
+                textFontSize: fontSize
             )
         case .cards:
             newElem = CanvasElement(
@@ -257,15 +264,17 @@ private struct CategoryItemsBrowserView: View {
                 fillColorHex: "#6c5ce7"
             )
         case .badges:
+            let label = item.previewText ?? item.title
             newElem = CanvasElement(
                 name: "\(item.title) Badge",
                 elementType: .badge,
-                normalizedCenterX: 0.8,
+                normalizedCenterX: 0.72,
                 normalizedCenterY: 0.12,
-                normalizedWidth: 0.24,
-                normalizedHeight: 0.08,
+                normalizedWidth: BadgeLayout.recommendedNormalizedWidth(for: label),
+                normalizedHeight: 0.065,
                 zIndex: page.elements.count,
-                textContent: item.previewText ?? item.title,
+                isAspectRatioLocked: false,
+                textContent: label,
                 fillColorHex: "#6c5ce7",
                 badgeVariantRaw: item.id
             )
@@ -345,10 +354,60 @@ private struct CategoryItemsBrowserView: View {
                 textContent: item.previewText
             )
         }
+
+        applyDefaultText(to: &newElem, item: item)
         
         page.elements.append(newElem)
         selectedElementId = newElem.id
         onMutation()
+    }
+
+    /// Seeds every string the renderer displays. This makes the inspector show actual values
+    /// immediately instead of empty fields backed by unrelated hard-coded preview copy.
+    private func applyDefaultText(to element: inout CanvasElement, item: ElementItem) {
+        switch item.id {
+        case "feature_card":
+            element.textContent = "Fast & Efficient Execution"
+            element.subtextContent = "Cloud Sync Enabled"
+        case "glass_card":
+            element.textContent = "Glassmorphism backdrop container"
+        case "gradient_card":
+            element.textContent = "Stunning gradient highlight container"
+        case "stat_card":
+            element.name = "Weekly Active Users"
+            element.textContent = "45.2k"
+            element.subtextContent = "+12.4%"
+        case "floating_card":
+            element.textContent = "Elevated card shadow container"
+        case "pie_chart":
+            element.textContent = "75%"
+        case "progress_ring":
+            element.textContent = "78%"
+        case "progress_bar":
+            element.textContent = "Storage Used"
+            element.subtextContent = "64GB / 128GB"
+        case "stats_widget":
+            element.textContent = "$45,290"
+        case "search_bar":
+            element.textContent = "Search features & screens..."
+        case "nav_bar":
+            element.name = "Dashboard"
+        case "alert":
+            element.name = "Discard Changes?"
+            element.textContent = "Your current canvas edits will be lost."
+            element.subtextContent = "Cancel"
+            element.tertiaryTextContent = "Confirm"
+        case "popup":
+            element.name = "Select Action"
+        case "notification":
+            element.name = "StoreShot"
+            element.textContent = "Export completed successfully"
+            element.subtextContent = "now"
+        case "dynamic_island":
+            element.name = "Live Call"
+        default:
+            break
+        }
     }
     
     private func catalogItems(for category: ElementCategoryType, search: String) -> [ElementItem] {
@@ -357,13 +416,13 @@ private struct CategoryItemsBrowserView: View {
         switch category {
         case .text:
             all = [
-                ElementItem(id: "headline", title: "Headline", category: .text, iconName: "textformat.size", previewText: "Big Bold Headline"),
-                ElementItem(id: "subheadline", title: "Subheadline", category: .text, iconName: "textformat", previewText: "Subheadline Description"),
-                ElementItem(id: "body", title: "Body Text", category: .text, iconName: "align.left", previewText: "Detailed feature text paragraph"),
-                ElementItem(id: "caption", title: "Caption", category: .text, iconName: "text.quote", previewText: "* Note or footnote caption"),
-                ElementItem(id: "number_badge", title: "Number Badge", category: .text, iconName: "number.circle.fill", previewText: "#1 Top App"),
-                ElementItem(id: "gradient_text", title: "Gradient Text", category: .text, iconName: "sparkles", previewText: "Gradient Highlight"),
-                ElementItem(id: "outline_text", title: "Outline Text", category: .text, iconName: "square.dashed", previewText: "OUTLINE")
+                ElementItem(id: "headline", title: "Headline", category: .text, iconName: "textformat.size", previewText: "Headline"),
+                ElementItem(id: "subheadline", title: "Subheadline", category: .text, iconName: "textformat", previewText: "Subheadline"),
+                ElementItem(id: "body", title: "Body Text", category: .text, iconName: "align.left", previewText: "Body Text"),
+                ElementItem(id: "caption", title: "Caption", category: .text, iconName: "text.quote", previewText: "Caption"),
+                ElementItem(id: "number_badge", title: "Number Badge", category: .text, iconName: "number.circle.fill", previewText: "Number Badge"),
+                ElementItem(id: "gradient_text", title: "Gradient Text", category: .text, iconName: "sparkles", previewText: "Gradient Text"),
+                ElementItem(id: "outline_text", title: "Outline Text", category: .text, iconName: "square.dashed", previewText: "Outline Text")
             ]
         case .cards:
             all = [

@@ -446,11 +446,16 @@ private struct InteractiveElementView: View {
         }
         guard let initialResizeFrame else { return }
 
-        let preservesAspectRatio = element.isAspectRatioLocked
-            || element.elementType == .screenshot
-            || element.elementType == .sticker
-            || element.elementType == .emoji
-            || element.elementType == .icon
+        // Badges must remain freely resizable even in older projects where the model's historical
+        // default stored `isAspectRatioLocked = true`. Their responsive pill layout handles any
+        // sensible width/height without distorting or wrapping the label.
+        let preservesAspectRatio = element.elementType == .badge
+            ? false
+            : element.isAspectRatioLocked
+                || element.elementType == .screenshot
+                || element.elementType == .sticker
+                || element.elementType == .emoji
+                || element.elementType == .icon
         let frame = ElementResizeGeometry.resizedFrame(
             initialFrame: initialResizeFrame,
             handle: handle,
@@ -822,20 +827,65 @@ public struct ElementContentView: View {
     /// gets baked into a shipped screenshot as the literal word "Heading Text".
     @ViewBuilder
     private var textContent: some View {
-        let resolved = element.textContent ?? ""
-        let display = resolved.isEmpty && renderMode == .interactive
-            ? "Heading Text"
-            : resolved
+        let resolved = element.resolvedTextContent ?? ""
+        let display: String = {
+            if resolved.isEmpty && renderMode == .interactive {
+                return "Heading Text"
+            }
+            return resolved
+        }()
 
         if !display.isEmpty {
             let size = CGFloat(element.textFontSize ?? 28) * (canvasWidth / 390.0)
-            Text(display)
-                .font(getFontForOption(id: element.textFontFamily, size: size))
-                .foregroundColor(
-                    Color(appHex: element.textColorHex, fallback: 0xE5E0ED)
-                )
+            let font = getFontForOption(id: element.textFontFamily, size: size)
+            let textColor = Color(appHex: element.textColorHex, fallback: 0xE5E0ED)
+
+            if element.name == "Gradient Text" {
+                Text(display)
+                    .font(font)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [textColor, DesignTokens.Colors.primary, DesignTokens.Colors.tertiary],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .multilineTextAlignment(.center)
+            } else if element.name == "Outline Text" {
+                ZStack {
+                    ForEach(outlineTextOffsets, id: \.self) { offset in
+                        Text(display)
+                            .font(font)
+                            .foregroundColor(textColor)
+                            .offset(offset)
+                    }
+
+                    Text(display)
+                        .font(font)
+                        .foregroundColor(Color.black.opacity(0.82))
+                }
                 .multilineTextAlignment(.center)
+            } else {
+                Text(display)
+                    .font(font)
+                    .foregroundColor(textColor)
+                    .multilineTextAlignment(.center)
+            }
         }
+    }
+
+    private var outlineTextOffsets: [CGSize] {
+        let distance = max(1, canvasWidth / 390.0)
+        return [
+            CGSize(width: -distance, height: -distance),
+            CGSize(width: 0, height: -distance),
+            CGSize(width: distance, height: -distance),
+            CGSize(width: -distance, height: 0),
+            CGSize(width: distance, height: 0),
+            CGSize(width: -distance, height: distance),
+            CGSize(width: 0, height: distance),
+            CGSize(width: distance, height: distance)
+        ]
     }
 
     // MARK: Screenshot
@@ -883,24 +933,80 @@ public struct ElementContentView: View {
     // MARK: Badge
 
     private var badgeContent: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "star.fill")
-                .font(.system(size: 10))
-                .foregroundColor(DesignTokens.Colors.tertiary)
-            Text(element.textContent ?? "PRO")
-                .font(DesignTokens.Typography.labelSm)
-                .foregroundColor(DesignTokens.Colors.onBackground)
-        }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 12)
-        .glassSurface(.prominent, cornerRadius: DesignTokens.Radii.full)
-        .overlay(
+        let accent = primaryFill
+        let height = max(1, elementHeight)
+        let horizontalInset = min(18, max(6, height * 0.18))
+        let iconDiameter = min(34, max(14, height * 0.48))
+        let fontSize = min(24, max(9, height * 0.26))
+
+        return ZStack {
             Capsule()
-                .strokeBorder(
-                    DesignTokens.Colors.tertiary.opacity(0.6),
-                    lineWidth: 1
+                .fill(
+                    LinearGradient(
+                        colors: [accent.opacity(0.98), accent.opacity(0.68)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 )
-        )
+                .overlay(
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.22), Color.clear],
+                                startPoint: .top,
+                                endPoint: .center
+                            )
+                        )
+                )
+                .overlay(
+                    Capsule()
+                        .strokeBorder(Color.white.opacity(0.32), lineWidth: 1)
+                )
+                .shadow(color: accent.opacity(0.32), radius: 8, x: 0, y: 4)
+
+            HStack(spacing: max(4, height * 0.08)) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.18))
+                    Image(systemName: BadgeLayout.iconName(for: element.badgeVariantRaw))
+                        .font(.system(size: iconDiameter * 0.48, weight: .bold))
+                        .foregroundColor(.white)
+                }
+                .frame(width: iconDiameter, height: iconDiameter)
+
+                Text(element.textContent ?? "PRO")
+                    .font(.system(size: fontSize, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.35)
+                    .allowsTightening(true)
+                    .layoutPriority(1)
+            }
+            .padding(.horizontal, horizontalInset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(width: elementWidth, height: elementHeight)
+    }
+}
+
+enum BadgeLayout {
+    static func recommendedNormalizedWidth(for label: String) -> Double {
+        min(0.48, max(0.26, 0.18 + Double(label.count) * 0.017))
+    }
+
+    static func iconName(for variant: String?) -> String {
+        switch variant {
+        case "new": return "sparkles"
+        case "pro": return "star.fill"
+        case "ai": return "cpu.fill"
+        case "premium": return "crown.fill"
+        case "fast": return "bolt.fill"
+        case "secure": return "shield.fill"
+        case "bestseller": return "hand.thumbsup.fill"
+        case "toprated": return "star.leadinghalf.filled"
+        case "unlimited": return "infinity"
+        default: return "seal.fill"
+        }
     }
 }
 
@@ -942,7 +1048,7 @@ extension ElementContentView {
                             .font(.system(size: 13))
                             .foregroundColor(.white.opacity(0.8))
                     }
-                    Text(element.subtextContent ?? element.textContent ?? "Stunning gradient highlight container")
+                    Text(element.textContent ?? "Stunning gradient highlight container")
                         .font(.system(size: 10))
                         .foregroundColor(.white.opacity(0.85))
                     Spacer()
@@ -973,7 +1079,7 @@ extension ElementContentView {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(DesignTokens.Colors.onBackground)
                     }
-                    Text(element.subtextContent ?? element.textContent ?? "Glassmorphism backdrop container")
+                    Text(element.textContent ?? "Glassmorphism backdrop container")
                         .font(.system(size: 10))
                         .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
@@ -1071,7 +1177,7 @@ extension ElementContentView {
                             .font(.system(size: 12))
                             .foregroundColor(cardColor)
                     }
-                    Text(element.subtextContent ?? element.textContent ?? "Elevated card shadow container")
+                    Text(element.textContent ?? "Elevated card shadow container")
                         .font(.system(size: 10))
                         .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
@@ -1254,7 +1360,7 @@ extension ElementContentView {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(compColor)
-                    Text("Search features & screens...")
+                    Text(element.textContent ?? "Search features & screens...")
                         .font(.system(size: 11))
                         .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
@@ -1268,7 +1374,7 @@ extension ElementContentView {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundColor(DesignTokens.Colors.onBackground)
-                    Text(element.name.isEmpty ? "Dashboard" : element.name)
+                    Text(componentTitle(fallback: "Dashboard", catalogName: "Navigation Bar"))
                         .font(.system(size: 13, weight: .bold))
                         .foregroundColor(DesignTokens.Colors.onBackground)
                     Spacer()
@@ -1304,22 +1410,22 @@ extension ElementContentView {
                 }
             case "alert":
                 VStack(spacing: 6) {
-                    Text("Discard Changes?")
+                    Text(componentTitle(fallback: "Discard Changes?", catalogName: "Alert Box"))
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(DesignTokens.Colors.onBackground)
-                    Text("Your current canvas edits will be lost.")
+                    Text(element.textContent ?? "Your current canvas edits will be lost.")
                         .font(.system(size: 10))
                         .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 8) {
-                        Text("Cancel")
+                        Text(element.subtextContent ?? "Cancel")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .background(DesignTokens.Colors.surfaceContainerHigh)
                             .clipShape(Capsule())
-                        Text("Confirm")
+                        Text(element.tertiaryTextContent ?? "Confirm")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -1334,7 +1440,7 @@ extension ElementContentView {
                     Capsule()
                         .fill(Color.white.opacity(0.3))
                         .frame(width: 32, height: 4)
-                    Text("Select Action")
+                    Text(componentTitle(fallback: "Select Action", catalogName: "Popup Modal"))
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(DesignTokens.Colors.onBackground)
                     Spacer()
@@ -1352,15 +1458,15 @@ extension ElementContentView {
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         HStack {
-                            Text("StoreShot")
+                            Text(componentTitle(fallback: "StoreShot", catalogName: "Notification Banner"))
                                 .font(.system(size: 10, weight: .bold))
                                 .foregroundColor(DesignTokens.Colors.onBackground)
                             Spacer()
-                            Text("now")
+                            Text(element.subtextContent ?? "now")
                                 .font(.system(size: 8))
                                 .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                         }
-                        Text("Export completed successfully")
+                        Text(element.textContent ?? "Export completed successfully")
                             .font(.system(size: 9))
                             .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                     }
@@ -1383,7 +1489,7 @@ extension ElementContentView {
                             Circle()
                                 .fill(compColor)
                                 .frame(width: 6, height: 6)
-                            Text("Live Call")
+                            Text(componentTitle(fallback: "Live Call", catalogName: "Dynamic Island"))
                                 .font(.system(size: 9, weight: .semibold))
                                 .foregroundColor(.white)
                             Spacer()
@@ -1402,6 +1508,10 @@ extension ElementContentView {
                 .padding(8)
             }
         }
+    }
+
+    private func componentTitle(fallback: String, catalogName: String) -> String {
+        element.name.isEmpty || element.name == catalogName ? fallback : element.name
     }
 
     @ViewBuilder
@@ -1466,7 +1576,7 @@ extension ElementContentView {
                     Circle()
                         .trim(from: 0.0, to: 0.35)
                         .stroke(DesignTokens.Colors.tertiary, lineWidth: 14)
-                    Text("75%")
+                    Text(element.textContent ?? "75%")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(DesignTokens.Colors.onBackground)
                 }
@@ -1480,7 +1590,7 @@ extension ElementContentView {
                         .stroke(chartColor, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 0) {
-                        Text("78%")
+                        Text(element.textContent ?? "78%")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundColor(DesignTokens.Colors.onBackground)
                     }
@@ -1489,11 +1599,11 @@ extension ElementContentView {
             case "progress_bar":
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("Storage Used")
+                        Text(element.textContent ?? "Storage Used")
                             .font(.system(size: 10, weight: .medium))
                             .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
-                        Text("64GB / 128GB")
+                        Text(element.subtextContent ?? "64GB / 128GB")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundColor(chartColor)
                     }
