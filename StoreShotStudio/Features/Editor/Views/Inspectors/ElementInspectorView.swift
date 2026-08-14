@@ -230,7 +230,7 @@ public struct ElementInspectorView: View {
                             .font(DesignTokens.Typography.labelSm)
                             .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
 
-                        TextField(field.placeholder, text: binding(for: field.slot))
+                        TextField(field.placeholder, text: binding(for: field))
                             .font(DesignTokens.Typography.bodyMd)
                             .foregroundColor(DesignTokens.Colors.onBackground)
                             .padding(DesignTokens.Spacing.sm)
@@ -252,6 +252,7 @@ public struct ElementInspectorView: View {
         case name
         case primary
         case secondary
+        case tertiary
     }
 
     private struct ContentField: Identifiable {
@@ -264,98 +265,107 @@ public struct ElementInspectorView: View {
     private var contentFields: [ContentField] {
         switch element.elementType {
         case .card:
+            if element.cardTypeRaw == "feature_card" || element.cardTypeRaw == "stat_card" {
+                return element.cardTypeRaw == "stat_card"
+                    ? [field("name", "Title", "Weekly Active Users", .name),
+                       field("primary", "Metric Value", "45.2k", .primary),
+                       field("secondary", "Change Label", "+12.4%", .secondary)]
+                    : [field("name", "Card Title", "Feature Highlight", .name),
+                       field("primary", "Primary Line", "Fast & Efficient Execution", .primary),
+                       field("secondary", "Secondary Line", "Cloud Sync Enabled", .secondary)]
+            }
             return [
-                ContentField(
-                    id: "name",
-                    label: "Card Title",
-                    placeholder: "Feature Highlight",
-                    slot: .name
-                ),
-                ContentField(
-                    id: "primary",
-                    label: "Primary Line",
-                    placeholder: "Fast & Efficient Execution",
-                    slot: .primary
-                ),
-                ContentField(
-                    id: "secondary",
-                    label: "Secondary Line",
-                    placeholder: "Cloud Sync Enabled",
-                    slot: .secondary
-                )
+                field("name", "Card Title", cardTitleFallback, .name),
+                field("primary", "Description", cardDescriptionFallback, .primary)
             ]
         case .badge:
-            return [
-                ContentField(
-                    id: "primary",
-                    label: "Badge Label",
-                    placeholder: "PRO",
-                    slot: .primary
-                )
-            ]
+            return [field("primary", "Badge Label", "PRO", .primary)]
         case .chart:
-            return [
-                ContentField(
-                    id: "name",
-                    label: "Chart Title",
-                    placeholder: "Weekly Active Users",
-                    slot: .name
-                ),
-                ContentField(
-                    id: "secondary",
-                    label: "Change Label",
-                    placeholder: "+12.4%",
-                    slot: .secondary
-                )
-            ]
+            switch element.chartTypeRaw {
+            case "pie_chart":
+                return [field("primary", "Center Label", "75%", .primary)]
+            case "progress_ring":
+                return [field("primary", "Progress Label", "78%", .primary)]
+            case "progress_bar":
+                return [field("primary", "Title", "Storage Used", .primary),
+                        field("secondary", "Value Label", "64GB / 128GB", .secondary)]
+            case "stats_widget":
+                return [field("name", "Widget Title", "Total Revenue", .name),
+                        field("primary", "Metric Value", "$45,290", .primary)]
+            default:
+                return []
+            }
         case .uiComponent:
-            return [
-                ContentField(
-                    id: "name",
-                    label: "Component Title",
-                    placeholder: "Dashboard",
-                    slot: .name
-                )
-            ]
+            switch element.uiComponentTypeRaw {
+            case "search_bar", nil:
+                return [field("primary", "Placeholder", "Search features & screens...", .primary)]
+            case "nav_bar":
+                return [field("name", "Navigation Title", "Dashboard", .name)]
+            case "alert":
+                return [field("name", "Alert Title", "Discard Changes?", .name),
+                        field("primary", "Message", "Your current canvas edits will be lost.", .primary),
+                        field("secondary", "Cancel Button", "Cancel", .secondary),
+                        field("tertiary", "Confirm Button", "Confirm", .tertiary)]
+            case "popup":
+                return [field("name", "Popup Title", "Select Action", .name)]
+            case "notification":
+                return [field("name", "App Name", "StoreShot", .name),
+                        field("primary", "Message", "Export completed successfully", .primary),
+                        field("secondary", "Time Label", "now", .secondary)]
+            case "dynamic_island":
+                return [field("name", "Activity Label", "Live Call", .name)]
+            default:
+                return []
+            }
         case .emoji, .sticker:
-            return [
-                ContentField(
-                    id: "primary",
-                    label: "Symbol",
-                    placeholder: "🔥",
-                    slot: .primary
-                )
-            ]
+            return [field("primary", "Symbol", "🔥", .primary)]
         case .text:
-            return [
-                ContentField(
-                    id: "primary",
-                    label: "Text",
-                    placeholder: "Heading text…",
-                    slot: .primary
-                )
-            ]
+            return [field("primary", "Text", "Heading text…", .primary)]
         case .icon, .shape, .decoration, .screenshot, .deviceFrame:
-            // These carry no drawn text, so the only useful string is the layer's own name.
-            return [
-                ContentField(
-                    id: "name",
-                    label: "Layer Name",
-                    placeholder: "Element name",
-                    slot: .name
-                )
-            ]
+            return []
+        }
+    }
+
+    private func field(
+        _ id: String,
+        _ label: String,
+        _ placeholder: String,
+        _ slot: ContentSlot
+    ) -> ContentField {
+        ContentField(id: id, label: label, placeholder: placeholder, slot: slot)
+    }
+
+    private var cardTitleFallback: String {
+        switch element.cardTypeRaw {
+        case "gradient_card": return "Gradient Card"
+        case "glass_card": return "Glassmorphism Card"
+        case "floating_card": return "Floating Card"
+        default: return "Rounded Container"
+        }
+    }
+
+    private var cardDescriptionFallback: String {
+        switch element.cardTypeRaw {
+        case "gradient_card": return "Stunning gradient highlight container"
+        case "glass_card": return "Glassmorphism backdrop container"
+        case "floating_card": return "Elevated card shadow container"
+        default: return "Container description"
         }
     }
 
     /// Empty strings are stored as-is rather than as `nil` so clearing a field genuinely blanks the
     /// text. Writing `nil` would make the renderer fall back to its built-in sample copy, which
     /// reads as the app ignoring the edit.
-    private func binding(for slot: ContentSlot) -> Binding<String> {
-        switch slot {
+    private func binding(for field: ContentField) -> Binding<String> {
+        switch field.slot {
         case .name:
             return Binding(
-                get: { element.name },
+                get: {
+                    if isCatalogName(element.name, for: element.uiComponentTypeRaw) {
+                        return field.placeholder
+                    }
+                    return element.name.isEmpty ? field.placeholder : element.name
+                },
                 set: {
                     element.name = $0
                     onMutation()
@@ -363,7 +373,7 @@ public struct ElementInspectorView: View {
             )
         case .primary:
             return Binding(
-                get: { element.textContent ?? "" },
+                get: { element.resolvedTextContent ?? field.placeholder },
                 set: {
                     element.textContent = $0
                     onMutation()
@@ -371,12 +381,31 @@ public struct ElementInspectorView: View {
             )
         case .secondary:
             return Binding(
-                get: { element.subtextContent ?? "" },
+                get: { element.subtextContent ?? field.placeholder },
                 set: {
                     element.subtextContent = $0
                     onMutation()
                 }
             )
+        case .tertiary:
+            return Binding(
+                get: { element.tertiaryTextContent ?? field.placeholder },
+                set: {
+                    element.tertiaryTextContent = $0
+                    onMutation()
+                }
+            )
+        }
+    }
+
+    private func isCatalogName(_ name: String, for componentType: String?) -> Bool {
+        switch componentType {
+        case "nav_bar": return name == "Navigation Bar"
+        case "alert": return name == "Alert Box"
+        case "popup": return name == "Popup Modal"
+        case "notification": return name == "Notification Banner"
+        case "dynamic_island": return name == "Dynamic Island"
+        default: return false
         }
     }
 }

@@ -26,6 +26,9 @@ public struct GlassSurfaceModifier: ViewModifier {
     public let cornerRadius: CGFloat
 
     @Environment(\.glassRenderMode) private var renderMode
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isLight: Bool { colorScheme == .light }
 
     public init(style: GlassStyle = .regular, cornerRadius: CGFloat = DesignTokens.Radii.xl) {
         self.style = style
@@ -59,7 +62,11 @@ public struct GlassSurfaceModifier: ViewModifier {
                 )
                 .background(
                     RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(DesignTokens.Colors.surfaceContainer.opacity(0.45))
+                        .fill(
+                            isLight
+                                ? DesignTokens.Colors.surfaceContainerLow.opacity(0.94)
+                                : DesignTokens.Colors.surfaceContainer.opacity(0.45)
+                        )
                 )
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
                 .overlay(
@@ -73,7 +80,12 @@ public struct GlassSurfaceModifier: ViewModifier {
                             lineWidth: 1.0
                         )
                 )
-                .shadow(color: Color.black.opacity(0.25), radius: 8, x: 0, y: 4)
+                .shadow(
+                    color: DesignTokens.dynamicShadow(darkAlpha: 0.25, lightAlpha: 0.08),
+                    radius: 8,
+                    x: 0,
+                    y: 4
+                )
             
         case .prominent:
             content
@@ -85,7 +97,11 @@ public struct GlassSurfaceModifier: ViewModifier {
                 )
                 .background(
                     RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(DesignTokens.Colors.surfaceContainerHigh.opacity(0.75))
+                        .fill(
+                            isLight
+                                ? DesignTokens.Colors.surfaceContainerLowest.opacity(0.94)
+                                : DesignTokens.Colors.surfaceContainerHigh.opacity(0.75)
+                        )
                 )
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
                 .overlay(
@@ -99,11 +115,18 @@ public struct GlassSurfaceModifier: ViewModifier {
                             lineWidth: 1.2
                         )
                 )
-                .shadow(color: DesignTokens.Colors.primaryContainer.opacity(0.35), radius: 14, x: 0, y: 6)
+                .shadow(
+                    color: isLight
+                        ? DesignTokens.dynamicShadow(darkAlpha: 0.2, lightAlpha: 0.12)
+                        : DesignTokens.Colors.primaryContainer.opacity(0.35),
+                    radius: 14,
+                    x: 0,
+                    y: 6
+                )
             
         case .input:
             content
-                .background(DesignTokens.Colors.surfaceContainerLowest.opacity(0.85))
+                .background(DesignTokens.Colors.surfaceContainerLowest.opacity(isLight ? 0.98 : 0.85))
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
                 .overlay(
                     RoundedRectangle(cornerRadius: cornerRadius)
@@ -121,7 +144,9 @@ public struct GlassSurfaceModifier: ViewModifier {
             content
                 .background(
                     LinearGradient(
-                        colors: [DesignTokens.Colors.specular(0.09), DesignTokens.Colors.specular(0.03)],
+                        colors: isLight
+                            ? [DesignTokens.Colors.surfaceContainerLow.opacity(0.96), DesignTokens.Colors.surfaceContainer.opacity(0.9)]
+                            : [DesignTokens.Colors.specular(0.09), DesignTokens.Colors.specular(0.03)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
@@ -144,7 +169,12 @@ public struct GlassSurfaceModifier: ViewModifier {
                             lineWidth: 0.8
                         )
                 )
-                .shadow(color: Color.black.opacity(0.2), radius: 6, x: 0, y: 3)
+                .shadow(
+                    color: DesignTokens.dynamicShadow(darkAlpha: 0.2, lightAlpha: 0.07),
+                    radius: 6,
+                    x: 0,
+                    y: 3
+                )
             
         case .liquidAccent:
             content
@@ -217,5 +247,38 @@ extension View {
         cornerRadius: CGFloat = DesignTokens.Radii.xl
     ) -> some View {
         self.modifier(GlassSurfaceModifier(style: style, cornerRadius: cornerRadius))
+    }
+
+    /// Gives native Liquid Glass a stable neutral base in light mode. Without this underlay,
+    /// glass over a nearly white backdrop loses its boundary and appears disabled or washed out.
+    public func lightModeGlassUnderlay(
+        cornerRadius: CGFloat,
+        opacity: Double = 0.88
+    ) -> some View {
+        modifier(
+            LightModeGlassUnderlayModifier(
+                cornerRadius: cornerRadius,
+                opacity: opacity
+            )
+        )
+    }
+}
+
+private struct LightModeGlassUnderlayModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    let cornerRadius: CGFloat
+    let opacity: Double
+
+    func body(content: Content) -> some View {
+        content.background {
+            if colorScheme == .light {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(DesignTokens.Colors.surfaceContainerLowest.opacity(opacity))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: cornerRadius)
+                            .strokeBorder(DesignTokens.Colors.outlineVariant.opacity(0.48), lineWidth: 0.8)
+                    }
+            }
+        }
     }
 }

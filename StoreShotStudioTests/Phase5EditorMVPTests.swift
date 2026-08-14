@@ -186,4 +186,14 @@ final class Phase5EditorMVPTests: XCTestCase {
         )
         XCTAssertGreaterThan(resizedFrame.width, initialFrame.width)
     }
+
+    func testBadgeLayoutProvidesMoreWidthForLongLabels() {
+        let compactWidth = BadgeLayout.recommendedNormalizedWidth(for: "PRO")
+        let longWidth = BadgeLayout.recommendedNormalizedWidth(for: "4.9 ★ TOP RATED")
+
+        XCTAssertGreaterThan(longWidth, compactWidth)
+        XCTAssertGreaterThanOrEqual(compactWidth, 0.26)
+        XCTAssertLessThanOrEqual(longWidth, 0.48)
+        XCTAssertEqual(BadgeLayout.iconName(for: "secure"), "shield.fill")
+    }
 }

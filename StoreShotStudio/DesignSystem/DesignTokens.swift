@@ -45,6 +45,13 @@ public enum DesignTokens {
         /// Primary Accent - brand purple
         public static let primary = DesignTokens.dynamicColor(dark: 0xC6BFFF, light: 0x6C5CE7)
 
+        /// Opaque brand fill for primary actions. Unlike `primaryContainer`, this maintains
+        /// sufficient contrast with white labels in both appearances.
+        public static let primaryAction = Color(hex: 0x6757E5)
+
+        /// Content drawn on an opaque primary action.
+        public static let onPrimaryAction = Color.white
+
         /// Primary Container - deep brand purple container
         public static let primaryContainer = DesignTokens.dynamicColor(dark: 0x6C5CE7, light: 0xEAE6FF)
 
@@ -160,9 +167,9 @@ public enum DesignTokens {
     
     // MARK: - Shadows
     public enum Shadows {
-        public static let cardShadow = ShadowStyle(color: Color.black.opacity(0.3), radius: 10, x: 0, y: 4)
-        public static let floatingDockShadow = ShadowStyle(color: Color.black.opacity(0.5), radius: 20, x: 0, y: 10)
-        public static let canvasShadow = ShadowStyle(color: Color.black.opacity(0.6), radius: 30, x: 0, y: 15)
+        public static let cardShadow = ShadowStyle(color: DesignTokens.dynamicShadow(darkAlpha: 0.3, lightAlpha: 0.1), radius: 10, x: 0, y: 4)
+        public static let floatingDockShadow = ShadowStyle(color: DesignTokens.dynamicShadow(darkAlpha: 0.5, lightAlpha: 0.16), radius: 20, x: 0, y: 10)
+        public static let canvasShadow = ShadowStyle(color: DesignTokens.dynamicShadow(darkAlpha: 0.6, lightAlpha: 0.2), radius: 30, x: 0, y: 15)
         public static let primaryGlow = ShadowStyle(color: Colors.primary.opacity(0.4), radius: 12, x: 0, y: 0)
     }
 }
@@ -202,6 +209,27 @@ extension DesignTokens {
         )
         #else
         return Color.white.opacity(darkAlpha)
+        #endif
+    }
+
+    static func dynamicShadow(darkAlpha: Double, lightAlpha: Double) -> Color {
+        #if os(iOS)
+        return Color(
+            UIColor { traits in
+                UIColor.black.withAlphaComponent(
+                    traits.userInterfaceStyle == .light ? lightAlpha : darkAlpha
+                )
+            }
+        )
+        #elseif os(macOS)
+        return Color(
+            NSColor(name: nil) { appearance in
+                let isLight = appearance.bestMatch(from: [.aqua, .darkAqua]) != .darkAqua
+                return NSColor.black.withAlphaComponent(isLight ? lightAlpha : darkAlpha)
+            }
+        )
+        #else
+        return Color.black.opacity(darkAlpha)
         #endif
     }
 

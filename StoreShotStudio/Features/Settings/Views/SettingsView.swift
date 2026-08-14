@@ -324,7 +324,7 @@ private struct SettingsToggleRow: View {
 
             Toggle("", isOn: $isOn)
                 .labelsHidden()
-                .tint(DesignTokens.Colors.primaryContainer)
+                .tint(DesignTokens.Colors.primaryAction)
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())
@@ -566,6 +566,7 @@ private struct SettingsLiquidGlassModifier: ViewModifier {
         #if os(iOS)
         if #available(iOS 26.0, *) {
             content
+                .lightModeGlassUnderlay(cornerRadius: cornerRadius)
                 .glassEffect(
                     .regular.tint(tint).interactive(interactive),
                     in: .rect(cornerRadius: cornerRadius)

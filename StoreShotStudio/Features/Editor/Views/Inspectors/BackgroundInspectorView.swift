@@ -7,9 +7,15 @@ import AppKit
 
 // MARK: - Background Inspector View
 
+public enum BackgroundColorTarget: Sendable {
+    case primary
+    case secondary
+}
+
 public struct BackgroundInspectorView: View {
     @Binding public var background: BackgroundDefinition
     public let onApplyToAll: () -> Void
+    public let onPickColorFromCanvas: (BackgroundColorTarget) -> Void
     
     @State private var selectedHue: Double = 0.7 // Default ~purple
     @State private var selectedSat: Double = 0.6
@@ -27,9 +33,14 @@ public struct BackgroundInspectorView: View {
         "#ff4757", "#ffa502", "#eccc68", "#70a1ff"
     ]
     
-    public init(background: Binding<BackgroundDefinition>, onApplyToAll: @escaping () -> Void) {
+    public init(
+        background: Binding<BackgroundDefinition>,
+        onApplyToAll: @escaping () -> Void,
+        onPickColorFromCanvas: @escaping (BackgroundColorTarget) -> Void = { _ in }
+    ) {
         self._background = background
         self.onApplyToAll = onApplyToAll
+        self.onPickColorFromCanvas = onPickColorFromCanvas
     }
     
     public var body: some View {
@@ -117,6 +128,48 @@ public struct BackgroundInspectorView: View {
 
                     gradientAngleControl
                 }
+
+                Button {
+                    onPickColorFromCanvas(
+                        activeColorTarget == .secondary && background.style == .linearGradient
+                            ? .secondary
+                            : .primary
+                    )
+                } label: {
+                    HStack(spacing: DesignTokens.Spacing.sm) {
+                        Image(systemName: "eyedropper.halffull")
+                            .font(.system(size: 15, weight: .semibold))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Pick from Canvas")
+                                .font(DesignTokens.Typography.labelMd)
+                            Text("Move the eyedropper over any canvas color")
+                                .font(DesignTokens.Typography.labelSm)
+                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        }
+
+                        Spacer()
+
+                        Circle()
+                            .fill(
+                                activeColorTarget == .secondary && background.style == .linearGradient
+                                    ? background.secondaryColor
+                                    : background.primaryColor
+                            )
+                            .frame(width: 28, height: 28)
+                            .overlay {
+                                Circle()
+                                    .strokeBorder(DesignTokens.Colors.specular(0.42), lineWidth: 1)
+                            }
+                    }
+                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .padding(.horizontal, DesignTokens.Spacing.md)
+                    .frame(minHeight: 56)
+                    .glassSurface(.regular, cornerRadius: DesignTokens.Radii.lg)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Pick color from canvas")
+                .accessibilityHint("Closes this inspector and opens an eyedropper over the canvas")
                 
                 // 1. Large 2D Saturation & Brightness Color Area
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {

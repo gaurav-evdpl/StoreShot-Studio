@@ -46,6 +46,9 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
     public var imageRelativePath: String?
     public var textContent: String?
     public var subtextContent: String?
+    /// Additional copy used by compound elements such as an alert's confirm button.
+    /// Optional so projects saved before this field was introduced remain decodable.
+    public var tertiaryTextContent: String?
     public var textFontSize: Double?
     public var textColorHex: String?
     public var textFontFamily: String?
@@ -85,6 +88,7 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
         imageRelativePath: String? = nil,
         textContent: String? = nil,
         subtextContent: String? = nil,
+        tertiaryTextContent: String? = nil,
         textFontSize: Double? = 24,
         textColorHex: String? = "#e5e0ed",
         textFontFamily: String? = nil,
@@ -119,6 +123,7 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
         self.imageRelativePath = imageRelativePath
         self.textContent = textContent
         self.subtextContent = subtextContent
+        self.tertiaryTextContent = tertiaryTextContent
         self.textFontSize = textFontSize
         self.textColorHex = textColorHex
         self.textFontFamily = textFontFamily
@@ -135,5 +140,32 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
         self.chartTypeRaw = chartTypeRaw
         self.uiComponentTypeRaw = uiComponentTypeRaw
         self.badgeVariantRaw = badgeVariantRaw
+    }
+}
+
+public extension CanvasElement {
+    /// Returns the current catalog label for untouched text presets created by older app builds.
+    /// Once a person edits the string, their custom content wins unchanged.
+    var resolvedTextContent: String? {
+        guard let textContent else { return nil }
+
+        switch (name, textContent) {
+        case ("Headline", "Big Bold Headline"):
+            return "Headline"
+        case ("Subheadline", "Subheadline Description"):
+            return "Subheadline"
+        case ("Body Text", "Detailed feature text paragraph"):
+            return "Body Text"
+        case ("Caption", "* Note or footnote caption"):
+            return "Caption"
+        case ("Number Badge", "#1 Top App"):
+            return "Number Badge"
+        case ("Gradient Text", "Gradient Highlight"):
+            return "Gradient Text"
+        case ("Outline Text", "OUTLINE"):
+            return "Outline Text"
+        default:
+            return textContent
+        }
     }
 }

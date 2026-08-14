@@ -168,6 +168,7 @@ public struct EditorWorkspaceView: View {
     @State private var dismissedEmptyStatePageIDs: Set<UUID> = []
     @State private var pageIDBeingRenamed: UUID?
     @State private var pageRenameDraft = ""
+    @State private var canvasColorPickingSession: CanvasColorPickingSession?
     @AppStorage("hasSeenEditorCanvasGestures") private var hasSeenCanvasGestures = false
     
     public init(project: StoreProject) {
@@ -247,6 +248,97 @@ public struct EditorWorkspaceView: View {
         autosaveTask?.cancel()
         env.updateProject(project)
         saveState = .saved
+    }
+
+    @MainActor
+    private func beginCanvasColorPicking(target: BackgroundColorTarget) {
+        guard project.pages.indices.contains(activePageIndex) else { return }
+
+        let sampleWidth: CGFloat = 390
+        let sampleHeight = sampleWidth / max(project.preset.aspectRatio, 0.01)
+        let renderView = ExportCanvasView(
+            page: project.pages[activePageIndex],
+            preset: project.preset,
+            fileStore: env.projectFileStore
+        )
+        .frame(width: sampleWidth, height: sampleHeight)
+        let renderer = ImageRenderer(content: renderView)
+        renderer.proposedSize = ProposedViewSize(width: sampleWidth, height: sampleHeight)
+        renderer.scale = 1
+        renderer.isOpaque = true
+
+        guard
+            let image = renderer.cgImage,
+            let sampleBuffer = CanvasColorSampleBuffer(image: image)
+        else {
+            showToast("Couldn’t prepare the canvas eyedropper")
+            return
+        }
+
+        let initialLocation = CGPoint(x: 0.5, y: 0.5)
+        let initialHex = sampleBuffer.hexColor(at: initialLocation)
+        canvasColorPickingSession = CanvasColorPickingSession(
+            target: target,
+            originalBackground: project.pages[activePageIndex].background,
+            sampleBuffer: sampleBuffer,
+            normalizedLocation: initialLocation,
+            sampledHex: initialHex
+        )
+        selectedElementId = nil
+        activeTool = nil
+        applySampledCanvasColor(initialHex, to: target)
+    }
+
+    private func updateCanvasColorPicker(to normalizedLocation: CGPoint) {
+        guard var session = canvasColorPickingSession else { return }
+
+        let clampedLocation = CGPoint(
+            x: min(max(normalizedLocation.x, 0), 1),
+            y: min(max(normalizedLocation.y, 0), 1)
+        )
+        let hex = session.sampleBuffer.hexColor(at: clampedLocation)
+        session.normalizedLocation = clampedLocation
+        session.sampledHex = hex
+        canvasColorPickingSession = session
+        applySampledCanvasColor(hex, to: session.target)
+    }
+
+    private func cancelCanvasColorPicking() {
+        guard
+            let session = canvasColorPickingSession,
+            project.pages.indices.contains(activePageIndex)
+        else { return }
+
+        project.pages[activePageIndex].background = session.originalBackground
+        canvasColorPickingSession = nil
+    }
+
+    private func commitCanvasColorPicking() {
+        guard
+            let session = canvasColorPickingSession,
+            project.pages.indices.contains(activePageIndex)
+        else { return }
+
+        let selectedBackground = project.pages[activePageIndex].background
+        project.pages[activePageIndex].background = session.originalBackground
+        recordSnapshot()
+        project.pages[activePageIndex].background = selectedBackground
+        canvasColorPickingSession = nil
+        showToast("Canvas color applied")
+    }
+
+    private func applySampledCanvasColor(
+        _ hex: String,
+        to target: BackgroundColorTarget
+    ) {
+        guard project.pages.indices.contains(activePageIndex) else { return }
+
+        switch target {
+        case .primary:
+            project.pages[activePageIndex].background.primaryColorHex = hex
+        case .secondary:
+            project.pages[activePageIndex].background.secondaryColorHex = hex
+        }
     }
 
     private func addPage() {
@@ -739,6 +831,7 @@ public struct EditorWorkspaceView: View {
             imageRelativePath: element.imageRelativePath,
             textContent: element.textContent,
             subtextContent: element.subtextContent,
+            tertiaryTextContent: element.tertiaryTextContent,
             textFontSize: element.textFontSize,
             textColorHex: element.textColorHex,
             textFontFamily: element.textFontFamily,
@@ -1000,8 +1093,10 @@ public struct EditorWorkspaceView: View {
                             isShowingExportSheet = true
                         }
                     )
+                    .disabled(canvasColorPickingSession != nil)
 
                     pageFilmstrip
+                        .disabled(canvasColorPickingSession != nil)
 
                     canvasWorkspace
                         .padding(.horizontal, DesignTokens.Spacing.sm)
@@ -1031,6 +1126,7 @@ public struct EditorWorkspaceView: View {
                         onToggleSelectionLock: toggleSelectedElementLock,
                         onDeleteSelection: deleteSelectedElement
                     )
+                    .disabled(canvasColorPickingSession != nil)
                 }
             }
         }
@@ -1121,7 +1217,8 @@ public struct EditorWorkspaceView: View {
                                 project.pages[idx].background = bg
                             }
                             activeTool = nil
-                        }
+                        },
+                        onPickColorFromCanvas: beginCanvasColorPicking
                     )
                 case .layers:
                     LayersPanelView(
@@ -1137,10 +1234,11 @@ public struct EditorWorkspaceView: View {
                     )
                 }
             }
+            .modifier(EditorInspectorGlassPanelModifier())
             #if os(iOS)
             .presentationDetents([.height(420), .large])
             .presentationDragIndicator(.visible)
-            .presentationBackground(.ultraThinMaterial)
+            .presentationBackground(Color.clear)
             #endif
         }
         // Export Sheet Modal directly inside EditorWorkspaceView
@@ -1262,11 +1360,11 @@ public struct EditorWorkspaceView: View {
 
                                     Text("\(index + 1)")
                                         .font(.system(size: 8, weight: .bold, design: .rounded))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(DesignTokens.Colors.onPrimaryAction)
                                         .frame(width: 16, height: 16)
                                         .background(
                                             isSelected
-                                                ? DesignTokens.Colors.primaryContainer
+                                                ? DesignTokens.Colors.primaryAction
                                                 : Color.black.opacity(0.58),
                                             in: Circle()
                                         )
@@ -1444,6 +1542,12 @@ public struct EditorWorkspaceView: View {
             let viewportSize = CGSize(width: availableWidth, height: availableHeight)
             let sideGutter = max(0, (geometry.size.width - fittedWidth) / 2)
             let usesVerticalZoomControls = sideGutter >= 50
+            let displayedCanvasRect = CGRect(
+                x: (geometry.size.width - fittedWidth * zoomScale) / 2 + canvasOffset.width,
+                y: (geometry.size.height - fittedHeight * zoomScale) / 2 + canvasOffset.height,
+                width: fittedWidth * zoomScale,
+                height: fittedHeight * zoomScale
+            )
 
             ZStack {
                 ZStack {
@@ -1482,15 +1586,27 @@ public struct EditorWorkspaceView: View {
 
                         Button("Add Page", action: addPage)
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(.white)
+                            .foregroundColor(DesignTokens.Colors.onPrimaryAction)
                             .padding(.horizontal, 18)
                             .frame(height: 42)
-                            .background(DesignTokens.Colors.primaryContainer, in: Capsule())
+                            .background(DesignTokens.Colors.primaryAction, in: Capsule())
                     }
                 } else {
                     TabView(selection: $activePageIndex) {
                         ForEach(Array(project.pages.enumerated()), id: \.element.id) { idx, page in
                             ZStack {
+                                // The page fills the paging viewport, while the canvas only occupies
+                                // its fitted rect. Keep the empty pasteboard tappable so selection can
+                                // be cleared without forcing the user to tap back inside the canvas.
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        withAnimation {
+                                            selectedElementId = nil
+                                        }
+                                    }
+                                    .accessibilityHidden(true)
+
                                 ZStack {
                                     CanvasView(
                                         page: Binding(
@@ -1604,16 +1720,6 @@ public struct EditorWorkspaceView: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: stageCornerRadius))
-            .overlay(alignment: .topLeading) {
-                canvasStatusPill(
-                    maximumWidth: max(
-                        50,
-                        min(78, (geometry.size.width - fittedWidth) / 2 - 18)
-                    )
-                )
-                .opacity(selectedElement == nil ? 0.92 : 0.58)
-                .padding(10)
-            }
             .overlay {
                 zoomControls(
                     canvasSize: canvasSize,
@@ -1636,38 +1742,20 @@ public struct EditorWorkspaceView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .shadow(color: Color.black.opacity(0.3), radius: 16, x: 0, y: 8)
+            .overlay {
+                if let canvasColorPickingSession {
+                    CanvasColorEyedropperOverlay(
+                        canvasRect: displayedCanvasRect,
+                        session: canvasColorPickingSession,
+                        onLocationChanged: updateCanvasColorPicker,
+                        onCancel: cancelCanvasColorPicking,
+                        onCommit: commitCanvasColorPicking
+                    )
+                    .transition(.opacity)
+                }
+            }
+            .appShadow(DesignTokens.Shadows.cardShadow)
         }
-    }
-
-    private func canvasStatusPill(maximumWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Image(systemName: "rectangle.portrait")
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundColor(DesignTokens.Colors.primary)
-
-            Text(project.pages.indices.contains(activePageIndex)
-                 ? project.pages[activePageIndex].pageName
-                 : "Canvas")
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundColor(DesignTokens.Colors.onBackground)
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
-
-            Text("\(project.preset.pixelWidth)×\(project.preset.pixelHeight)")
-                .font(.system(size: 6.5, weight: .medium, design: .monospaced))
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
-                .lineLimit(1)
-                .minimumScaleFactor(0.68)
-        }
-        .padding(.horizontal, 7)
-        .frame(width: maximumWidth, height: 48, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
-        }
-        .allowsHitTesting(false)
     }
 
     private func zoomControls(
@@ -1743,14 +1831,7 @@ public struct EditorWorkspaceView: View {
         .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
         .buttonStyle(.plain)
         .padding(3)
-        .background(
-            .ultraThinMaterial,
-            in: RoundedRectangle(cornerRadius: 16)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
-        }
+        .glassSurface(.regular, cornerRadius: 16)
     }
 
     private var previewMode: some View {
@@ -1822,10 +1903,10 @@ public struct EditorWorkspaceView: View {
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(.white)
+                    .foregroundColor(DesignTokens.Colors.onPrimaryAction)
                     .padding(.horizontal, 14)
                     .frame(height: 38)
-                    .background(DesignTokens.Colors.primaryContainer, in: Capsule())
+                    .background(DesignTokens.Colors.primaryAction, in: Capsule())
             }
             .accessibilityHint("Opens export settings")
         }
@@ -1923,6 +2004,278 @@ public struct EditorWorkspaceView: View {
             return "No Page"
         }
         return project.pages[activePageIndex].pageName
+    }
+}
+
+// MARK: - Canvas Color Eyedropper
+
+private struct CanvasColorPickingSession {
+    let target: BackgroundColorTarget
+    let originalBackground: BackgroundDefinition
+    let sampleBuffer: CanvasColorSampleBuffer
+    var normalizedLocation: CGPoint
+    var sampledHex: String
+}
+
+private struct CanvasColorSampleBuffer {
+    let width: Int
+    let height: Int
+    private let pixels: Data
+
+    init?(image: CGImage) {
+        let width = image.width
+        let height = image.height
+        guard width > 0, height > 0 else { return nil }
+
+        let bytesPerRow = width * 4
+        var pixels = Data(count: bytesPerRow * height)
+        let didRender = pixels.withUnsafeMutableBytes { bytes in
+            guard
+                let baseAddress = bytes.baseAddress,
+                let context = CGContext(
+                    data: baseAddress,
+                    width: width,
+                    height: height,
+                    bitsPerComponent: 8,
+                    bytesPerRow: bytesPerRow,
+                    space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            else { return false }
+
+            context.interpolationQuality = .high
+            context.draw(
+                image,
+                in: CGRect(x: 0, y: 0, width: width, height: height)
+            )
+            return true
+        }
+        guard didRender else { return nil }
+
+        self.width = width
+        self.height = height
+        self.pixels = pixels
+    }
+
+    func hexColor(at normalizedLocation: CGPoint) -> String {
+        let x = min(
+            max(Int((normalizedLocation.x * CGFloat(width - 1)).rounded()), 0),
+            width - 1
+        )
+        let y = min(
+            max(Int((normalizedLocation.y * CGFloat(height - 1)).rounded()), 0),
+            height - 1
+        )
+        let offset = (y * width + x) * 4
+
+        return pixels.withUnsafeBytes { bytes in
+            let red = bytes[offset]
+            let green = bytes[offset + 1]
+            let blue = bytes[offset + 2]
+            return String(format: "#%02X%02X%02X", red, green, blue)
+        }
+    }
+}
+
+private struct CanvasColorEyedropperOverlay: View {
+    let canvasRect: CGRect
+    let session: CanvasColorPickingSession
+    let onLocationChanged: (CGPoint) -> Void
+    let onCancel: () -> Void
+    let onCommit: () -> Void
+
+    @State private var eyedropperDragStart: CGPoint?
+
+    private var pickerPosition: CGPoint {
+        CGPoint(
+            x: canvasRect.minX + session.normalizedLocation.x * canvasRect.width,
+            y: canvasRect.minY + session.normalizedLocation.y * canvasRect.height
+        )
+    }
+
+    private var dropPosition: CGPoint {
+        let preferredY = pickerPosition.y - 48
+        let y = preferredY < canvasRect.minY + 34
+            ? pickerPosition.y + 48
+            : preferredY
+        return CGPoint(x: pickerPosition.x, y: y)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.08)
+                .contentShape(Rectangle())
+                .onTapGesture { }
+
+            Rectangle()
+                .fill(Color.clear)
+                .contentShape(Rectangle())
+                .frame(width: max(canvasRect.width, 1), height: max(canvasRect.height, 1))
+                .position(x: canvasRect.midX, y: canvasRect.midY)
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            onLocationChanged(
+                                CGPoint(
+                                    x: value.location.x / max(canvasRect.width, 1),
+                                    y: value.location.y / max(canvasRect.height, 1)
+                                )
+                            )
+                        }
+                )
+                .accessibilityLabel("Canvas color picker")
+                .accessibilityHint("Drag over the canvas to sample a color")
+
+            Circle()
+                .strokeBorder(Color.white, lineWidth: 2)
+                .background(Circle().fill(Color(appHex: session.sampledHex)))
+                .frame(width: 18, height: 18)
+                .shadow(color: .black.opacity(0.5), radius: 3)
+                .position(pickerPosition)
+                .allowsHitTesting(false)
+
+            CanvasColorPickerEyedropper(hex: session.sampledHex)
+                .position(dropPosition)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            let start = eyedropperDragStart ?? session.normalizedLocation
+                            if eyedropperDragStart == nil {
+                                eyedropperDragStart = start
+                            }
+
+                            onLocationChanged(
+                                CGPoint(
+                                    x: start.x + value.translation.width / max(canvasRect.width, 1),
+                                    y: start.y + value.translation.height / max(canvasRect.height, 1)
+                                )
+                            )
+                        }
+                        .onEnded { _ in
+                            eyedropperDragStart = nil
+                        }
+                )
+                .accessibilityLabel("Canvas eyedropper")
+                .accessibilityHint("Drag to sample a color without changing the initial position")
+
+            VStack(spacing: 0) {
+                Label("Drag the eyedropper to sample the canvas", systemImage: "eyedropper.halffull")
+                    .font(DesignTokens.Typography.labelMd)
+                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .padding(.horizontal, 14)
+                    .frame(height: 34)
+                    .glassSurface(.regular, cornerRadius: DesignTokens.Radii.full)
+
+                Spacer()
+
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    Button("Cancel", action: onCancel)
+                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .padding(.horizontal, 16)
+                        .frame(height: 38)
+                        .glassSurface(.regular, cornerRadius: DesignTokens.Radii.full)
+
+                    Button(action: onCommit) {
+                        HStack(spacing: 7) {
+                            Circle()
+                                .fill(Color(appHex: session.sampledHex))
+                                .frame(width: 18, height: 18)
+                                .overlay {
+                                    Circle().strokeBorder(Color.white.opacity(0.6), lineWidth: 1)
+                                }
+                            Text("Use \(session.sampledHex)")
+                        }
+                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .padding(.horizontal, 16)
+                        .frame(height: 38)
+                        .glassSurface(.prominent, cornerRadius: DesignTokens.Radii.full)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(10)
+        }
+    }
+}
+
+private struct CanvasColorPickerEyedropper: View {
+    let hex: String
+
+    var body: some View {
+        VStack(spacing: 3) {
+            ZStack {
+                Circle()
+                    .fill(.ultraThinMaterial)
+                    .frame(width: 58, height: 58)
+                    .overlay {
+                        Circle()
+                            .strokeBorder(Color.white.opacity(0.72), lineWidth: 1.5)
+                    }
+
+                Image(systemName: "eyedropper.halffull")
+                    .font(.system(size: 30, weight: .semibold))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(Color(appHex: hex), Color.white)
+            }
+
+            Text(hex)
+                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                .foregroundColor(.white)
+                .padding(.horizontal, 6)
+                .frame(height: 17)
+                .background(Color.black.opacity(0.62), in: Capsule())
+        }
+        .shadow(color: .black.opacity(0.42), radius: 7, y: 4)
+    }
+}
+
+// MARK: - Editor Inspector Glass
+
+private struct EditorInspectorGlassPanelModifier: ViewModifier {
+    private let cornerRadius: CGFloat = 34
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background {
+                EditorInspectorGlassBackground(cornerRadius: cornerRadius)
+            }
+    }
+}
+
+private struct EditorInspectorGlassBackground: View {
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            Color.clear
+                .glassEffect(
+                    .regular.tint(DesignTokens.Colors.surfaceContainerLowest.opacity(0.32)),
+                    in: .rect(cornerRadius: cornerRadius)
+                )
+        } else {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(DesignTokens.Colors.surfaceContainerLowest.opacity(0.58))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    DesignTokens.Colors.specular(0.34),
+                                    DesignTokens.Colors.specular(0.07)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
+                }
+        }
     }
 }
 
@@ -2182,10 +2535,10 @@ private struct EditorCanvasEmptyState: View {
                 ) {
                     Label("Import", systemImage: "photo.badge.plus")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(DesignTokens.Colors.onPrimaryAction)
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
-                        .background(DesignTokens.Colors.primaryContainer, in: Capsule())
+                        .background(DesignTokens.Colors.primaryAction, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(isImporting)
@@ -2231,7 +2584,7 @@ private struct EditorCanvasEmptyState: View {
             .accessibilityLabel("Dismiss screenshot suggestions")
             .accessibilityHint("You can import screenshots later from the Import tool")
         }
-        .shadow(color: Color.black.opacity(0.28), radius: 14, x: 0, y: 8)
+        .appShadow(DesignTokens.Shadows.cardShadow)
         .accessibilityElement(children: .contain)
     }
 
@@ -2249,11 +2602,7 @@ private struct EditorGestureHint: View {
             .foregroundColor(DesignTokens.Colors.onBackground)
             .padding(.horizontal, 10)
             .frame(height: 30)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay {
-                Capsule()
-                    .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
-            }
+            .glassSurface(.regular, cornerRadius: DesignTokens.Radii.full)
             .accessibilityLabel("Canvas gestures")
             .accessibilityValue("Pinch to zoom, drag to pan, and double-tap to fit")
     }
@@ -2270,12 +2619,11 @@ private struct EditorToastView: View {
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
-            .background(.ultraThinMaterial, in: Capsule())
+            .glassSurface(.regular, cornerRadius: DesignTokens.Radii.full)
             .overlay {
                 Capsule()
                     .strokeBorder(DesignTokens.Colors.primary.opacity(0.34), lineWidth: 1)
             }
-            .shadow(color: Color.black.opacity(0.26), radius: 12, x: 0, y: 6)
             .accessibilityAddTraits(.isStaticText)
     }
 }
@@ -2370,11 +2718,11 @@ private struct EditorTopToolbar: View {
             Button(action: onExport) {
                 Text("Export")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(canExport ? .white : DesignTokens.Colors.onSurfaceVariant.opacity(0.5))
+                    .foregroundColor(canExport ? DesignTokens.Colors.onPrimaryAction : DesignTokens.Colors.onSurfaceVariant.opacity(0.5))
                     .frame(width: 64, height: 36)
                     .background(
                         canExport
-                            ? DesignTokens.Colors.primaryContainer
+                            ? DesignTokens.Colors.primaryAction
                             : DesignTokens.Colors.surfaceContainerHigh.opacity(0.72)
                     )
                     .clipShape(Capsule())
