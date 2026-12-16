@@ -139,11 +139,11 @@ private struct TemplateDashboardHeader: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Templates")
                 .font(DesignTokens.Typography.displayLg)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
 
             Text("\(templateCount) professionally designed collections")
                 .font(DesignTokens.Typography.bodyMd)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.78))
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.78))
         }
     }
 }
@@ -158,15 +158,15 @@ private struct FeaturedTemplateHero: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Featured collection", systemImage: "sparkles")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
 
                     Text("Start polished, finish faster")
                         .font(DesignTokens.Typography.headlineSm)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
 
                     Text("Open \(template.name), then customize every page in the editor.")
                         .font(DesignTokens.Typography.bodyMd)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         .lineLimit(2)
 
                     HStack(spacing: 6) {
@@ -175,7 +175,7 @@ private struct FeaturedTemplateHero: View {
                         Image(systemName: "arrow.right")
                             .font(.system(size: 11, weight: .bold))
                     }
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
                 }
 
                 Spacer(minLength: 8)
@@ -222,11 +222,11 @@ private struct TemplateSearchField: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
 
             TextField("Search templates, categories, or devices", text: $text)
                 .font(DesignTokens.Typography.bodyMd)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -235,7 +235,7 @@ private struct TemplateSearchField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear template search")
@@ -266,7 +266,7 @@ private struct TemplateCategoryBar: View {
                     } label: {
                         Text(category)
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(
+                            .foregroundStyle(
                                 isSelected
                                     ? DesignTokens.Colors.onPrimaryContainer
                                     : DesignTokens.Colors.onSurfaceVariant
@@ -305,11 +305,11 @@ private struct TemplateLibraryHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Template Library")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text("\(visibleCount) \(visibleCount == 1 ? "layout" : "layouts")")
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
             }
 
             Spacer()
@@ -322,7 +322,7 @@ private struct TemplateLibraryHeader: View {
                     systemImage: showsFavoritesOnly ? "heart.fill" : "heart"
                 )
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(
+                .foregroundStyle(
                     showsFavoritesOnly
                         ? DesignTokens.Colors.tertiary
                         : DesignTokens.Colors.onSurfaceVariant
@@ -383,7 +383,7 @@ private struct ProfessionalTemplateCard: View {
                         systemImage: "rectangle.stack"
                     )
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .padding(.horizontal, 9)
                     .frame(height: 28)
                     .background(DesignTokens.Colors.surfaceContainerHighest.opacity(0.9))
@@ -394,16 +394,16 @@ private struct ProfessionalTemplateCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(template.name)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .lineLimit(1)
 
                     Text(template.category)
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(accentColor.opacity(0.95))
+                        .foregroundStyle(accentColor.opacity(0.95))
 
                     Text(template.supportedSizes)
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
                         .lineLimit(1)
                 }
             }
@@ -423,7 +423,7 @@ private struct ProfessionalTemplateCard: View {
             Button(action: onFavorite) {
                 Image(systemName: isFavorite ? "heart.fill" : "heart")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(
+                    .foregroundStyle(
                         isFavorite
                             ? DesignTokens.Colors.tertiary
                             : DesignTokens.Colors.onBackground
@@ -494,11 +494,11 @@ private struct TemplateThumbnailPreview: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(template.category.uppercased())
                         .font(.system(size: 8, weight: .bold))
-                        .foregroundColor(.white.opacity(0.72))
+                        .foregroundStyle(.white.opacity(0.72))
 
                     Text(title)
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                         .lineLimit(3)
                         .minimumScaleFactor(0.72)
                         .frame(maxWidth: geometry.size.width * 0.82, alignment: .leading)
@@ -563,23 +563,23 @@ private struct TemplateEmptyState: View {
         VStack(spacing: 12) {
             Image(systemName: showsFavoritesOnly ? "heart.slash" : "magnifyingglass")
                 .font(.system(size: 28, weight: .medium))
-                .foregroundColor(DesignTokens.Colors.primary)
+                .foregroundStyle(DesignTokens.Colors.primary)
                 .frame(width: 58, height: 58)
                 .background(DesignTokens.Colors.primaryContainer.opacity(0.18))
                 .clipShape(RoundedRectangle(cornerRadius: 18))
 
             Text(showsFavoritesOnly ? "No favorite templates yet" : "No templates found")
                 .font(DesignTokens.Typography.headlineSm)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
 
             Text("Clear the current filters to see the complete template library.")
                 .font(DesignTokens.Typography.bodyMd)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 .multilineTextAlignment(.center)
 
             Button("Clear Filters", action: onReset)
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(DesignTokens.Colors.primary)
+                .foregroundStyle(DesignTokens.Colors.primary)
                 .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)

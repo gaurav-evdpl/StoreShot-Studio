@@ -64,7 +64,7 @@ public struct ElementsInspectorView: View {
                 } else {
                     Text("Elements Library")
                         .font(DesignTokens.Typography.headlineSm)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(.horizontal, DesignTokens.Spacing.lg)
                         .padding(.top, DesignTokens.Spacing.md)
                     
@@ -98,22 +98,22 @@ public struct ElementsInspectorView: View {
                                         .frame(width: 38, height: 38)
                                     Image(systemName: cat.iconName)
                                         .font(.system(size: 18, weight: .bold))
-                                        .foregroundColor(DesignTokens.Colors.primary)
+                                        .foregroundStyle(DesignTokens.Colors.primary)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(.system(size: 12, weight: .bold))
-                                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                             }
                             
                             Text(cat.rawValue)
                                 .font(DesignTokens.Typography.headlineSm)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                                 .lineLimit(1)
                             
                             Text(cat.description)
                                 .font(DesignTokens.Typography.labelSm)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
@@ -149,14 +149,14 @@ private struct CategoryItemsBrowserView: View {
                 // Search Bar Inside Category
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     Image(systemName: "magnifyingglass")
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     TextField("Search \(category.rawValue)...", text: $searchText)
                         .font(DesignTokens.Typography.bodyMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     if !searchText.isEmpty {
                         Button { searchText = "" } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
                     }
                 }
@@ -183,7 +183,7 @@ private struct CategoryItemsBrowserView: View {
                                         if let previewText = item.previewText {
                                             Text(previewText)
                                                 .font(DesignTokens.Typography.labelMd)
-                                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                                .foregroundStyle(DesignTokens.Colors.onBackground)
                                                 .multilineTextAlignment(.center)
                                                 .lineLimit(2)
                                                 .minimumScaleFactor(0.75)
@@ -191,13 +191,13 @@ private struct CategoryItemsBrowserView: View {
                                         } else {
                                             Image(systemName: item.iconName)
                                                 .font(.system(size: 28))
-                                                .foregroundColor(DesignTokens.Colors.primary)
+                                                .foregroundStyle(DesignTokens.Colors.primary)
                                         }
                                     }
                                     
                                     Text(item.title)
                                         .font(DesignTokens.Typography.labelMd)
-                                        .foregroundColor(DesignTokens.Colors.onBackground)
+                                        .foregroundStyle(DesignTokens.Colors.onBackground)
                                         .lineLimit(2)
                                         .multilineTextAlignment(.center)
                                         .frame(maxWidth: .infinity, minHeight: 36, alignment: .top)
@@ -221,7 +221,7 @@ private struct CategoryItemsBrowserView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                 }
             }
         }
@@ -427,7 +427,7 @@ private struct CategoryItemsBrowserView: View {
         case .cards:
             all = [
                 ElementItem(id: "feature_card", title: "Feature Card", category: .cards, iconName: "rectangle.portrait.on.rectangle.portrait"),
-                ElementItem(id: "glass_card", title: "Glass Card", category: .cards, iconName: "square.on.square.intersection"),
+                ElementItem(id: "glass_card", title: "Glass Card", category: .cards, iconName: "square.on.square"),
                 ElementItem(id: "gradient_card", title: "Gradient Card", category: .cards, iconName: "swatchpalette.fill"),
                 ElementItem(id: "stat_card", title: "Statistic Card", category: .cards, iconName: "chart.xyaxis.line"),
                 ElementItem(id: "floating_card", title: "Floating Card", category: .cards, iconName: "square.stack.3d.up.fill"),
@@ -494,7 +494,7 @@ private struct CategoryItemsBrowserView: View {
             all = [
                 ElementItem(id: "search_bar", title: "Search Bar", category: .uiComponents, iconName: "magnifyingglass"),
                 ElementItem(id: "nav_bar", title: "Navigation Bar", category: .uiComponents, iconName: "macwindow"),
-                ElementItem(id: "tab_bar", title: "Tab Bar", category: .uiComponents, iconName: "dock.bottom"),
+                ElementItem(id: "tab_bar", title: "Tab Bar", category: .uiComponents, iconName: "rectangle.split.3x1.fill"),
                 ElementItem(id: "alert", title: "Alert Box", category: .uiComponents, iconName: "exclamationmark.triangle.fill"),
                 ElementItem(id: "popup", title: "Popup Modal", category: .uiComponents, iconName: "rectangle.portrait.and.arrow.right"),
                 ElementItem(id: "notification", title: "Notification Banner", category: .uiComponents, iconName: "bell.badge.fill"),
@@ -528,7 +528,8 @@ private struct CategoryItemsBrowserView: View {
 private struct ElementCategoryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(.spring(response: 0.2, dampingFraction: 0.7)) { content in
+                content.scaleEffect(configuration.isPressed ? 0.96 : 1.0)
+            }
     }
 }

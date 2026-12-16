@@ -26,7 +26,7 @@ public struct PagesInspectorView: View {
             HStack {
                 Text("Pages (\(project.pages.count))")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                 
                 Spacer()
                 
@@ -38,7 +38,7 @@ public struct PagesInspectorView: View {
                         Text("Add Page")
                     }
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
                     .padding(.vertical, 6)
                     .padding(.horizontal, 12)
                     .background(DesignTokens.Colors.primaryContainer.opacity(0.3))
@@ -48,7 +48,7 @@ public struct PagesInspectorView: View {
 
             Text("Drag to reorder, or use the page menu to rename and organize your set.")
                 .font(.system(size: 10, weight: .regular))
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
 
             List {
                 ForEach(project.pages) { page in
@@ -126,12 +126,12 @@ public struct PagesInspectorView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(page.pageName)
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .lineLimit(1)
 
                     Text("Page \(index + 1)  •  \(page.elements.count) elements")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -139,7 +139,7 @@ public struct PagesInspectorView: View {
 
             if isSelected {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
                     .accessibilityHidden(true)
             }
 
@@ -179,7 +179,7 @@ public struct PagesInspectorView: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .frame(width: 34, height: 44)
             }
             .accessibilityLabel("Options for \(page.pageName)")

@@ -67,15 +67,15 @@ public struct ScreenshotImportView: View {
                             VStack(spacing: DesignTokens.Spacing.sm) {
                                 Image(systemName: "photo.badge.plus")
                                     .font(.system(size: 40))
-                                    .foregroundColor(DesignTokens.Colors.primary)
+                                    .foregroundStyle(DesignTokens.Colors.primary)
                                 
                                 Text("Tap to add app screenshots")
                                     .font(DesignTokens.Typography.headlineSm)
-                                    .foregroundColor(DesignTokens.Colors.onBackground)
+                                    .foregroundStyle(DesignTokens.Colors.onBackground)
                                 
                                 Text("Select multiple images from Photos or Files (PNG, JPEG)")
                                     .font(DesignTokens.Typography.labelSm)
-                                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                     .multilineTextAlignment(.center)
                             }
                             .frame(maxWidth: .infinity)
@@ -102,7 +102,7 @@ public struct ScreenshotImportView: View {
                             HStack {
                                 Text("Imported (\(importedItems.count))")
                                     .font(DesignTokens.Typography.headlineSm)
-                                    .foregroundColor(DesignTokens.Colors.onBackground)
+                                    .foregroundStyle(DesignTokens.Colors.onBackground)
                                 
                                 Spacer()
                                 
@@ -164,7 +164,7 @@ public struct ScreenshotImportView: View {
                                     .font(DesignTokens.Typography.headlineSm)
                                 Image(systemName: "arrow.right")
                             }
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
                             .background(importedItems.isEmpty ? DesignTokens.Colors.surfaceContainerHigh : DesignTokens.Colors.primaryContainer)
@@ -188,7 +188,7 @@ public struct ScreenshotImportView: View {
                     Button("Close") {
                         env.router.dismissSheet()
                     }
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
             }
         }
@@ -233,11 +233,11 @@ private struct ImportedItemRow: View {
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.md) {
             Image(systemName: "line.3.horizontal")
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
             
             Text(String(format: "%02d", index))
                 .font(DesignTokens.Typography.labelSm)
-                .foregroundColor(DesignTokens.Colors.primary)
+                .foregroundStyle(DesignTokens.Colors.primary)
                 .padding(6)
                 .background(DesignTokens.Colors.primaryContainer.opacity(0.3))
                 .clipShape(Circle())
@@ -247,18 +247,18 @@ private struct ImportedItemRow: View {
                 .frame(width: 44, height: 60)
                 .overlay(
                     Image(systemName: "photo")
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 )
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.filename)
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .lineLimit(1)
                 
                 Text("\(item.pixelWidth) x \(item.pixelHeight) px")
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 
                 if item.isLowRes {
                     HStack(spacing: 4) {
@@ -267,7 +267,7 @@ private struct ImportedItemRow: View {
                         Text("Low Resolution")
                             .font(DesignTokens.Typography.labelSm)
                     }
-                    .foregroundColor(DesignTokens.Colors.error)
+                    .foregroundStyle(DesignTokens.Colors.error)
                 }
             }
             
@@ -275,7 +275,7 @@ private struct ImportedItemRow: View {
             
             Button(action: onDelete) {
                 Image(systemName: "trash")
-                    .foregroundColor(DesignTokens.Colors.error)
+                    .foregroundStyle(DesignTokens.Colors.error)
                     .padding(8)
             }
             .buttonStyle(.plain)
