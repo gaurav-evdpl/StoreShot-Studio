@@ -43,10 +43,10 @@ public struct TemplatePreviewView: View {
                                                     VStack(alignment: .leading, spacing: 2) {
                                                         Text(page.pageName)
                                                             .font(DesignTokens.Typography.labelMd)
-                                                            .foregroundColor(DesignTokens.Colors.onBackground)
+                                                            .foregroundStyle(DesignTokens.Colors.onBackground)
                                                         Text("Page \(index + 1) of \(template.pages.count)")
                                                             .font(DesignTokens.Typography.labelSm)
-                                                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                                     }
                                                     Spacer()
                                                 }
@@ -74,11 +74,11 @@ public struct TemplatePreviewView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(template.name)
                                         .font(DesignTokens.Typography.headlineMd)
-                                        .foregroundColor(DesignTokens.Colors.onBackground)
+                                        .foregroundStyle(DesignTokens.Colors.onBackground)
                                     
                                     Text("\(template.category) • \(template.supportedSizes)")
                                         .font(DesignTokens.Typography.bodyMd)
-                                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                 }
                                 
                                 Spacer()
@@ -88,7 +88,7 @@ public struct TemplatePreviewView: View {
                                 } label: {
                                     Image(systemName: isFavorite ? "heart.fill" : "heart")
                                         .font(.system(size: 24))
-                                        .foregroundColor(isFavorite ? DesignTokens.Colors.tertiary : DesignTokens.Colors.onSurfaceVariant)
+                                        .foregroundStyle(isFavorite ? DesignTokens.Colors.tertiary : DesignTokens.Colors.onSurfaceVariant)
                                 }
                             }
                             
@@ -96,7 +96,7 @@ public struct TemplatePreviewView: View {
                             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                                 Text("Default Palette")
                                     .font(DesignTokens.Typography.labelSm)
-                                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                 
                                 HStack(spacing: DesignTokens.Spacing.sm) {
                                     ForEach(template.defaultPaletteHexes, id: \.self) { hex in
@@ -138,7 +138,7 @@ public struct TemplatePreviewView: View {
                                     .font(DesignTokens.Typography.headlineSm)
                                 Image(systemName: "arrow.right")
                             }
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
                             .background(DesignTokens.Colors.primaryContainer)
@@ -159,7 +159,7 @@ public struct TemplatePreviewView: View {
                     Button("Close") {
                         env.router.dismissSheet()
                     }
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
             }
             .alert(

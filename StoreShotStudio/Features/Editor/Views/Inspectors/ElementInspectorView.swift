@@ -25,11 +25,11 @@ public struct ElementInspectorView: View {
                 HStack {
                     Text(element.name)
                         .font(DesignTokens.Typography.headlineSm)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Spacer()
                     Text(element.elementType.rawValue.capitalized)
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(DesignTokens.Colors.primaryContainer)
@@ -50,10 +50,10 @@ public struct ElementInspectorView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Show Background Container")
                                 .font(DesignTokens.Typography.labelMd)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                             Text("Remove or show element backdrop card")
                                 .font(DesignTokens.Typography.labelSm)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
                     }
                     .tint(DesignTokens.Colors.primary)
@@ -66,7 +66,7 @@ public struct ElementInspectorView: View {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Element Color Palette")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8) {
                         ForEach(presetHexes, id: \.self) { hex in
@@ -97,11 +97,11 @@ public struct ElementInspectorView: View {
                     HStack {
                         Text("Rotation Angle")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
                         Text("\(Int(element.rotationDegrees))°")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
                     
                     Slider(
@@ -154,11 +154,11 @@ public struct ElementInspectorView: View {
                         HStack {
                             Text("Corner Radius")
                                 .font(DesignTokens.Typography.labelMd)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                             Spacer()
                             Text("\(Int(element.cornerRadius ?? 16)) pt")
                                 .font(DesignTokens.Typography.labelSm)
-                                .foregroundColor(DesignTokens.Colors.primary)
+                                .foregroundStyle(DesignTokens.Colors.primary)
                         }
                         
                         Slider(
@@ -181,11 +181,11 @@ public struct ElementInspectorView: View {
                     HStack {
                         Text("Opacity")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
                         Text("\(Int(element.opacity * 100))%")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
                     
                     Slider(
@@ -222,17 +222,17 @@ public struct ElementInspectorView: View {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 Text("Content")
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
 
                 ForEach(fields) { field in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(field.label)
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
 
                         TextField(field.placeholder, text: binding(for: field))
                             .font(DesignTokens.Typography.bodyMd)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                             .padding(DesignTokens.Spacing.sm)
                             .glassSurface(.input, cornerRadius: DesignTokens.Radii.md)
                         #if os(iOS)
@@ -414,7 +414,7 @@ private struct PresetTiltButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(DesignTokens.Typography.labelSm)
-            .foregroundColor(DesignTokens.Colors.onBackground)
+            .foregroundStyle(DesignTokens.Colors.onBackground)
             .padding(.vertical, 6)
             .padding(.horizontal, 10)
             .background(DesignTokens.Colors.surfaceContainerHigh)

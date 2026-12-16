@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 #if os(iOS)
 import UIKit
@@ -10,7 +11,32 @@ final class NotificationAppDelegate: NSObject, UIApplicationDelegate, UNUserNoti
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        
+        Task { @MainActor in
+            QuickActionService.shared.updateShortcutItems()
+        }
+        
         return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        if let shortcutItem = options.shortcutItem {
+            if let action = QuickActionService.QuickAction(rawValue: shortcutItem.type) {
+                Task { @MainActor in
+                    QuickActionService.shared.actionToPerform = action
+                }
+            }
+        }
+        
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        if connectingSceneSession.role == .windowApplication {
+            configuration.delegateClass = QuickActionSceneDelegate.self
+        }
+        return configuration
     }
 
     // `nonisolated` is required under the Swift 6 language mode: UserNotifications calls this
@@ -78,3 +104,56 @@ public struct LocalNotificationService {
     }
     #endif
 }
+
+// MARK: - Quick Action Service
+
+#if os(iOS)
+@MainActor
+public final class QuickActionService: ObservableObject {
+    public static let shared = QuickActionService()
+    
+    @Published public var actionToPerform: QuickAction?
+    
+    public enum QuickAction: String {
+        case createProject = "com.storeshot.createProject"
+        case browseTemplates = "com.storeshot.browseTemplates"
+    }
+    
+    private init() {}
+    
+    public func updateShortcutItems() {
+        let createProject = UIApplicationShortcutItem(
+            type: QuickAction.createProject.rawValue,
+            localizedTitle: "Create New Project",
+            localizedSubtitle: nil,
+            icon: UIApplicationShortcutIcon(systemImageName: "plus.circle"),
+            userInfo: nil
+        )
+        
+        let browseTemplates = UIApplicationShortcutItem(
+            type: QuickAction.browseTemplates.rawValue,
+            localizedTitle: "Browse Templates",
+            localizedSubtitle: nil,
+            icon: UIApplicationShortcutIcon(systemImageName: "photo.on.rectangle"),
+            userInfo: nil
+        )
+        
+        UIApplication.shared.shortcutItems = [createProject, browseTemplates]
+    }
+}
+
+// MARK: - Scene Delegate for Quick Actions
+
+class QuickActionSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        if let action = QuickActionService.QuickAction(rawValue: shortcutItem.type) {
+            Task { @MainActor in
+                QuickActionService.shared.actionToPerform = action
+            }
+            completionHandler(true)
+        } else {
+            completionHandler(false)
+        }
+    }
+}
+#endif

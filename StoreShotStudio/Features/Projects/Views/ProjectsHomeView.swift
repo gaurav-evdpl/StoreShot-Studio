@@ -37,12 +37,17 @@ public struct ProjectsHomeView: View {
     }
 
     public var body: some View {
+        @Bindable var bindableEnv = env
         NavigationStack {
             ZStack(alignment: .bottom) {
                 HomeDashboardBackground()
 
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 22) {
+                    // A plain stack on purpose: the dashboard is a short, fixed list of
+                    // sections. Lazy containers re-create off-screen views while paging, and
+                    // re-creating a view that owns a live menu interaction is what leaves the
+                    // filter icon trailing the swipe.
+                    VStack(alignment: .leading, spacing: 22) {
                         ProjectsDashboardHeader(
                             projectCount: env.projects.count,
                             isSearching: isSearching,
@@ -51,13 +56,11 @@ public struct ProjectsHomeView: View {
 
                         if isSearching {
                             ProjectSearchField(
-                                query: Binding(
-                                    get: { env.searchQuery },
-                                    set: { env.searchQuery = $0 }
-                                ),
+                                query: $bindableEnv.searchQuery,
                                 onClose: toggleSearch
                             )
                             .transition(.move(edge: .top).combined(with: .opacity))
+                            .zIndex(1)
                         }
 
                         CreateProjectHeroBox(
@@ -148,7 +151,11 @@ public struct ProjectsHomeView: View {
                     }
                 )
             } else {
-                LazyVStack(spacing: 14) {
+                // Deliberately eager: the home screen only ever shows `recentProjectsLimit`
+                // rows, and a lazy stack destroys / re-creates a row (and the `Menu` it owns)
+                // while the page is scrolling. Re-creating a view that owns an in-flight menu
+                // interaction is what leaves that menu's icon trailing the swipe.
+                VStack(spacing: 14) {
                     ForEach(Array(visibleProjects.prefix(recentProjectsLimit))) { project in
                         projectCard(project)
                     }
@@ -198,11 +205,6 @@ public struct ProjectsHomeView: View {
             guard !query.isEmpty else { return true }
 
             return project.name.localizedCaseInsensitiveContains(query)
-                || project.platform.rawValue.localizedCaseInsensitiveContains(query)
-                || project.preset.name.localizedCaseInsensitiveContains(query)
-                || project.pages.contains {
-                    $0.pageName.localizedCaseInsensitiveContains(query)
-                }
         }
     }
 
@@ -225,7 +227,7 @@ public struct ProjectsHomeView: View {
     }
 
     private func toggleSearch() {
-        withAnimation(.snappy) {
+        withAnimation(.easeOut(duration: 0.2)) {
             isSearching.toggle()
             if !isSearching {
                 env.searchQuery = ""
@@ -306,11 +308,6 @@ private struct AllRecentProjectsView: View {
             guard selectedFilter.matches(project.platform) else { return false }
             guard !query.isEmpty else { return true }
             return project.name.localizedCaseInsensitiveContains(query)
-                || project.platform.rawValue.localizedCaseInsensitiveContains(query)
-                || project.preset.name.localizedCaseInsensitiveContains(query)
-                || project.pages.contains {
-                    $0.pageName.localizedCaseInsensitiveContains(query)
-                }
         }
         return sortedProjects(filtered, pinnedIDs: pinnedProjectIDs, sort: selectedSort)
     }
@@ -382,7 +379,7 @@ private struct AllRecentProjectsView: View {
         .searchable(
             text: $searchText,
             placement: .navigationBarDrawer(displayMode: .always),
-            prompt: "Search projects and page names"
+            prompt: "Search by project name"
         )
         .alert(
             "Unable to Rename Project",
@@ -421,11 +418,11 @@ private struct ProjectsDashboardHeader: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Projects")
                     .font(DesignTokens.Typography.displayLg)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text(projectCount == 1 ? "1 screenshot project" : "\(projectCount) screenshot projects")
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.82))
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.82))
                     .contentTransition(.numericText())
             }
 
@@ -434,20 +431,23 @@ private struct ProjectsDashboardHeader: View {
             Button(action: onToggleSearch) {
                 Image(systemName: isSearching ? "xmark" : "magnifyingglass")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(
+                    .foregroundStyle(
                         isSearching
                             ? DesignTokens.Colors.primary
                             : DesignTokens.Colors.onBackground
                     )
-                    .frame(width: 46, height: 46)
+                    .frame(width: 54, height: 54)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .homeLiquidGlass(
-                tint: DesignTokens.Colors.primaryContainer.opacity(isSearching ? 0.28 : 0.08),
-                cornerRadius: 23,
-                interactive: true
-            )
+            .background {
+                Circle()
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        Circle()
+                            .fill(DesignTokens.Colors.primaryContainer.opacity(isSearching ? 0.28 : 0.08))
+                    )
+            }
             .accessibilityLabel(isSearching ? "Close project search" : "Search projects")
         }
     }
@@ -462,10 +462,10 @@ private struct ProjectSearchField: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
 
-            TextField("Search projects or page names", text: $query)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+            TextField("Search by project name", text: $query)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused($isFocused)
@@ -476,15 +476,14 @@ private struct ProjectSearchField: View {
                     query = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 8)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear search")
             }
-
-            Button("Done", action: onClose)
-                .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(DesignTokens.Colors.primary)
         }
         .padding(.horizontal, 14)
         .frame(height: 50)
@@ -493,8 +492,7 @@ private struct ProjectSearchField: View {
             cornerRadius: DesignTokens.Radii.xl,
             interactive: true
         )
-        .task {
-            try? await Task.sleep(for: .milliseconds(180))
+        .onAppear {
             isFocused = true
         }
     }
@@ -539,11 +537,11 @@ private struct CreateProjectHeroBox: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Create a screenshot set")
                             .font(DesignTokens.Typography.headlineSm)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
 
                         Text("Start blank or customize a market-ready template.")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                             .lineLimit(2)
                     }
                 }
@@ -641,7 +639,7 @@ private struct HomeHeroButton: View {
 
     private var fallbackButton: some View {
         button
-            .foregroundColor(
+            .foregroundStyle(
                 isProminent
                     ? DesignTokens.Colors.onPrimaryContainer
                     : DesignTokens.Colors.onBackground
@@ -697,19 +695,19 @@ private struct QuickStartTile: View {
             HStack(spacing: 10) {
                 Image(systemName: iconName)
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(accent)
+                    .foregroundStyle(accent)
                     .frame(width: 38, height: 38)
                     .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .font(DesignTokens.Typography.labelMd)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .lineLimit(2)
 
                     Text(subtitle)
-                        .font(.system(size: 9.5, weight: .medium))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.76))
+                        .font(DesignTokens.Typography.labelSm)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.76))
                         .lineLimit(2)
                 }
 
@@ -745,11 +743,11 @@ private struct RecentProjectsHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Recent Projects")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text(projectCount == 1 ? "1 project" : "\(projectCount) projects")
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
                     .contentTransition(.numericText())
             }
 
@@ -776,19 +774,29 @@ private struct RecentProjectsHeader: View {
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(
+                    .foregroundStyle(
                         selectedFilter == .all
                             ? DesignTokens.Colors.onSurfaceVariant
                             : DesignTokens.Colors.primary
                     )
                     .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // Non-interactive glass on purpose. `Glass.interactive()` makes the material react
+            // to touch and pointer input in real time - the same responsive, fluid reaction the
+            // `.glass` button style gives standard buttons. That reaction keeps tracking the
+            // finger while it settles after the tap, so a swipe started in that window drags the
+            // glass, and the icon sitting inside it, along with the gesture. A menu trigger needs
+            // no touch-following feedback, so it uses the static variant.
             .homeLiquidGlass(
                 tint: DesignTokens.Colors.surfaceContainerHigh.opacity(0.16),
                 cornerRadius: 20,
-                interactive: true
+                interactive: false
             )
+            // Keeps the glass and its label out of implicit animations, so the reaction above
+            // can never be replayed as the page scrolls.
+            .transaction { $0.disablesAnimations = true }
             .accessibilityLabel("Filter and sort projects")
 
             if showsSeeAll {
@@ -797,7 +805,7 @@ private struct RecentProjectsHeader: View {
                 } label: {
                     Text("See All")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                         .padding(.horizontal, 4)
                         .frame(height: 40)
                 }
@@ -920,22 +928,31 @@ private struct ProjectRowCard: View {
         ZStack(alignment: .bottomTrailing) {
             Button(action: onTap) {
                 VStack(alignment: .leading, spacing: 0) {
+                    // Long-press lives on the banner only. The card used to carry a
+                    // `.contextMenu` *and* the ellipsis carried a `Menu`, which put two menu
+                    // interactions on the same 44x44 region. Tapping the ellipsis then left the
+                    // card's interaction in its highlighted state, and its un-highlight was still
+                    // animating when the next swipe began - so the icon appeared to chase the
+                    // swipe. One menu interaction per region removes that overlap.
                     ProjectThumbnailBanner(project: project, isPinned: isPinned)
+                        .contextMenu {
+                            projectActions
+                        }
 
                     HStack(alignment: .center, spacing: 12) {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(project.name)
                                 .font(.system(size: 17, weight: .semibold))
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                                 .lineLimit(1)
 
                             Text(relativeEditedText)
                                 .font(DesignTokens.Typography.labelSm)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.75))
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.75))
 
                             Text(projectMetadata)
-                                .font(.system(size: 10.5, weight: .medium, design: .rounded))
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .font(DesignTokens.Typography.labelSm)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                 .lineLimit(1)
                         }
 
@@ -954,18 +971,19 @@ private struct ProjectRowCard: View {
             .accessibilityLabel("Open \(project.name)")
             .accessibilityHint("Edited \(relativeEditedText.lowercased())")
             .accessibilityIdentifier("project-card-\(project.id.uuidString)")
-            .contextMenu {
-                projectActions
-            }
 
             Menu {
                 projectActions
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
+                    // Keeps the icon's own geometry out of implicit animations, so an animation
+                    // still settling from an earlier interaction can't drag the icon behind the
+                    // row while the page scrolls.
+                    .transaction { $0.disablesAnimations = true }
             }
             .buttonStyle(.plain)
             .accessibilityLabel("More options for \(project.name)")
@@ -1112,7 +1130,7 @@ private struct ProjectThumbnailBanner: View {
                         Text(platformTitle)
                             .font(DesignTokens.Typography.labelSm)
                     }
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .padding(.vertical, 6)
                     .padding(.horizontal, 10)
                     .background(
@@ -1124,8 +1142,8 @@ private struct ProjectThumbnailBanner: View {
 
                     if isPinned {
                         Label("Pinned", systemImage: "pin.fill")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .font(DesignTokens.Typography.labelSm)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1253,8 +1271,8 @@ private struct ProjectStatusBadge: View {
 
     var body: some View {
         Label(status.title, systemImage: status.iconName)
-            .font(.system(size: 10, weight: .semibold))
-            .foregroundColor(status.color)
+            .font(DesignTokens.Typography.labelSm)
+            .foregroundStyle(status.color)
             .padding(.vertical, 5)
             .padding(.horizontal, 9)
             .background(status.color.opacity(0.12), in: Capsule())
@@ -1300,11 +1318,11 @@ private struct DeleteProjectPopover: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text("Delete Project?")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text("This removes the project and its saved exports.")
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -1315,7 +1333,7 @@ private struct DeleteProjectPopover: View {
             Button(role: .destructive, action: onDelete) {
                 Label("Delete Project", systemImage: "trash")
                     .font(DesignTokens.Typography.bodyMd)
-                    .foregroundColor(DesignTokens.Colors.error)
+                    .foregroundStyle(DesignTokens.Colors.error)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 10)
                     .contentShape(Rectangle())
@@ -1337,11 +1355,11 @@ private struct EmptyProjectThumbnail: View {
         VStack(spacing: 8) {
             Image(systemName: project.platform.iconName)
                 .font(.system(size: 26, weight: .semibold))
-                .foregroundColor(DesignTokens.Colors.primary)
+                .foregroundStyle(DesignTokens.Colors.primary)
 
             Text("No preview")
                 .font(DesignTokens.Typography.labelSm)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
         }
         .padding(DesignTokens.Spacing.sm)
         .background(DesignTokens.Colors.surfaceContainerHigh)
@@ -1373,14 +1391,14 @@ private struct EmptyProjectsView: View {
 
                 Image(systemName: isSearching ? "magnifyingglass" : "rectangle.stack.badge.plus")
                     .font(.system(size: 25, weight: .semibold))
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
             }
             .frame(height: 82)
 
             VStack(spacing: 5) {
                 Text(isSearching ? "No matching projects" : "Your projects will appear here")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text(
                     isSearching
@@ -1388,7 +1406,7 @@ private struct EmptyProjectsView: View {
                         : "Create polished store screenshots and continue editing them anytime."
                 )
                 .font(DesignTokens.Typography.bodyMd)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 310)
             }
@@ -1438,18 +1456,18 @@ private struct ProjectDeletionUndoToast: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "trash")
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
 
             Text("“\(projectName)” deleted")
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
                 .lineLimit(1)
 
             Spacer()
 
             Button("Undo", action: onUndo)
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(DesignTokens.Colors.primary)
+                .foregroundStyle(DesignTokens.Colors.primary)
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
@@ -1472,11 +1490,11 @@ private struct SectionTitle: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
 
             Text(subtitle)
                 .font(DesignTokens.Typography.labelSm)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
         }
     }
 }
@@ -1512,6 +1530,10 @@ private struct HomePressButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
+            // Scoped to `isPressed` on purpose. The `animation(_:body:)` form opens an
+            // unscoped animation scope, which also animates the layout changes the enclosing
+            // ScrollView produces on every frame. That makes the row - and the icons inside it -
+            // drift behind the finger instead of tracking it one-to-one.
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }

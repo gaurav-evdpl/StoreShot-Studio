@@ -67,7 +67,7 @@ public struct TextInspectorView: View {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                 Text("Text Formatting")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                 
                 // A text element draws exactly one string. The layer name is metadata and
                 // subtext is reserved for compound elements, so neither belongs in this editor.
@@ -75,7 +75,7 @@ public struct TextInspectorView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Text")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         TextField("Enter text...", text: Binding(
                             get: { element.resolvedTextContent ?? "" },
                             set: {
@@ -84,7 +84,7 @@ public struct TextInspectorView: View {
                             }
                         ))
                         .font(DesignTokens.Typography.bodyMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(DesignTokens.Spacing.sm)
                         .glassSurface(.input, cornerRadius: DesignTokens.Radii.md)
                     }
@@ -97,7 +97,7 @@ public struct TextInspectorView: View {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Font Family")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: DesignTokens.Spacing.xs) {
@@ -111,10 +111,10 @@ public struct TextInspectorView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(fontOpt.name)
                                             .font(getFontForOption(id: fontOpt.id, size: 14))
-                                            .foregroundColor(isSelected ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                                            .foregroundStyle(isSelected ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
                                         Text("Aa Bb 123")
                                             .font(DesignTokens.Typography.labelSm)
-                                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                     }
                                     .padding(.vertical, 8)
                                     .padding(.horizontal, 14)
@@ -136,11 +136,11 @@ public struct TextInspectorView: View {
                     HStack {
                         Text("Font Size")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
                         Text("\(Int(element.textFontSize ?? 28)) pt")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
                     
                     Slider(
@@ -161,7 +161,7 @@ public struct TextInspectorView: View {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Text Color Palette (16 Colors)")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8) {
                         ForEach(presetHexes, id: \.self) { hex in
@@ -185,11 +185,11 @@ public struct TextInspectorView: View {
                     HStack {
                         Text("Opacity")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
                         Text("\(Int(element.opacity * 100))%")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
                     
                     Slider(

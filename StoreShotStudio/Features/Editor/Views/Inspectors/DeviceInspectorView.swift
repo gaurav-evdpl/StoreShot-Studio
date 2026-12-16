@@ -100,23 +100,23 @@ public struct DeviceInspectorView: View {
                         // Search Field Box
                         HStack(spacing: DesignTokens.Spacing.sm) {
                             Image(systemName: "magnifyingglass")
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                             
                             TextField("Search devices (e.g. iPhone 15 Pro...)", text: $searchText)
                                 .font(DesignTokens.Typography.bodyMd)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                             
                             if !searchText.isEmpty {
                                 Button {
                                     searchText = ""
                                 } label: {
                                     Image(systemName: "xmark.circle.fill")
-                                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                 }
                             }
                             
                             Image(systemName: "slider.horizontal.3")
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
                         .padding(DesignTokens.Spacing.md)
                         .glassSurface(.input, cornerRadius: DesignTokens.Radii.lg)
@@ -134,7 +134,7 @@ public struct DeviceInspectorView: View {
                                     } label: {
                                         Text(cat)
                                             .font(DesignTokens.Typography.labelMd)
-                                            .foregroundColor(isSelected ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                                            .foregroundStyle(isSelected ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
                                             .padding(.vertical, 8)
                                             .padding(.horizontal, 16)
                                             .background(isSelected ? DesignTokens.Colors.primaryContainer : DesignTokens.Colors.surfaceContainerHigh)
@@ -168,12 +168,12 @@ public struct DeviceInspectorView: View {
                                             HStack {
                                                 Text(sectionTitle)
                                                     .font(DesignTokens.Typography.labelSm)
-                                                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                                     .tracking(1)
                                                 Spacer()
                                                 Image(systemName: expandedSection == sectionTitle ? "chevron.up" : "chevron.down")
                                                     .font(.system(size: 12, weight: .bold))
-                                                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                             }
                                         }
                                         .buttonStyle(.plain)
@@ -207,16 +207,16 @@ public struct DeviceInspectorView: View {
                                 .frame(width: 42, height: 42)
                             Image(systemName: "photo.on.rectangle.angled")
                                 .font(.system(size: 20))
-                                .foregroundColor(DesignTokens.Colors.primary)
+                                .foregroundStyle(DesignTokens.Colors.primary)
                         }
                         
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Attach Screenshot")
                                 .font(DesignTokens.Typography.labelMd)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                             Text(importedImageRelativePath != nil ? "Image attached" : "Upload image for selected frame")
                                 .font(DesignTokens.Typography.labelSm)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
                         
                         Spacer()
@@ -225,7 +225,7 @@ public struct DeviceInspectorView: View {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                             Text(pickerTitle)
                                 .font(DesignTokens.Typography.labelMd)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                                 .padding(.vertical, 8)
                                 .padding(.horizontal, 16)
                                 .background(DesignTokens.Colors.surfaceContainerHighest)
@@ -263,7 +263,7 @@ public struct DeviceInspectorView: View {
                     } label: {
                         Text("Apply to Canvas")
                             .font(DesignTokens.Typography.headlineSm)
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
                             .background(DesignTokens.Colors.primaryContainer)
@@ -293,7 +293,7 @@ public struct DeviceInspectorView: View {
                     } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                     }
                 }
             }
@@ -489,7 +489,7 @@ private struct DeviceFrameCard: View {
                         if isSelected {
                             Text("Selected")
                                 .font(DesignTokens.Typography.labelSm)
-                                .foregroundColor(DesignTokens.Colors.primary)
+                                .foregroundStyle(DesignTokens.Colors.primary)
                                 .padding(.vertical, 4)
                                 .padding(.horizontal, 10)
                                 .background(DesignTokens.Colors.primaryContainer.opacity(0.4))

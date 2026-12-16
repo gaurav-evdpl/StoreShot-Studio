@@ -1,0 +1,264 @@
+opt_out_usage
+default_platform(:ios)
+
+# ───────────── CONFIG ─────────────
+WORKSPACE = nil                          # no CocoaPods workspace; the .xcodeproj is built directly
+INTERNAL_GROUP = "cicd_internal"
+EXTERNAL_GROUP = "cicd_external"
+VARIANTS = {
+  "storeshot" => {
+    scheme: "StoreShotStudio",
+    project: "StoreShotStudio.xcodeproj",
+    configuration: "Release",
+    info_plist: nil,                     # GENERATE_INFOPLIST_FILE = YES; build number comes from CURRENT_PROJECT_VERSION
+    # app target first, then every extension embedded in it
+    targets: {
+      "StoreShotStudio" => "com.storeshot.studio"
+    }
+  }
+}.freeze
+# ──────────────────────────────────
+
+ROOT = File.expand_path("..", __dir__)
+
+platform :ios do
+  # develop → qa: build, upload, add to the internal group.
+  desc "Usage: bundle exec fastlane ios qa app:storeshot"
+  lane :qa do |options|
+    variant, key = pick_variant(options)
+    team_id = CredentialsManager::AppfileConfig.try_fetch_value(:team_id)
+    api_key = asc_api_key
+
+    setup_ci if is_ci
+    keychain = is_ci ? "fastlane_tmp_keychain" : "login.keychain"
+    import_certificate(
+      certificate_path: ENV.fetch("DIST_CERT_P12_PATH"),
+      certificate_password: ENV.fetch("DIST_CERT_P12_PASSWORD"),
+      keychain_name: keychain,
+      keychain_password: is_ci ? "" : ENV["KEYCHAIN_PASSWORD"]
+    )
+    identity = distribution_identity(keychain, team_id)
+
+    profiles = {}
+    variant[:targets].each do |target, bundle_id|
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: bundle_id,
+        team_id: team_id,
+        readonly: ENV["SIGH_CREATE_PROFILES"] != "true",
+        output_path: File.join(ROOT, "build", "profiles")
+      )
+      profiles[bundle_id] = lane_context[SharedValues::SIGH_NAME]
+      pin_signing(variant, target, team_id, profiles[bundle_id], identity)
+    end
+
+    build_number = ENV["BUILD_NUMBER_OVERRIDE"].to_s.empty? ? Time.now.utc.strftime("%Y%m%d%H%M") : ENV["BUILD_NUMBER_OVERRIDE"]
+    if variant[:info_plist]
+      set_info_plist_value(path: File.join(ROOT, variant[:info_plist]), key: "CFBundleVersion", value: build_number)
+    end
+    version = resolve_marketing_version(api_key, variant)
+    set_marketing_version(variant, version)
+
+    podfile = File.join(ROOT, "Podfile")
+    if File.exist?(podfile)
+      manifest = File.join(ROOT, "Pods", "Manifest.lock")
+      unless File.exist?(manifest) && FileUtils.compare_file(File.join(ROOT, "Podfile.lock"), manifest)
+        cocoapods(podfile: podfile, try_repo_update_on_error: true)
+      end
+    end
+
+    build_app(
+      workspace: WORKSPACE && File.join(ROOT, WORKSPACE),
+      project: WORKSPACE ? nil : File.join(ROOT, variant[:project]),
+      scheme: variant[:scheme],
+      configuration: variant[:configuration],
+      export_method: "app-store",
+      export_team_id: team_id,
+      export_options: {
+        signingStyle: "manual",
+        signingCertificate: identity,
+        provisioningProfiles: profiles,
+        manageAppVersionAndBuildNumber: false
+      },
+      xcargs: "CURRENT_PROJECT_VERSION=#{build_number}",
+      output_directory: File.join(ROOT, "build"),
+      output_name: "#{key}.ipa",
+      clean: true,
+      include_symbols: true
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: app_id(variant),
+      changelog: release_notes("qa", version, build_number),
+      groups: [INTERNAL_GROUP],
+      distribute_external: false,
+      skip_waiting_for_build_processing: false   # must wait to add the build to a group
+    )
+
+    # The workflow reads this to tag the commit with the build number.
+    File.write(File.join(ROOT, "build", "build-info.env"), "BUILD_NUMBER=#{build_number}\nAPP_VERSION=#{version}\n")
+    UI.success("#{variant[:scheme]} #{version} (#{build_number}) → #{INTERNAL_GROUP}")
+  end
+
+  # qa → staging: the same build goes to the external group and Beta App Review.
+  desc "Usage: bundle exec fastlane ios external app:storeshot build:202601011200"
+  lane :external do |options|
+    variant, = pick_variant(options)
+    api_key = asc_api_key
+    build = find_build(variant, options[:build] || ENV["PROMOTE_BUILD"], api_key)
+
+    testflight(
+      api_key: api_key,
+      app_identifier: app_id(variant),
+      distribute_only: true,
+      app_platform: "ios",
+      app_version: build.app_version,
+      build_number: build.version,
+      changelog: release_notes("staging", build.app_version, build.version),
+      groups: [EXTERNAL_GROUP],
+      distribute_external: true,
+      notify_external_testers: true
+    )
+    UI.success("#{build.app_version} (#{build.version}) → #{EXTERNAL_GROUP}, submitted for Beta App Review")
+  end
+
+  # staging → main: the same build is submitted to the App Store, manual release.
+  desc "Usage: bundle exec fastlane ios appstore app:storeshot build:202601011200"
+  lane :appstore do |options|
+    variant, = pick_variant(options)
+    api_key = asc_api_key
+    build = find_build(variant, options[:build] || ENV["PROMOTE_BUILD"], api_key)
+    empty_metadata = File.join(ROOT, "build", "empty-metadata")
+    FileUtils.mkdir_p(empty_metadata)
+
+    deliver(
+      api_key: api_key,
+      app_identifier: app_id(variant),
+      platform: "ios",
+      app_version: build.app_version,
+      build_number: build.version,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      metadata_path: empty_metadata,        # only "What's New" is changed; the listing stays as it is
+      release_notes: { "default" => release_notes("main", build.app_version, build.version) },
+      submit_for_review: true,
+      automatic_release: false,
+      run_precheck_before_submit: false,
+      force: true,
+      submission_information: {
+        export_compliance_uses_encryption: false,
+        add_id_info_uses_idfa: false
+      }
+    )
+    UI.success("#{build.app_version} (#{build.version}) submitted to App Store review (manual release)")
+  end
+end
+
+# ───────────── helpers ─────────────
+
+def pick_variant(options)
+  key = (options[:app] || ENV["APP_VARIANT"]).to_s
+  [VARIANTS[key] || UI.user_error!("Unknown app '#{key}'. Use one of: #{VARIANTS.keys.join(', ')}"), key]
+end
+
+def app_id(variant)
+  variant[:targets].values.first
+end
+
+def asc_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_content: ENV.fetch("ASC_KEY_P8_BASE64"),
+    is_key_content_base64: true,
+    in_house: false
+  )
+end
+
+# The uploaded build with this build number (must be processed and not expired).
+def find_build(variant, number, api_key)
+  UI.user_error!("No build number given to promote") if number.to_s.empty?
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+  app = Spaceship::ConnectAPI::App.find(app_id(variant)) || UI.user_error!("No App Store Connect app for #{app_id(variant)}")
+  build = Spaceship::ConnectAPI::Build.all(app_id: app.id, build_number: number.to_s, includes: "preReleaseVersion").first
+  UI.user_error!("Build #{number} not found in App Store Connect") unless build
+  UI.user_error!("Build #{number} is #{build.processing_state}, not ready") unless build.processing_state == "VALID"
+  UI.user_error!("Build #{number} has expired") if build.expired
+  build
+end
+
+# Notes text: PR summary written by the workflow + a footer. Apple caps the field at 4000 characters.
+def release_notes(stage, version, build_number)
+  file = ENV["RELEASE_NOTES_FILE"].to_s
+  summary = (!file.empty? && File.exist?(file) ? File.read(file, encoding: "UTF-8") : "").strip
+  return (summary.empty? ? "Bug fixes and improvements." : summary[0, 4000]) if stage == "main"
+  sha = ENV["GIT_SHA"].to_s[0, 7]
+  footer = "#{version} (#{build_number}) · #{stage}#{sha.empty? ? '' : " @ #{sha}"}"
+  room = 4000 - footer.length - 2
+  summary = summary[0, room - 1].rstrip + "…" if summary.length > room
+  summary.empty? ? footer : "#{summary}\n\n#{footer}"
+end
+
+CLOSED_VERSION_STATES = %w[
+  READY_FOR_SALE PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE
+  READY_FOR_DISTRIBUTION REPLACED_WITH_NEW_VERSION DEVELOPER_REMOVED_FROM_SALE REMOVED_FROM_SALE
+  WAITING_FOR_REVIEW IN_REVIEW
+].freeze
+
+# Project version while App Store Connect still accepts builds for it, else next patch.
+def resolve_marketing_version(api_key, variant)
+  override = ENV["VERSION_OVERRIDE"].to_s.strip
+  return override unless override.empty?
+
+  require "xcodeproj"
+  project = Xcodeproj::Project.open(File.join(ROOT, variant[:project]))
+  target = project.targets.find { |t| t.name == variant[:targets].keys.first }
+  current = target.resolved_build_setting("MARKETING_VERSION", true)[variant[:configuration]].to_s
+
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+  app = Spaceship::ConnectAPI::App.find(app_id(variant)) || UI.user_error!("No App Store Connect app for #{app_id(variant)}")
+  closed = app.get_app_store_versions(filter: { platform: "IOS" }, limit: 200)
+              .select { |v| CLOSED_VERSION_STATES.include?(v.app_store_state) }
+              .map { |v| Gem::Version.new(v.version_string) rescue nil }.compact.max
+
+  return current if closed.nil? || Gem::Version.new(current) > closed
+  major, minor, patch = closed.segments + [0, 0, 0]
+  nxt = "#{major}.#{minor}.#{patch + 1}"
+  UI.important("Version #{current} is closed (newest closed #{closed}). Building #{nxt}.")
+  nxt
+end
+
+# Same MARKETING_VERSION on app + extensions (Apple requires them to match).
+def set_marketing_version(variant, version)
+  require "xcodeproj"
+  project = Xcodeproj::Project.open(File.join(ROOT, variant[:project]))
+  variant[:targets].each_key do |name|
+    t = project.targets.find { |x| x.name == name }
+    t.build_configurations.find { |c| c.name == variant[:configuration] }.build_settings["MARKETING_VERSION"] = version
+  end
+  project.save
+end
+
+# SHA-1 of the imported "Apple Distribution" or "iPhone Distribution" identity for the team.
+def distribution_identity(keychain, team_id)
+  out = `security find-identity -v -p codesigning #{keychain.shellescape}`
+  line = out.lines.find { |l| l =~ /"(Apple|iPhone) Distribution: .*\(#{Regexp.escape(team_id)}\)"/ }
+  UI.user_error!("No distribution certificate for team #{team_id}. Check DIST_CERT_P12_BASE64.") unless line
+  line[/\b[0-9A-F]{40}\b/]
+end
+
+# Manual signing on one target, CI checkout only. Also removes [sdk=iphoneos*] overrides
+# and the project's CODE_SIGNING_REQUIRED = NO, so the archive is really signed.
+def pin_signing(variant, target_name, team_id, profile_name, identity)
+  require "xcodeproj"
+  project = Xcodeproj::Project.open(File.join(ROOT, variant[:project]))
+  target = project.targets.find { |t| t.name == target_name } || UI.user_error!("Target '#{target_name}' not found")
+  s = target.build_configurations.find { |c| c.name == variant[:configuration] }.build_settings
+  s.keys.grep(/\A(CODE_SIGN_IDENTITY|CODE_SIGN_STYLE|CODE_SIGNING_REQUIRED|CODE_SIGNING_ALLOWED|DEVELOPMENT_TEAM|PROVISIONING_PROFILE|PROVISIONING_PROFILE_SPECIFIER)(\[.*\])?\z/).each { |k| s.delete(k) }
+  s["CODE_SIGN_STYLE"] = "Manual"
+  s["CODE_SIGN_IDENTITY"] = identity
+  s["DEVELOPMENT_TEAM"] = team_id
+  s["PROVISIONING_PROFILE_SPECIFIER"] = profile_name
+  project.save
+end

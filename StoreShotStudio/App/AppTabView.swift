@@ -4,6 +4,7 @@ import SwiftUI
 
 public struct AppTabView: View {
     @Environment(\.appEnvironment) private var env
+    @State private var isKeyboardVisible = false
     
     public init() {}
     
@@ -22,25 +23,29 @@ public struct AppTabView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if router.activeEditorRoute == nil {
+            if router.activeEditorRoute == nil && !isKeyboardVisible {
                 GlassTabBar(selectedTab: $router.selectedTab)
                     .offset(y: 10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         #if os(iOS)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.2)) {
+                isKeyboardVisible = true
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.2)) {
+                isKeyboardVisible = false
+            }
+        }
         // Full-screen Editor Workspace Presentation
-        .fullScreenCover(item: Binding(
-            get: { router.activeEditorRoute },
-            set: { router.activeEditorRoute = $0 }
-        )) { route in
+        .fullScreenCover(item: $router.activeEditorRoute) { route in
             EditorDestinationHost(route: route)
         }
         #else
-        .sheet(item: Binding(
-            get: { router.activeEditorRoute },
-            set: { router.activeEditorRoute = $0 }
-        )) { route in
+        .sheet(item: $router.activeEditorRoute) { route in
             EditorDestinationHost(route: route)
         }
         #endif
@@ -48,6 +53,24 @@ public struct AppTabView: View {
         .sheet(item: $router.presentedSheet) { destination in
             SheetDestinationHost(destination: destination)
         }
+        #if os(iOS)
+        .onReceive(QuickActionService.shared.$actionToPerform) { action in
+            guard let action = action else { return }
+            switch action {
+            case .createProject:
+                // Dismiss any existing sheets before showing the create project sheet
+                router.presentedSheet = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    router.presentedSheet = .createProject
+                }
+            case .browseTemplates:
+                router.presentedSheet = nil
+                router.selectedTab = .templates
+            }
+            // Reset action so it doesn't re-trigger
+            QuickActionService.shared.actionToPerform = nil
+        }
+        #endif
     }
 }
 

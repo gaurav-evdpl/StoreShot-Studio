@@ -1,0 +1,158 @@
+name: Release
+
+# QA      → build + upload → internal group cicd_internal
+# Staging → same build     → external group cicd_external + Beta App Review
+# main    → same build     → App Store review (manual release)
+# Only approved PRs can reach these branches (branch protection rules).
+# Branch names in this repo: development → QA → Staging → main.
+on:
+  push:
+    branches: [QA, Staging, main]
+
+permissions:
+  contents: write          # to tag commits with the build number
+  pull-requests: read
+
+env:
+  LANG: en_US.UTF-8
+  LC_ALL: en_US.UTF-8
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_HIDE_CHANGELOG: "1"
+
+jobs:
+  pipeline:
+    name: ${{ github.ref_name }} (${{ matrix.app }})
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [storeshot]            # keys of VARIANTS in the Fastfile
+    concurrency:
+      group: release-${{ github.ref_name }}-${{ matrix.app }}
+      cancel-in-progress: ${{ github.ref_name == 'QA' }}
+    env:
+      # Stage name used in tags and lanes: qa / staging / main
+      STAGE: ${{ github.ref_name == 'QA' && 'qa' || (github.ref_name == 'Staging' && 'staging' || 'main') }}
+      APP_VARIANT: ${{ matrix.app }}
+      GIT_SHA: ${{ github.sha }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history + tags, to find the promoted build
+          fetch-tags: true
+
+      - name: Summarise merged PR for release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          notes="$RUNNER_TEMP/release-notes.txt"
+          pr=$(gh api "repos/$REPO/commits/$GIT_SHA/pulls" \
+                 --jq "[.[] | select(.merged_at != null and .base.ref == \"$BRANCH\")][0] // empty")
+          if [ -n "$pr" ]; then
+            number=$(jq -r .number <<<"$pr")
+            {
+              if [ "$STAGE" != main ]; then jq -r '"#\(.number) \(.title) (by \(.user.login))"' <<<"$pr"; echo; fi
+              body=$(jq -r '.body // ""' <<<"$pr" | perl -0pe 's/<!--.*?-->//gs; s/\r//g; s/\n{3,}/\n\n/g; s/^\s+|\s+$//g')
+              if [ -n "$body" ]; then echo "$body"
+              else gh api "repos/$REPO/pulls/$number/commits" --paginate --jq '.[].commit.message | split("\n")[0] | "- " + .'
+              fi
+            } > "$notes"
+          else
+            git log -1 --format='%s%n%n%b' "$GIT_SHA" > "$notes"
+          fi
+          echo "RELEASE_NOTES_FILE=$notes" >> "$GITHUB_ENV"
+          cat "$notes"
+
+      # Staging / main: find the build to promote from the previous stage's tag.
+      - name: Find build to promote
+        if: env.STAGE != 'qa'
+        run: |
+          from=$([ "$STAGE" = staging ] && echo qa || echo staging)
+          prefix="tf/$from/$APP_VARIANT/"
+          tag=""
+          # 1) tag on this commit or one of its parents (merge commit / fast-forward)
+          for c in $(git rev-list --parents -n 1 "$GIT_SHA"); do
+            tag=$(git tag --points-at "$c" -l "${prefix}*" | sort -V | tail -1)
+            [ -n "$tag" ] && break
+          done
+          # 2) squash merge: a tagged commit with the same file tree
+          if [ -z "$tag" ]; then
+            tree=$(git rev-parse "$GIT_SHA^{tree}")
+            for t in $(git tag -l "${prefix}*" | sort -Vr); do
+              [ "$(git rev-parse "$t^{tree}")" = "$tree" ] && tag=$t && break
+            done
+          fi
+          if [ -z "$tag" ]; then
+            echo "::error::No $from build found for this commit. Merge $from into $GITHUB_REF_NAME after a successful $from run."
+            exit 1
+          fi
+          echo "Promoting ${tag##*/} (from $tag)"
+          echo "PROMOTE_BUILD=${tag##*/}" >> "$GITHUB_ENV"
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        if: env.STAGE == 'qa'
+        with:
+          xcode-version: ${{ vars.XCODE_VERSION || 'latest-stable' }}
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Write distribution certificate
+        if: env.STAGE == 'qa'
+        env:
+          DIST_CERT_P12_BASE64: ${{ secrets.DIST_CERT_P12_BASE64 }}
+        run: |
+          echo "$DIST_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          echo "DIST_CERT_P12_PATH=$RUNNER_TEMP/dist.p12" >> "$GITHUB_ENV"
+
+      - name: QA → build and upload to cicd_internal
+        if: env.STAGE == 'qa'
+        env:
+          DIST_CERT_P12_PASSWORD: ${{ secrets.DIST_CERT_P12_PASSWORD }}
+          SIGH_CREATE_PROFILES: ${{ vars.SIGH_CREATE_PROFILES || 'false' }}
+          VERSION_OVERRIDE: ${{ vars.VERSION_OVERRIDE }}
+        run: bundle exec fastlane ios qa
+
+      - name: Staging → send build to cicd_external
+        if: env.STAGE == 'staging'
+        run: bundle exec fastlane ios external
+
+      - name: main → submit build to App Store
+        if: env.STAGE == 'main'
+        run: bundle exec fastlane ios appstore
+
+      - name: Tag commit with build number
+        run: |
+          if [ "$STAGE" = qa ]; then
+            . build/build-info.env
+          else
+            BUILD_NUMBER=$PROMOTE_BUILD
+          fi
+          tag="tf/$STAGE/$APP_VARIANT/$BUILD_NUMBER"
+          git tag "$tag" "$GIT_SHA"
+          git push origin "$tag"
+          echo "Tagged $tag"
+
+      - name: Upload IPA and dSYMs
+        if: always() && env.STAGE == 'qa'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-${{ github.run_number }}
+          path: |
+            build/*.ipa
+            build/*.dSYM.zip
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Remove certificate
+        if: always()
+        run: rm -f "$RUNNER_TEMP/dist.p12"

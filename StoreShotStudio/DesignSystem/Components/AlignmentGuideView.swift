@@ -35,7 +35,7 @@ public struct AlignmentGuideView: View {
                         
                         Text(label)
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                             .padding(.vertical, 3)
                             .padding(.horizontal, 8)
                             .background(DesignTokens.Colors.primaryContainer)
@@ -63,7 +63,7 @@ public struct AlignmentGuideView: View {
                         
                         Text(label)
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                             .padding(.vertical, 3)
                             .padding(.horizontal, 8)
                             .background(DesignTokens.Colors.primaryContainer)

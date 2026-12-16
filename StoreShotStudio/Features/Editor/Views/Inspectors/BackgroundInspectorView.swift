@@ -48,7 +48,7 @@ public struct BackgroundInspectorView: View {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
                 Text("Background Style")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                 
                 // Solid vs Gradient Style Pills
                 HStack(spacing: DesignTokens.Spacing.sm) {
@@ -59,7 +59,7 @@ public struct BackgroundInspectorView: View {
                     } label: {
                         Text("Solid")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(background.style == .solid ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(background.style == .solid ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
                             .padding(.vertical, 8)
                             .padding(.horizontal, 16)
                             .background(background.style == .solid ? DesignTokens.Colors.primaryContainer : DesignTokens.Colors.surfaceContainerLow)
@@ -75,7 +75,7 @@ public struct BackgroundInspectorView: View {
                     } label: {
                         Text("Linear Gradient")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(background.style == .linearGradient ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(background.style == .linearGradient ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
                             .padding(.vertical, 8)
                             .padding(.horizontal, 16)
                             .background(background.style == .linearGradient ? DesignTokens.Colors.primaryContainer : DesignTokens.Colors.surfaceContainerLow)
@@ -98,7 +98,7 @@ public struct BackgroundInspectorView: View {
                                 Text("Primary")
                                     .font(DesignTokens.Typography.labelMd)
                             }
-                            .foregroundColor(activeColorTarget == .primary ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(activeColorTarget == .primary ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
                             .padding(.vertical, 6)
                             .padding(.horizontal, 12)
                             .background(activeColorTarget == .primary ? DesignTokens.Colors.surfaceContainerHighest : Color.clear)
@@ -117,7 +117,7 @@ public struct BackgroundInspectorView: View {
                                 Text("Secondary")
                                     .font(DesignTokens.Typography.labelMd)
                             }
-                            .foregroundColor(activeColorTarget == .secondary ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(activeColorTarget == .secondary ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant)
                             .padding(.vertical, 6)
                             .padding(.horizontal, 12)
                             .background(activeColorTarget == .secondary ? DesignTokens.Colors.surfaceContainerHighest : Color.clear)
@@ -145,7 +145,7 @@ public struct BackgroundInspectorView: View {
                                 .font(DesignTokens.Typography.labelMd)
                             Text("Move the eyedropper over any canvas color")
                                 .font(DesignTokens.Typography.labelSm)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
 
                         Spacer()
@@ -162,7 +162,7 @@ public struct BackgroundInspectorView: View {
                                     .strokeBorder(DesignTokens.Colors.specular(0.42), lineWidth: 1)
                             }
                     }
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .padding(.horizontal, DesignTokens.Spacing.md)
                     .frame(minHeight: 56)
                     .glassSurface(.regular, cornerRadius: DesignTokens.Radii.lg)
@@ -175,7 +175,7 @@ public struct BackgroundInspectorView: View {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Custom Color (2D Saturation & Brightness)")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     
                     GeometryReader { geo in
                         let w = geo.size.width
@@ -235,7 +235,7 @@ public struct BackgroundInspectorView: View {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Hue Spectrum")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     
                     GeometryReader { geo in
                         let w = geo.size.width
@@ -283,11 +283,11 @@ public struct BackgroundInspectorView: View {
                     HStack {
                         Text("Opacity")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
                         Text("\(Int(selectedOpacity * 100))%")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
                     
                     ZStack {
@@ -297,7 +297,7 @@ public struct BackgroundInspectorView: View {
                             .overlay(
                                 Image(systemName: "square.grid.2x2")
                                     .font(.system(size: 14))
-                                    .foregroundColor(DesignTokens.Colors.specular(0.3))
+                                    .foregroundStyle(DesignTokens.Colors.specular(0.3))
                             )
                         
                         Slider(
@@ -317,7 +317,7 @@ public struct BackgroundInspectorView: View {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Palette Presets")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
                         ForEach(presetHexes, id: \.self) { hex in
@@ -344,7 +344,7 @@ public struct BackgroundInspectorView: View {
                 
                 Button("Apply to All Pages", action: onApplyToAll)
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .frame(maxWidth: .infinity)
                     .padding()
                     .background(DesignTokens.Colors.primaryContainer)
@@ -367,11 +367,11 @@ public struct BackgroundInspectorView: View {
             HStack {
                 Text("Gradient Angle")
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 Spacer()
                 Text("\(Int(background.gradientAngleDegrees.rounded()))°")
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
                     .monospacedDigit()
             }
 
@@ -405,7 +405,7 @@ public struct BackgroundInspectorView: View {
                     } label: {
                         Text(preset.symbol)
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(
+                            .foregroundStyle(
                                 isAngleSelected(preset.degrees)
                                 ? DesignTokens.Colors.onBackground
                                 : DesignTokens.Colors.onSurfaceVariant

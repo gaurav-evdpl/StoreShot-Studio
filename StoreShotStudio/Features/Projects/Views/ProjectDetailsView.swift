@@ -185,7 +185,7 @@ public struct ProjectDetailsView: View {
                             .font(.system(size: 16, weight: .semibold))
                             .frame(width: 32, height: 32)
                     }
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .accessibilityLabel("Back")
                 }
 
@@ -194,7 +194,7 @@ public struct ProjectDetailsView: View {
                         showExport = true
                     }
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
                     .padding(.horizontal, 4)
                 }
             }
@@ -334,14 +334,14 @@ private struct ProjectHeroCard: View {
                     Text(project.name)
                         .font(DesignTokens.Typography.headlineMd)
                         .fontWeight(.bold)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
 
                     HStack(spacing: DesignTokens.Spacing.sm) {
                         Text(platformLabel)
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.secondaryContainer)
+                            .foregroundStyle(DesignTokens.Colors.secondaryContainer)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(
@@ -358,7 +358,7 @@ private struct ProjectHeroCard: View {
 
                         Text("\(project.preset.pixelWidth) × \(project.preset.pixelHeight)")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
 
@@ -367,7 +367,7 @@ private struct ProjectHeroCard: View {
                 Button(action: editAction) {
                     Image(systemName: "pencil")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.surfaceContainerLowest)
+                        .foregroundStyle(DesignTokens.Colors.surfaceContainerLowest)
                         .frame(width: 44, height: 44)
                         .background(DesignTokens.Colors.primary)
                         .clipShape(Circle())
@@ -415,7 +415,7 @@ private struct ProjectHeroCard: View {
             .overlay {
                 Image(systemName: project.platform.iconName)
                     .font(.system(size: 54, weight: .light))
-                    .foregroundColor(DesignTokens.Colors.primary.opacity(0.72))
+                    .foregroundStyle(DesignTokens.Colors.primary.opacity(0.72))
                     .offset(y: -16)
             }
         }
@@ -456,16 +456,16 @@ private struct ProjectMetadataCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: iconName)
                 .font(.system(size: 17, weight: .medium))
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 .frame(height: 20)
 
             Text(label)
                 .font(DesignTokens.Typography.labelSm)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
 
             Text(value)
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
                 .lineLimit(1)
                 .minimumScaleFactor(0.76)
         }
@@ -492,9 +492,9 @@ private struct StorageUsageCard: View {
 
                 Text(label)
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
             }
-            .foregroundColor(DesignTokens.Colors.onBackground)
+            .foregroundStyle(DesignTokens.Colors.onBackground)
 
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
@@ -549,7 +549,7 @@ private struct ProjectActionRow: View {
             HStack(spacing: DesignTokens.Spacing.gutter) {
                 Image(systemName: iconName)
                     .font(.system(size: 19, weight: .medium))
-                    .foregroundColor(
+                    .foregroundStyle(
                         role == .destructive
                             ? DesignTokens.Colors.error
                             : DesignTokens.Colors.onSurfaceVariant
@@ -558,14 +558,14 @@ private struct ProjectActionRow: View {
 
                 Text(label)
                     .font(DesignTokens.Typography.bodyLg)
-                    .foregroundColor(color)
+                    .foregroundStyle(color)
 
                 Spacer()
 
                 if showsChevron {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
             }
             .padding(DesignTokens.Spacing.md)
