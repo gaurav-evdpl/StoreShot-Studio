@@ -27,3 +27,9 @@ fastlane/test_output/
 vendor/bundle/
 .bundle/
 fastlane/README.md
+
+# signing secrets, never commit
+*.p8
+*.p12
+*.cer
+*.mobileprovision

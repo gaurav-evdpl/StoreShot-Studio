@@ -128,7 +128,7 @@ jobs:
 
       - name: main → submit build to App Store
         if: env.STAGE == 'main'
-        run: bundle exec fastlane ios appstore
+        run: bundle exec fastlane ios submit_review
 
       - name: Tag commit with build number
         run: |
