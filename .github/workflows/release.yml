@@ -124,6 +124,13 @@ jobs:
 
       - name: Staging → send build to cicd_external
         if: env.STAGE == 'staging'
+        env:
+          BETA_APP_DESCRIPTION: ${{ vars.BETA_APP_DESCRIPTION }}
+          BETA_FEEDBACK_EMAIL: ${{ vars.BETA_FEEDBACK_EMAIL }}
+          REVIEW_CONTACT_EMAIL: ${{ vars.REVIEW_CONTACT_EMAIL }}
+          REVIEW_CONTACT_FIRST_NAME: ${{ vars.REVIEW_CONTACT_FIRST_NAME }}
+          REVIEW_CONTACT_LAST_NAME: ${{ vars.REVIEW_CONTACT_LAST_NAME }}
+          REVIEW_CONTACT_PHONE: ${{ vars.REVIEW_CONTACT_PHONE }}
         run: bundle exec fastlane ios external
 
       - name: main → submit build to App Store
