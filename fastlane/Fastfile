@@ -196,13 +196,28 @@ def require_beta_group(variant, api_key, name, internal:)
   group = app.get_beta_groups.find { |g| g.name == name }
   if group.nil?
     UI.important("TestFlight group '#{name}' not found. Creating it as an #{kind} group.")
-    # internal: automatic distribution off, so the pipeline decides which builds the group gets
-    group = app.create_beta_group(group_name: name, is_internal_group: internal, has_access_to_all_builds: internal ? false : nil)
+    group = create_beta_group_minimal(app, name, internal)
     UI.success("Created #{kind} TestFlight group '#{name}'. Add testers to it in App Store Connect → TestFlight.")
   elsif group.is_internal_group != internal
     UI.user_error!("TestFlight group '#{name}' must be an #{kind} group, but it is #{internal ? 'external' : 'internal'}. Delete and recreate it.")
   end
   group
+end
+
+# Creates a TestFlight group with only the attributes Apple needs. Spaceship's create_beta_group always sends
+# publicLinkLimit for external groups, which Apple rejects while the public link is off.
+# Internal groups get automatic distribution off, so the pipeline decides which builds they get.
+def create_beta_group_minimal(app, name, internal)
+  attributes = { name: name, isInternalGroup: internal }
+  attributes[:hasAccessToAllBuilds] = false if internal
+  body = {
+    data: {
+      type: "betaGroups",
+      attributes: attributes,
+      relationships: { app: { data: { type: "apps", id: app.id } } }
+    }
+  }
+  Spaceship::ConnectAPI.test_flight_request_client.post("v1/betaGroups", body).to_models.first
 end
 
 def next_build_number(api_key, variant)
