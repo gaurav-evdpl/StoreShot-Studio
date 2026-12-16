@@ -130,6 +130,7 @@ platform :ios do
       notify_external_testers: true
     }.merge(beta_review_info(variant, api_key)))
     UI.success("#{build.app_version} (#{build.version}) → #{EXTERNAL_GROUP}, submitted for Beta App Review")
+    ensure_public_link(variant, api_key, EXTERNAL_GROUP)
     report_links("staging", variant, api_key, build.app_version, build.version, group_name: EXTERNAL_GROUP)
   end
 
@@ -248,6 +249,23 @@ def beta_review_info(variant, api_key)
 
   UI.message("Beta review info sent: #{opts.keys.join(', ')}; review fields: #{review.keys.join(', ')}")
   opts
+end
+
+# Turns the public TestFlight link on for the external group when it is off. Anyone with the link can join
+# (up to Apple's limit) once the build has passed Beta App Review. Never fails the release.
+def ensure_public_link(variant, api_key, group_name)
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+  app = Spaceship::ConnectAPI::App.find(app_id(variant))
+  group = app.get_beta_groups.find { |g| g.name == group_name }
+  return if group.nil? || group.is_internal_group
+  if group.public_link_enabled
+    UI.message("Public link for '#{group_name}' is already enabled")
+  else
+    group.update(attributes: { publicLinkEnabled: true })
+    UI.success("Enabled the public link for '#{group_name}'")
+  end
+rescue StandardError => e
+  UI.important("Could not enable the public link: #{e.message}")
 end
 
 def next_build_number(api_key, variant)
