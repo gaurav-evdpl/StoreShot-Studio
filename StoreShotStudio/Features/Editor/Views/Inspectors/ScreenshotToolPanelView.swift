@@ -19,7 +19,7 @@ public struct ScreenshotToolPanelView: View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
             Text("Screenshot")
                 .font(DesignTokens.Typography.headlineSm)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
             
             // Action Tools Bar
             HStack(spacing: DesignTokens.Spacing.sm) {
@@ -29,7 +29,7 @@ public struct ScreenshotToolPanelView: View {
                         Text("Replace Image")
                     }
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .padding(.vertical, 8)
                     .padding(.horizontal, 14)
                     .background(DesignTokens.Colors.primaryContainer)
@@ -61,7 +61,7 @@ public struct ScreenshotToolPanelView: View {
                 } label: {
                     Text("Fill")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 12)
                         .background(DesignTokens.Colors.surfaceContainerHighest)
@@ -75,7 +75,7 @@ public struct ScreenshotToolPanelView: View {
                 } label: {
                     Text("Fit")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 12)
                         .background(DesignTokens.Colors.surfaceContainerHighest)
@@ -88,11 +88,11 @@ public struct ScreenshotToolPanelView: View {
                 HStack {
                     Text("Corner Radius")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                     Text("\(Int(element.cornerRadius ?? 20)) pt")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                 }
                 
                 Slider(
@@ -114,11 +114,11 @@ public struct ScreenshotToolPanelView: View {
                 HStack {
                     Text("Opacity")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                     Text("\(Int(element.opacity * 100))%")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                 }
                 
                 Slider(
@@ -145,7 +145,7 @@ public struct ScreenshotToolPanelView: View {
             )) {
                 Text("Lock Aspect Ratio")
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
             }
             .tint(DesignTokens.Colors.primary)
             

@@ -548,10 +548,10 @@ public struct EditorWorkspaceView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Add Text")
                         .font(DesignTokens.Typography.headlineSm)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Text("Pick a style to drop it on the canvas, or tap text already there to restyle it.")
                         .font(DesignTokens.Typography.bodyMd)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
 
                 ForEach(TextPreset.allCases) { preset in
@@ -562,16 +562,16 @@ public struct EditorWorkspaceView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(preset.title)
                                     .font(DesignTokens.Typography.labelMd)
-                                    .foregroundColor(DesignTokens.Colors.onBackground)
+                                    .foregroundStyle(DesignTokens.Colors.onBackground)
                                 Text(preset.sampleText)
                                     .font(.system(size: CGFloat(min(preset.fontSize, 20)), weight: .semibold))
-                                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                     .lineLimit(1)
                             }
                             Spacer()
                             Image(systemName: "plus.circle.fill")
                                 .font(.system(size: 22))
-                                .foregroundColor(DesignTokens.Colors.primary)
+                                .foregroundStyle(DesignTokens.Colors.primary)
                         }
                         .padding(DesignTokens.Spacing.md)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1169,10 +1169,10 @@ public struct EditorWorkspaceView: View {
                         VStack(spacing: DesignTokens.Spacing.md) {
                             Text("Screenshot Options")
                                 .font(DesignTokens.Typography.headlineSm)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                             Text("Tap a screenshot on the canvas to inspect framing, corner radius, and opacity.")
                                 .font(DesignTokens.Typography.bodyMd)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                 .multilineTextAlignment(.center)
                             Spacer()
                         }
@@ -1329,11 +1329,11 @@ public struct EditorWorkspaceView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Pages")
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text("\(min(activePageIndex + 1, max(project.pages.count, 1)))/\(max(project.pages.count, 1))")
                     .font(.system(size: 9, weight: .medium, design: .rounded))
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.84))
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.84))
                     .monospacedDigit()
             }
             .frame(width: 38, alignment: .leading)
@@ -1360,7 +1360,7 @@ public struct EditorWorkspaceView: View {
 
                                     Text("\(index + 1)")
                                         .font(.system(size: 8, weight: .bold, design: .rounded))
-                                        .foregroundColor(DesignTokens.Colors.onPrimaryAction)
+                                        .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
                                         .frame(width: 16, height: 16)
                                         .background(
                                             isSelected
@@ -1456,7 +1456,7 @@ public struct EditorWorkspaceView: View {
                                 Text("Add")
                                     .font(.system(size: 7.5, weight: .semibold, design: .rounded))
                             }
-                                .foregroundColor(DesignTokens.Colors.primary)
+                                .foregroundStyle(DesignTokens.Colors.primary)
                                 .frame(width: 40, height: 52)
                                 .background(
                                     DesignTokens.Colors.primaryContainer.opacity(0.12),
@@ -1493,7 +1493,7 @@ public struct EditorWorkspaceView: View {
                     Text("Manage")
                         .font(.system(size: 7.5, weight: .semibold, design: .rounded))
                 }
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 .frame(width: 48, height: 48)
                 .background(
                     DesignTokens.Colors.surfaceContainerHigh.opacity(0.56),
@@ -1578,15 +1578,15 @@ public struct EditorWorkspaceView: View {
                     VStack(spacing: DesignTokens.Spacing.md) {
                         Image(systemName: "rectangle.stack.badge.plus")
                             .font(.system(size: 34, weight: .light))
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
 
                         Text("Start your screenshot set")
                             .font(DesignTokens.Typography.headlineSm)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
 
                         Button("Add Page", action: addPage)
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(DesignTokens.Colors.onPrimaryAction)
+                            .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
                             .padding(.horizontal, 18)
                             .frame(height: 42)
                             .background(DesignTokens.Colors.primaryAction, in: Capsule())
@@ -1828,7 +1828,7 @@ public struct EditorWorkspaceView: View {
             .accessibilityLabel("Fit canvas")
             .accessibilityHint("Fits the canvas in the workspace")
         }
-        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
         .buttonStyle(.plain)
         .padding(3)
         .glassSurface(.regular, cornerRadius: 16)
@@ -1879,7 +1879,7 @@ public struct EditorWorkspaceView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .frame(width: 38, height: 38)
                     .background(DesignTokens.Colors.surfaceContainerHighest.opacity(0.72), in: Circle())
             }
@@ -1888,11 +1888,11 @@ public struct EditorWorkspaceView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Preview")
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text(project.name)
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .lineLimit(1)
             }
 
@@ -1903,7 +1903,7 @@ public struct EditorWorkspaceView: View {
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onPrimaryAction)
+                    .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
                     .padding(.horizontal, 14)
                     .frame(height: 38)
                     .background(DesignTokens.Colors.primaryAction, in: Capsule())
@@ -1970,12 +1970,12 @@ public struct EditorWorkspaceView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(previewPageName)
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .lineLimit(1)
 
                 Text("\(activePageIndex + 1) of \(max(project.pages.count, 1))  •  \(project.preset.pixelWidth) × \(project.preset.pixelHeight)")
                     .font(.system(size: 9, weight: .medium, design: .monospaced))
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
             }
 
             Spacer(minLength: 4)
@@ -1992,7 +1992,7 @@ public struct EditorWorkspaceView: View {
             .disabled(activePageIndex >= project.pages.count - 1)
             .accessibilityLabel("Next page")
         }
-        .foregroundColor(DesignTokens.Colors.onBackground)
+        .foregroundStyle(DesignTokens.Colors.onBackground)
         .buttonStyle(.plain)
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
@@ -2162,7 +2162,7 @@ private struct CanvasColorEyedropperOverlay: View {
             VStack(spacing: 0) {
                 Label("Drag the eyedropper to sample the canvas", systemImage: "eyedropper.halffull")
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .padding(.horizontal, 14)
                     .frame(height: 34)
                     .glassSurface(.regular, cornerRadius: DesignTokens.Radii.full)
@@ -2171,7 +2171,7 @@ private struct CanvasColorEyedropperOverlay: View {
 
                 HStack(spacing: DesignTokens.Spacing.sm) {
                     Button("Cancel", action: onCancel)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(.horizontal, 16)
                         .frame(height: 38)
                         .glassSurface(.regular, cornerRadius: DesignTokens.Radii.full)
@@ -2186,7 +2186,7 @@ private struct CanvasColorEyedropperOverlay: View {
                                 }
                             Text("Use \(session.sampledHex)")
                         }
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(.horizontal, 16)
                         .frame(height: 38)
                         .glassSurface(.prominent, cornerRadius: DesignTokens.Radii.full)
@@ -2221,7 +2221,7 @@ private struct CanvasColorPickerEyedropper: View {
 
             Text(hex)
                 .font(.system(size: 8, weight: .bold, design: .monospaced))
-                .foregroundColor(.white)
+                .foregroundStyle(.white)
                 .padding(.horizontal, 6)
                 .frame(height: 17)
                 .background(Color.black.opacity(0.62), in: Capsule())
@@ -2509,20 +2509,20 @@ private struct EditorCanvasEmptyState: View {
                 } else {
                     Image(systemName: "photo.badge.plus")
                         .font(.system(size: 19, weight: .medium))
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                 }
             }
 
             VStack(spacing: 3) {
                 Text(importTitle)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
                 Text("Import one or many. Frames and pages are prepared automatically.")
                     .font(.system(size: 9, weight: .regular))
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.88))
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.88))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }
@@ -2535,7 +2535,7 @@ private struct EditorCanvasEmptyState: View {
                 ) {
                     Label("Import", systemImage: "photo.badge.plus")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(DesignTokens.Colors.onPrimaryAction)
+                        .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
                         .background(DesignTokens.Colors.primaryAction, in: Capsule())
@@ -2547,7 +2547,7 @@ private struct EditorCanvasEmptyState: View {
                 Button(action: onChooseTemplate) {
                     Label("Template", systemImage: "paintpalette")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
                         .background(
@@ -2571,7 +2571,7 @@ private struct EditorCanvasEmptyState: View {
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .frame(width: 26, height: 26)
                     .background(
                         DesignTokens.Colors.surfaceContainerHighest.opacity(0.86),
@@ -2599,7 +2599,7 @@ private struct EditorGestureHint: View {
     var body: some View {
         Label("Pinch to zoom  •  Drag to pan  •  Double-tap to fit", systemImage: "hand.draw")
             .font(.system(size: 8.5, weight: .semibold, design: .rounded))
-            .foregroundColor(DesignTokens.Colors.onBackground)
+            .foregroundStyle(DesignTokens.Colors.onBackground)
             .padding(.horizontal, 10)
             .frame(height: 30)
             .glassSurface(.regular, cornerRadius: DesignTokens.Radii.full)
@@ -2614,7 +2614,7 @@ private struct EditorToastView: View {
     var body: some View {
         Label(message, systemImage: "checkmark.circle.fill")
             .font(.system(size: 10, weight: .semibold, design: .rounded))
-            .foregroundColor(DesignTokens.Colors.onBackground)
+            .foregroundStyle(DesignTokens.Colors.onBackground)
             .lineLimit(2)
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 12)
@@ -2649,7 +2649,7 @@ private struct EditorTopToolbar: View {
             Button(action: onBack) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                     .frame(width: 36, height: 36)
                     .background(DesignTokens.Colors.surfaceContainerHigh.opacity(0.84), in: Circle())
             }
@@ -2659,13 +2659,13 @@ private struct EditorTopToolbar: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(projectName)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
 
                     Label(saveState.title, systemImage: saveState.iconName)
                         .font(.system(size: 8, weight: .medium, design: .rounded))
-                        .foregroundColor(
+                        .foregroundStyle(
                             saveState == .saved
                                 ? DesignTokens.Colors.primary
                                 : DesignTokens.Colors.onSurfaceVariant
@@ -2684,7 +2684,7 @@ private struct EditorTopToolbar: View {
                 Button(action: onUndo) {
                     Image(systemName: "arrow.uturn.backward")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(canUndo ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant.opacity(0.28))
+                        .foregroundStyle(canUndo ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant.opacity(0.28))
                         .frame(width: 28, height: 36)
                 }
                 .disabled(!canUndo)
@@ -2693,7 +2693,7 @@ private struct EditorTopToolbar: View {
                 Button(action: onRedo) {
                     Image(systemName: "arrow.uturn.forward")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(canRedo ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant.opacity(0.28))
+                        .foregroundStyle(canRedo ? DesignTokens.Colors.onBackground : DesignTokens.Colors.onSurfaceVariant.opacity(0.28))
                         .frame(width: 28, height: 36)
                 }
                 .disabled(!canRedo)
@@ -2703,7 +2703,7 @@ private struct EditorTopToolbar: View {
             Button(action: onPreview) {
                 Image(systemName: "play.fill")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(
+                    .foregroundStyle(
                         canPreview
                             ? DesignTokens.Colors.onBackground
                             : DesignTokens.Colors.onSurfaceVariant.opacity(0.36)
@@ -2718,7 +2718,7 @@ private struct EditorTopToolbar: View {
             Button(action: onExport) {
                 Text("Export")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(canExport ? DesignTokens.Colors.onPrimaryAction : DesignTokens.Colors.onSurfaceVariant.opacity(0.5))
+                    .foregroundStyle(canExport ? DesignTokens.Colors.onPrimaryAction : DesignTokens.Colors.onSurfaceVariant.opacity(0.5))
                     .frame(width: 64, height: 36)
                     .background(
                         canExport

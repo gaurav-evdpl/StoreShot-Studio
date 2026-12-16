@@ -173,7 +173,7 @@ public struct GlassToolDock: View {
             select(tool)
         } label: {
             dockLabel(title: compactTitle(for: tool), iconName: tool.iconName)
-                .foregroundColor(
+                .foregroundStyle(
                     isSelected
                         ? DesignTokens.Colors.onPrimaryContainer
                         : DesignTokens.Colors.onSurfaceVariant
@@ -198,7 +198,7 @@ public struct GlassToolDock: View {
     ) -> some View {
         Button(role: role, action: action) {
             dockLabel(title: title, iconName: iconName)
-                .foregroundColor(
+                .foregroundStyle(
                     role == .destructive
                         ? DesignTokens.Colors.error
                         : DesignTokens.Colors.onSurfaceVariant

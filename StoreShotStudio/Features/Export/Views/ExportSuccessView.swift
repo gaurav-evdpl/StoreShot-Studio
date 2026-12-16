@@ -100,12 +100,12 @@ public struct ExportSuccessView: View {
                     VStack(spacing: DesignTokens.Spacing.sm) {
                         Text("Your screenshots are ready")
                             .font(DesignTokens.Typography.displayLgMobile)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                             .multilineTextAlignment(.center)
 
                         Text(exportSummary)
                             .font(DesignTokens.Typography.bodyLg)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     }
                     .padding(.horizontal, DesignTokens.Spacing.md)
                     .padding(.bottom, 36)
@@ -203,7 +203,7 @@ public struct ExportSuccessView: View {
                     )
                 }
                 .font(DesignTokens.Typography.headlineSm)
-                .foregroundColor(DesignTokens.Colors.onPrimaryContainer)
+                .foregroundStyle(DesignTokens.Colors.onPrimaryContainer)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
                 .background(DesignTokens.Colors.primaryContainer)
@@ -241,7 +241,7 @@ public struct ExportSuccessView: View {
             Button(action: handleDone) {
                 Text("Done")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
                     .contentShape(Rectangle())
@@ -259,7 +259,7 @@ public struct ExportSuccessView: View {
             Text(title)
         }
         .font(DesignTokens.Typography.headlineSm)
-        .foregroundColor(DesignTokens.Colors.onBackground)
+        .foregroundStyle(DesignTokens.Colors.onBackground)
         .frame(maxWidth: .infinity)
         .frame(height: 56)
         .glassSurface(.regular, cornerRadius: DesignTokens.Radii.xl)
@@ -341,7 +341,7 @@ private struct ExportPreviewStrip: View {
 
             Image(systemName: "photo")
                 .font(.system(size: 22))
-                .foregroundColor(DesignTokens.Colors.primary.opacity(0.7))
+                .foregroundStyle(DesignTokens.Colors.primary.opacity(0.7))
         }
     }
 }

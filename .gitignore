@@ -1,6 +1,9 @@
 # macOS
 .DS_Store
 
+#Agents
+.agents/
+
 # Xcode build products and per-user state
 DerivedData/
 build/
@@ -19,3 +22,14 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/
 fastlane/test_output/
+
+# fastlane / release pipeline
+vendor/bundle/
+.bundle/
+fastlane/README.md
+
+# signing secrets, never commit
+*.p8
+*.p12
+*.cer
+*.mobileprovision

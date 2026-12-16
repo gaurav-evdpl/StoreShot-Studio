@@ -607,7 +607,7 @@ private struct InteractiveElementView: View {
                                     weight: .bold
                                 )
                             )
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                     )
             }
             .frame(width: resizeHandleHitSize, height: resizeHandleHitSize)
@@ -797,7 +797,7 @@ public struct ElementContentView: View {
                 Image(systemName: element.iconName ?? "star.fill")
                     .resizable()
                     .scaledToFit()
-                    .foregroundColor(
+                    .foregroundStyle(
                         Color(appHex: element.textColorHex, fallback: 0x6C5CE7)
                     )
             case .shape:
@@ -856,19 +856,19 @@ public struct ElementContentView: View {
                     ForEach(outlineTextOffsets, id: \.self) { offset in
                         Text(display)
                             .font(font)
-                            .foregroundColor(textColor)
+                            .foregroundStyle(textColor)
                             .offset(offset)
                     }
 
                     Text(display)
                         .font(font)
-                        .foregroundColor(Color.black.opacity(0.82))
+                        .foregroundStyle(Color.black.opacity(0.82))
                 }
                 .multilineTextAlignment(.center)
             } else {
                 Text(display)
                     .font(font)
-                    .foregroundColor(textColor)
+                    .foregroundStyle(textColor)
                     .multilineTextAlignment(.center)
             }
         }
@@ -970,13 +970,13 @@ public struct ElementContentView: View {
                         .fill(Color.white.opacity(0.18))
                     Image(systemName: BadgeLayout.iconName(for: element.badgeVariantRaw))
                         .font(.system(size: iconDiameter * 0.48, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                 }
                 .frame(width: iconDiameter, height: iconDiameter)
 
                 Text(element.textContent ?? "PRO")
                     .font(.system(size: fontSize, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
                     .allowsTightening(true)
@@ -1042,33 +1042,23 @@ extension ElementContentView {
                     HStack {
                         Text(element.name.isEmpty ? "Gradient Card" : element.name)
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                         Spacer()
                         Image(systemName: "sparkles")
                             .font(.system(size: 13))
-                            .foregroundColor(.white.opacity(0.8))
+                            .foregroundStyle(.white.opacity(0.8))
                     }
                     Text(element.textContent ?? "Stunning gradient highlight container")
                         .font(.system(size: 10))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundStyle(.white.opacity(0.85))
                     Spacer()
                 }
                 .padding(12)
             } else if cardType == "glass_card" {
-                RoundedRectangle(cornerRadius: cornerR)
-                    .fill(DesignTokens.Colors.surfaceContainerHigh.opacity(0.4))
-                    .glassSurface(.prominent, cornerRadius: cornerR)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: cornerR)
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [.white.opacity(0.5), .white.opacity(0.1)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
-                            )
-                    )
+                glassCardSurface(
+                    cornerRadius: cornerR,
+                    tint: cardColor
+                )
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
@@ -1077,11 +1067,11 @@ extension ElementContentView {
                             .frame(width: 8, height: 8)
                         Text(element.name.isEmpty ? "Glassmorphism Card" : element.name)
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                     }
                     Text(element.textContent ?? "Glassmorphism backdrop container")
                         .font(.system(size: 10))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                 }
                 .padding(12)
@@ -1093,12 +1083,12 @@ extension ElementContentView {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(element.name.isEmpty ? "Weekly Active Users" : element.name)
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
 
                     HStack(alignment: .firstTextBaseline) {
                         Text(element.textContent ?? "45.2k")
                             .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
 
                         Spacer()
 
@@ -1108,7 +1098,7 @@ extension ElementContentView {
                             Text(element.subtextContent ?? "+12.4%")
                                 .font(.system(size: 9, weight: .bold))
                         }
-                        .foregroundColor(DesignTokens.Colors.success)
+                        .foregroundStyle(DesignTokens.Colors.success)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
                         .background(DesignTokens.Colors.success.opacity(0.15))
@@ -1130,29 +1120,29 @@ extension ElementContentView {
                                 .frame(width: 24, height: 24)
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: 12))
-                                .foregroundColor(cardColor)
+                                .foregroundStyle(cardColor)
                         }
                         Text(element.name.isEmpty ? "Feature Highlight" : element.name)
                             .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 4) {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 9, weight: .bold))
-                                .foregroundColor(cardColor)
+                                .foregroundStyle(cardColor)
                             Text(element.textContent ?? "Fast & Efficient Execution")
                                 .font(.system(size: 10))
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
                         HStack(spacing: 4) {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 9, weight: .bold))
-                                .foregroundColor(cardColor)
+                                .foregroundStyle(cardColor)
                             Text(element.subtextContent ?? "Cloud Sync Enabled")
                                 .font(.system(size: 10))
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
                     }
                     Spacer()
@@ -1171,15 +1161,15 @@ extension ElementContentView {
                     HStack {
                         Text(element.name.isEmpty ? "Floating Card" : element.name)
                             .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                         Spacer()
                         Image(systemName: "square.stack.3d.up.fill")
                             .font(.system(size: 12))
-                            .foregroundColor(cardColor)
+                            .foregroundStyle(cardColor)
                     }
                     Text(element.textContent ?? "Elevated card shadow container")
                         .font(.system(size: 10))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                 }
                 .padding(12)
@@ -1195,16 +1185,85 @@ extension ElementContentView {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(element.name)
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     if let text = element.textContent, !text.isEmpty {
                         Text(text)
                             .font(DesignTokens.Typography.bodyMd)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
                 .padding(8)
             }
         }
+    }
+
+    @ViewBuilder
+    private func glassCardSurface(
+        cornerRadius: CGFloat,
+        tint: Color
+    ) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+
+        ZStack {
+            switch renderMode {
+            case .interactive:
+                if #available(iOS 26.0, macOS 26.0, *) {
+                    shape
+                        .fill(Color.white.opacity(0.04))
+                        .glassEffect(
+                            .regular.tint(tint.opacity(0.08)).interactive(),
+                            in: .rect(cornerRadius: cornerRadius)
+                        )
+                } else {
+                    shape
+                        .fill(.ultraThinMaterial)
+                        .background(shape.fill(tint.opacity(0.08)))
+                }
+
+            case .rasterized:
+                shape.fill(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.24),
+                            tint.opacity(0.18),
+                            DesignTokens.Colors.surfaceContainerHigh.opacity(0.46)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            }
+
+            shape.fill(
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.16),
+                        tint.opacity(0.055),
+                        Color.clear,
+                        Color.black.opacity(0.08)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+        }
+        .clipShape(shape)
+        .overlay {
+            shape.strokeBorder(
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.78),
+                        Color.white.opacity(0.22),
+                        tint.opacity(0.22)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 1.4
+            )
+        }
+        .shadow(color: tint.opacity(0.16), radius: 12, x: 0, y: 7)
+        .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 5)
     }
 
     @ViewBuilder
@@ -1229,7 +1288,7 @@ extension ElementContentView {
             Image(systemName: "arrow.up.right.square.fill")
                 .resizable()
                 .scaledToFit()
-                .foregroundColor(color)
+                .foregroundStyle(color)
         case "blob":
             Circle()
                 .fill(color)
@@ -1282,7 +1341,7 @@ extension ElementContentView {
                 ZStack {
                     Image(systemName: "sparkles")
                         .font(.system(size: min(elemW, elemH) * 0.6))
-                        .foregroundColor(decColor)
+                        .foregroundStyle(decColor)
                 }
             case "waves":
                 Path { path in
@@ -1359,28 +1418,28 @@ extension ElementContentView {
             case "search_bar":
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .foregroundColor(compColor)
+                        .foregroundStyle(compColor)
                     Text(element.textContent ?? "Search features & screens...")
                         .font(.system(size: 11))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 11))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
                 .padding(.horizontal, 12)
             case "nav_bar":
                 HStack(spacing: 8) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Text(componentTitle(fallback: "Dashboard", catalogName: "Navigation Bar"))
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Spacer()
                     Image(systemName: "ellipsis")
                         .font(.system(size: 13))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
                 .padding(.horizontal, 12)
             case "tab_bar":
@@ -1389,7 +1448,7 @@ extension ElementContentView {
                     VStack(spacing: 2) {
                         Image(systemName: "house.fill")
                             .font(.system(size: 13))
-                            .foregroundColor(compColor)
+                            .foregroundStyle(compColor)
                         Circle()
                             .fill(compColor)
                             .frame(width: 4, height: 4)
@@ -1397,37 +1456,37 @@ extension ElementContentView {
                     Spacer()
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 13))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                     Image(systemName: "bell.fill")
                         .font(.system(size: 13))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                     Image(systemName: "person.fill")
                         .font(.system(size: 13))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                 }
             case "alert":
                 VStack(spacing: 6) {
                     Text(componentTitle(fallback: "Discard Changes?", catalogName: "Alert Box"))
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Text(element.textContent ?? "Your current canvas edits will be lost.")
                         .font(.system(size: 10))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 8) {
                         Text(element.subtextContent ?? "Cancel")
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .background(DesignTokens.Colors.surfaceContainerHigh)
                             .clipShape(Capsule())
                         Text(element.tertiaryTextContent ?? "Confirm")
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
                             .background(compColor)
@@ -1442,7 +1501,7 @@ extension ElementContentView {
                         .frame(width: 32, height: 4)
                     Text(componentTitle(fallback: "Select Action", catalogName: "Popup Modal"))
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Spacer()
                 }
                 .padding(8)
@@ -1454,21 +1513,21 @@ extension ElementContentView {
                             .frame(width: 22, height: 22)
                         Image(systemName: "bell.fill")
                             .font(.system(size: 10))
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         HStack {
                             Text(componentTitle(fallback: "StoreShot", catalogName: "Notification Banner"))
                                 .font(.system(size: 10, weight: .bold))
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                             Spacer()
                             Text(element.subtextContent ?? "now")
                                 .font(.system(size: 8))
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         }
                         Text(element.textContent ?? "Export completed successfully")
                             .font(.system(size: 9))
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
                 .padding(.horizontal, 10)
@@ -1479,7 +1538,7 @@ extension ElementContentView {
                         .shadow(color: compColor.opacity(0.5), radius: 8, x: 0, y: 4)
                     Image(systemName: "plus")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                 }
             case "dynamic_island":
                 Capsule()
@@ -1491,11 +1550,11 @@ extension ElementContentView {
                                 .frame(width: 6, height: 6)
                             Text(componentTitle(fallback: "Live Call", catalogName: "Dynamic Island"))
                                 .font(.system(size: 9, weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundStyle(.white)
                             Spacer()
                             Image(systemName: "waveform")
                                 .font(.system(size: 9))
-                                .foregroundColor(compColor)
+                                .foregroundStyle(compColor)
                         }
                         .padding(.horizontal, 10)
                     )
@@ -1503,7 +1562,7 @@ extension ElementContentView {
                 HStack {
                     Text(element.name)
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                 }
                 .padding(8)
             }
@@ -1578,7 +1637,7 @@ extension ElementContentView {
                         .stroke(DesignTokens.Colors.tertiary, lineWidth: 14)
                     Text(element.textContent ?? "75%")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                 }
                 .padding(12)
             case "progress_ring":
@@ -1592,7 +1651,7 @@ extension ElementContentView {
                     VStack(spacing: 0) {
                         Text(element.textContent ?? "78%")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                     }
                 }
                 .padding(10)
@@ -1601,11 +1660,11 @@ extension ElementContentView {
                     HStack {
                         Text(element.textContent ?? "Storage Used")
                             .font(.system(size: 10, weight: .medium))
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
                         Text(element.subtextContent ?? "64GB / 128GB")
                             .font(.system(size: 9, weight: .bold))
-                            .foregroundColor(chartColor)
+                            .foregroundStyle(chartColor)
                     }
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
@@ -1624,10 +1683,10 @@ extension ElementContentView {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(element.name.isEmpty ? "Total Revenue" : element.name)
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Text(element.textContent ?? "$45,290")
                         .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Spacer()
                 }
                 .padding(10)
@@ -1721,10 +1780,10 @@ private struct PlaceholderScreenshotBox: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Dashboard")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                         Text("Track Wealth Effortlessly")
                             .font(.system(size: 9))
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     }
                     Spacer()
                     Circle()
@@ -1733,7 +1792,7 @@ private struct PlaceholderScreenshotBox: View {
                         .overlay(
                             Image(systemName: "person.fill")
                                 .font(.system(size: 11))
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                         )
                 }
                 .padding(.horizontal, 12)
@@ -1743,10 +1802,10 @@ private struct PlaceholderScreenshotBox: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Total Portfolio")
                         .font(.system(size: 9))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Text("$45,392.14")
                         .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
