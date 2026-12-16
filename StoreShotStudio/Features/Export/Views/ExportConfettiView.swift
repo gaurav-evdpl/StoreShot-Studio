@@ -114,11 +114,11 @@ public struct ExportConfettiView: View {
 
                 Text("Export Ready")
                     .font(DesignTokens.Typography.headlineMd)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text("Your selected pages were generated successfully.")
                     .font(DesignTokens.Typography.bodyMd)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .multilineTextAlignment(.center)
             }
             .padding(DesignTokens.Spacing.xl)

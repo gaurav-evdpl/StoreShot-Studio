@@ -38,11 +38,11 @@ public struct LaunchScreenView: View {
                 VStack(spacing: DesignTokens.Spacing.xs) {
                     Text("StoreShot Studio")
                         .font(DesignTokens.Typography.displayLgMobile)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     
                     Text("Create store screenshots that stand out")
                         .font(DesignTokens.Typography.bodyLg)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 280)
                 }

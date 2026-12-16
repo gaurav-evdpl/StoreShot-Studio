@@ -25,7 +25,7 @@ public struct TemplateInspectorView: View {
             HStack {
                 Text("Choose Template Layout")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
                 Spacer()
             }
             
@@ -49,7 +49,7 @@ public struct TemplateInspectorView: View {
                                     
                                     Text(template.category)
                                         .font(DesignTokens.Typography.labelSm)
-                                        .foregroundColor(DesignTokens.Colors.onBackground)
+                                        .foregroundStyle(DesignTokens.Colors.onBackground)
                                         .padding(.vertical, 4)
                                         .padding(.horizontal, 8)
                                         .background(DesignTokens.Colors.surfaceContainerHighest.opacity(0.86))
@@ -61,7 +61,7 @@ public struct TemplateInspectorView: View {
                                 
                                 Text(template.name)
                                     .font(DesignTokens.Typography.labelMd)
-                                    .foregroundColor(DesignTokens.Colors.onBackground)
+                                    .foregroundStyle(DesignTokens.Colors.onBackground)
                                     .frame(width: 118, alignment: .leading)
                                     .lineLimit(2)
                             }

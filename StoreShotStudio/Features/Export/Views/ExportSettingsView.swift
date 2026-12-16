@@ -135,14 +135,14 @@ public struct ExportSettingsView: View {
                         Button("Cancel") {
                             dismiss()
                         }
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                     }
 
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Select All") {
                             selectAllPages()
                         }
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                     }
                 }
             }
@@ -198,7 +198,7 @@ public struct ExportSettingsView: View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text("PREVIEW PAGES")
                 .font(DesignTokens.Typography.labelSm)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 .tracking(1.1)
                 .padding(.horizontal, 4)
 
@@ -274,7 +274,7 @@ public struct ExportSettingsView: View {
                 HStack(spacing: 5) {
                     Text("\(index + 1). \(page.pageName)")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(
+                        .foregroundStyle(
                             isSelected
                                 ? DesignTokens.Colors.onBackground
                                 : DesignTokens.Colors.onSurfaceVariant
@@ -285,7 +285,7 @@ public struct ExportSettingsView: View {
 
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 14))
-                        .foregroundColor(
+                        .foregroundStyle(
                             isSelected
                                 ? DesignTokens.Colors.primary
                                 : DesignTokens.Colors.outline
@@ -305,11 +305,11 @@ public struct ExportSettingsView: View {
                 HStack {
                     Text("Pages to Export")
                         .font(DesignTokens.Typography.headlineSm)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     Spacer()
                     Text("\(selectedPageIDs.count) of \(orderedPages.count)")
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.primary)
+                        .foregroundStyle(DesignTokens.Colors.primary)
                 }
 
                 HStack(spacing: 4) {
@@ -351,7 +351,7 @@ public struct ExportSettingsView: View {
         } label: {
             Text(title)
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(
+                .foregroundStyle(
                     selectionMode == mode
                         ? DesignTokens.Colors.primary
                         : DesignTokens.Colors.onSurfaceVariant
@@ -403,7 +403,7 @@ public struct ExportSettingsView: View {
         } label: {
             HStack(spacing: DesignTokens.Spacing.sm) {
                 Image(systemName: selectedFormat == format ? "largecircle.fill.circle" : "circle")
-                    .foregroundColor(
+                    .foregroundStyle(
                         selectedFormat == format
                             ? DesignTokens.Colors.primary
                             : DesignTokens.Colors.outline
@@ -412,14 +412,14 @@ public struct ExportSettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(DesignTokens.Typography.bodyMd)
-                        .foregroundColor(
+                        .foregroundStyle(
                             selectedFormat == format
                                 ? DesignTokens.Colors.primary
                                 : DesignTokens.Colors.onBackground
                         )
                     Text(subtitle)
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
                 Spacer()
             }
@@ -463,7 +463,7 @@ public struct ExportSettingsView: View {
                         } label: {
                             Text(preset.title)
                                 .font(DesignTokens.Typography.labelMd)
-                                .foregroundColor(
+                                .foregroundStyle(
                                     selectedScalePreset == preset
                                         ? DesignTokens.Colors.primary
                                         : DesignTokens.Colors.onBackground
@@ -496,7 +496,7 @@ public struct ExportSettingsView: View {
                             .tint(DesignTokens.Colors.primary)
                         Text(String(format: "%.2f×", customScale))
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
                 }
 
@@ -505,11 +505,11 @@ public struct ExportSettingsView: View {
                 HStack {
                     Text("Output Size")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     Spacer()
                     Text("\(outputWidth) × \(outputHeight)")
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                 }
             }
         }
@@ -523,14 +523,14 @@ public struct ExportSettingsView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Transparent Background")
                             .font(DesignTokens.Typography.bodyMd)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                         Text(
                             selectedFormat == .png
                                 ? "Remove the canvas background"
                                 : "Available for PNG exports"
                         )
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
                 .tint(DesignTokens.Colors.primaryAction)
@@ -543,10 +543,10 @@ public struct ExportSettingsView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Number files automatically")
                             .font(DesignTokens.Typography.bodyMd)
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
                         Text("Example: 01_Home.png, 02_Stats.png")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     }
                 }
                 .tint(DesignTokens.Colors.primaryAction)
@@ -563,7 +563,7 @@ public struct ExportSettingsView: View {
                         ? "exclamationmark.triangle.fill"
                         : "checkmark.seal.fill"
                 )
-                .foregroundColor(
+                .foregroundStyle(
                     selectedPageIDs.isEmpty
                         ? DesignTokens.Colors.error
                         : DesignTokens.Colors.secondary
@@ -575,7 +575,7 @@ public struct ExportSettingsView: View {
                         : "Ready to export \(selectedPageIDs.count) \(selectedPageIDs.count == 1 ? "page" : "pages")"
                 )
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
             }
@@ -595,7 +595,7 @@ public struct ExportSettingsView: View {
                             .font(DesignTokens.Typography.headlineSm)
                     }
                 }
-                .foregroundColor(DesignTokens.Colors.onPrimaryContainer)
+                .foregroundStyle(DesignTokens.Colors.onPrimaryContainer)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 54)
                 .background(
@@ -650,10 +650,10 @@ public struct ExportSettingsView: View {
         HStack {
             Text(title)
                 .font(DesignTokens.Typography.headlineSm)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
             Spacer()
             Image(systemName: icon)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
         }
     }
 

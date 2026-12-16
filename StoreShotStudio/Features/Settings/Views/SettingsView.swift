@@ -193,11 +193,11 @@ private struct SettingsDashboardHeader: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Settings")
                 .font(DesignTokens.Typography.displayLg)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
 
             Text("Personalize your creative workspace")
                 .font(DesignTokens.Typography.bodyMd)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.78))
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.78))
         }
     }
 }
@@ -223,11 +223,11 @@ private struct SettingsAppHero: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text("StoreShot Studio")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text("Professional store screenshots, built locally.")
                     .font(DesignTokens.Typography.bodyMd)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .lineLimit(2)
 
             }
@@ -266,11 +266,11 @@ private struct SettingsSectionHeader: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(DesignTokens.Typography.headlineSm)
-                .foregroundColor(DesignTokens.Colors.onBackground)
+                .foregroundStyle(DesignTokens.Colors.onBackground)
 
             Text(subtitle)
                 .font(DesignTokens.Typography.labelMd)
-                .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
+                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.72))
         }
     }
 }
@@ -312,11 +312,11 @@ private struct SettingsToggleRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Text(subtitle)
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
                     .lineLimit(2)
             }
 
@@ -347,11 +347,11 @@ private struct AppearancePreferenceCard: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Theme")
                             .font(.system(size: 15, weight: .medium))
-                            .foregroundColor(DesignTokens.Colors.onBackground)
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
 
                         Text("Applies to the app interface, not your screenshots")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
                             .lineLimit(2)
                     }
 
@@ -382,11 +382,11 @@ private struct ExportPreferenceCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Default Format")
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
 
                     Text("Used as the initial choice for every new export")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
                         .lineLimit(2)
                 }
 
@@ -420,18 +420,18 @@ private struct StorageInformationCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Local Storage")
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
 
                     Text("Projects, imported images, and previews")
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.74))
                 }
 
                 Spacer(minLength: 8)
 
                 Text(isCalculatingStorage ? "Calculating…" : storageUsage)
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
             }
             .padding(.vertical, 14)
 
@@ -443,13 +443,13 @@ private struct StorageInformationCard: View {
 
                     Text("Refresh Storage Usage")
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
 
                     Spacer()
 
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant.opacity(0.58))
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant.opacity(0.58))
                 }
                 .padding(.vertical, 12)
             }
@@ -463,13 +463,13 @@ private struct StorageInformationCard: View {
 
                 Text("App Version")
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Spacer()
 
                 Text("\(version) (Build \(buildNumber))")
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
             }
             .padding(.vertical, 14)
         }
@@ -487,7 +487,7 @@ private struct ResetPreferencesButton: View {
                 Spacer()
             }
             .font(.system(size: 14, weight: .medium))
-            .foregroundColor(DesignTokens.Colors.error)
+            .foregroundStyle(DesignTokens.Colors.error)
             .padding(.horizontal, 16)
             .frame(height: 50)
             .background(DesignTokens.Colors.errorContainer.opacity(0.16))
@@ -511,7 +511,7 @@ private struct SettingsIconWell: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: 16, weight: .semibold))
-            .foregroundColor(DesignTokens.Colors.primary)
+            .foregroundStyle(DesignTokens.Colors.primary)
             .frame(width: 38, height: 38)
             .background(DesignTokens.Colors.primaryContainer.opacity(0.16))
             .clipShape(RoundedRectangle(cornerRadius: 12))

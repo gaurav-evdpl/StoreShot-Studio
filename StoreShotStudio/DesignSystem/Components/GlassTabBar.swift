@@ -74,7 +74,7 @@ public struct GlassTabBar: View {
                         Image(systemName: isSelected ? tab.activeIconName : tab.iconName)
                             .font(.system(size: 18, weight: .semibold))
                             .symbolRenderingMode(.monochrome)
-                            .foregroundColor(
+                            .foregroundStyle(
                                 isSelected
                                     ? DesignTokens.Colors.primary
                                     : DesignTokens.Colors.onSurfaceVariant.opacity(0.72)
@@ -83,7 +83,7 @@ public struct GlassTabBar: View {
 
                         Text(tab.rawValue)
                             .font(.system(size: 10, weight: .semibold, design: .rounded))
-                            .foregroundColor(
+                            .foregroundStyle(
                                 isSelected
                                     ? DesignTokens.Colors.primary
                                     : DesignTokens.Colors.onSurfaceVariant.opacity(0.68)

@@ -68,18 +68,18 @@ public struct CreateProjectView: View {
                         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                             Text("Project Name")
                                 .font(DesignTokens.Typography.labelMd)
-                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                             
                             TextField("Enter project name...", text: $projectName)
                                 .font(DesignTokens.Typography.bodyLg)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                                 .padding(DesignTokens.Spacing.md)
                                 .glassSurface(.input, cornerRadius: DesignTokens.Radii.lg)
 
                             if let projectNameError {
                                 Label(projectNameError, systemImage: "exclamationmark.circle.fill")
                                     .font(DesignTokens.Typography.labelSm)
-                                    .foregroundColor(DesignTokens.Colors.error)
+                                    .foregroundStyle(DesignTokens.Colors.error)
                                     .transition(.opacity)
                             }
                         }
@@ -88,7 +88,7 @@ public struct CreateProjectView: View {
                         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                             Text("Target Platform")
                                 .font(DesignTokens.Typography.headlineSm)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                             
                             VStack(spacing: DesignTokens.Spacing.sm) {
                                 PlatformOptionCard(
@@ -121,7 +121,7 @@ public struct CreateProjectView: View {
                         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                             Text("Canvas Preset")
                                 .font(DesignTokens.Typography.headlineSm)
-                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                .foregroundStyle(DesignTokens.Colors.onBackground)
                             
                             VStack(spacing: DesignTokens.Spacing.sm) {
                                 ForEach(CanvasPreset.allPresets.filter { $0.platform == selectedPlatform || selectedPlatform == .custom }) { preset in
@@ -146,14 +146,14 @@ public struct CreateProjectView: View {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("Custom Dimensions")
                                                 .font(DesignTokens.Typography.labelMd)
-                                                .foregroundColor(DesignTokens.Colors.onBackground)
+                                                .foregroundStyle(DesignTokens.Colors.onBackground)
                                             Text("Specify pixel width and height manually")
                                                 .font(DesignTokens.Typography.labelSm)
-                                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                         }
                                         Spacer()
                                         Image(systemName: isCustomPreset ? "checkmark.circle.fill" : "circle")
-                                            .foregroundColor(isCustomPreset ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
+                                            .foregroundStyle(isCustomPreset ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
                                     }
                                     .padding(DesignTokens.Spacing.md)
                                     .glassSurface(isCustomPreset ? .prominent : .regular, cornerRadius: DesignTokens.Radii.lg)
@@ -165,7 +165,7 @@ public struct CreateProjectView: View {
                                         VStack(alignment: .leading) {
                                             Text("Width (px)")
                                                 .font(DesignTokens.Typography.labelSm)
-                                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                             TextField("1290", text: $customWidthString)
                                                 .padding(DesignTokens.Spacing.sm)
                                                 .glassSurface(.input, cornerRadius: DesignTokens.Radii.md)
@@ -174,7 +174,7 @@ public struct CreateProjectView: View {
                                         VStack(alignment: .leading) {
                                             Text("Height (px)")
                                                 .font(DesignTokens.Typography.labelSm)
-                                                .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                                             TextField("2796", text: $customHeightString)
                                                 .padding(DesignTokens.Spacing.sm)
                                                 .glassSurface(.input, cornerRadius: DesignTokens.Radii.md)
@@ -199,7 +199,7 @@ public struct CreateProjectView: View {
                     Button("Cancel") {
                         env.router.dismissSheet()
                     }
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
@@ -215,7 +215,7 @@ public struct CreateProjectView: View {
                         env.router.openEditor(for: project)
                     }
                     .font(DesignTokens.Typography.labelMd)
-                    .foregroundColor(isValid ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant.opacity(0.5))
+                    .foregroundStyle(isValid ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant.opacity(0.5))
                     .disabled(!isValid)
                 }
             }
@@ -242,24 +242,24 @@ private struct PlatformOptionCard: View {
             HStack(spacing: DesignTokens.Spacing.md) {
                 Image(systemName: iconName)
                     .font(.system(size: 24))
-                    .foregroundColor(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
                     .frame(width: 32)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(DesignTokens.Typography.bodyLg)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     
                     Text(subtitle)
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
                 
                 Spacer()
                 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
-                    .foregroundColor(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
             }
             .padding(DesignTokens.Spacing.md)
             .glassSurface(isSelected ? .prominent : .regular, cornerRadius: DesignTokens.Radii.xl)
@@ -289,18 +289,18 @@ private struct PresetOptionCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(preset.name)
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                     
                     Text(preset.descriptionText)
                         .font(DesignTokens.Typography.labelSm)
-                        .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                 }
                 
                 Spacer()
                 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
-                    .foregroundColor(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
             }
             .padding(DesignTokens.Spacing.md)
             .glassSurface(isSelected ? .prominent : .regular, cornerRadius: DesignTokens.Radii.lg)

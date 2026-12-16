@@ -106,7 +106,7 @@ public struct LayersPanelView: View {
             HStack {
                 Text("Layers")
                     .font(DesignTokens.Typography.headlineSm)
-                    .foregroundColor(DesignTokens.Colors.onBackground)
+                    .foregroundStyle(DesignTokens.Colors.onBackground)
 
                 Spacer()
 
@@ -161,7 +161,7 @@ public struct LayersPanelView: View {
                         Text("Add Layer")
                     }
                     .font(DesignTokens.Typography.labelSm)
-                    .foregroundColor(DesignTokens.Colors.primary)
+                    .foregroundStyle(DesignTokens.Colors.primary)
                     .padding(.vertical, 6)
                     .padding(.horizontal, 12)
                     .background(DesignTokens.Colors.primaryContainer.opacity(0.3))
@@ -273,11 +273,11 @@ public struct LayersPanelView: View {
                     HStack {
                         Text("Opacity")
                             .font(DesignTokens.Typography.labelMd)
-                            .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                         Spacer()
                         Text("\(Int(page.elements[elemIndex].opacity * 100))%")
                             .font(DesignTokens.Typography.labelSm)
-                            .foregroundColor(DesignTokens.Colors.primary)
+                            .foregroundStyle(DesignTokens.Colors.primary)
                     }
 
                     Slider(
@@ -342,7 +342,7 @@ private struct LayerRowItem: View {
         HStack(spacing: DesignTokens.Spacing.sm) {
             Button(action: onToggleVisibility) {
                 Image(systemName: element.isHidden ? "eye.slash" : "eye")
-                    .foregroundColor(element.isHidden ? DesignTokens.Colors.onSurfaceVariant.opacity(0.4) : DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(element.isHidden ? DesignTokens.Colors.onSurfaceVariant.opacity(0.4) : DesignTokens.Colors.onSurfaceVariant)
                     .frame(width: 40, height: 40)
             }
             .buttonStyle(.plain)
@@ -350,7 +350,7 @@ private struct LayerRowItem: View {
             
             Button(action: onToggleLock) {
                 Image(systemName: element.isLocked ? "lock.fill" : "lock.open")
-                    .foregroundColor(element.isLocked ? DesignTokens.Colors.tertiary : DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(element.isLocked ? DesignTokens.Colors.tertiary : DesignTokens.Colors.onSurfaceVariant)
                     .frame(width: 40, height: 40)
             }
             .buttonStyle(.plain)
@@ -359,11 +359,11 @@ private struct LayerRowItem: View {
             Button(action: onSelect) {
                 HStack(spacing: DesignTokens.Spacing.xs) {
                     Image(systemName: iconName)
-                        .foregroundColor(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
+                        .foregroundStyle(isSelected ? DesignTokens.Colors.primary : DesignTokens.Colors.onSurfaceVariant)
                     
                     Text(element.name)
                         .font(DesignTokens.Typography.labelMd)
-                        .foregroundColor(DesignTokens.Colors.onBackground)
+                        .foregroundStyle(DesignTokens.Colors.onBackground)
                         .lineLimit(1)
                     
                     Spacer()
@@ -376,7 +376,7 @@ private struct LayerRowItem: View {
             Button(action: onDuplicate) {
                 Image(systemName: "doc.on.doc")
                     .font(.system(size: 14))
-                    .foregroundColor(DesignTokens.Colors.onSurfaceVariant)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
                     .frame(width: 40, height: 40)
             }
             .buttonStyle(.plain)
@@ -385,7 +385,7 @@ private struct LayerRowItem: View {
             Button(action: onDelete) {
                 Image(systemName: "trash")
                     .font(.system(size: 14))
-                    .foregroundColor(DesignTokens.Colors.error.opacity(0.8))
+                    .foregroundStyle(DesignTokens.Colors.error.opacity(0.8))
                     .frame(width: 40, height: 40)
             }
             .buttonStyle(.plain)
