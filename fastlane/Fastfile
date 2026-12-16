@@ -101,6 +101,7 @@ platform :ios do
     # The workflow reads this to tag the commit with the build number.
     File.write(File.join(ROOT, "build", "build-info.env"), "BUILD_NUMBER=#{build_number}\nAPP_VERSION=#{version}\n")
     UI.success("#{variant[:scheme]} #{version} (#{build_number}) → #{INTERNAL_GROUP}")
+    report_links("qa", variant, api_key, version, build_number, group_name: INTERNAL_GROUP)
   end
 
   # qa → staging: the same build goes to the external group and Beta App Review.
@@ -124,6 +125,7 @@ platform :ios do
       notify_external_testers: true
     )
     UI.success("#{build.app_version} (#{build.version}) → #{EXTERNAL_GROUP}, submitted for Beta App Review")
+    report_links("staging", variant, api_key, build.app_version, build.version, group_name: EXTERNAL_GROUP)
   end
 
   # staging → main: the same build is submitted to the App Store, manual release.
@@ -155,6 +157,7 @@ platform :ios do
       }
     )
     UI.success("#{build.app_version} (#{build.version}) submitted to App Store review (manual release)")
+    report_links("main", variant, api_key, build.app_version, build.version)
   end
 end
 
@@ -189,6 +192,54 @@ def require_beta_group(variant, api_key, name, internal:)
   if group.is_internal_group != internal
     UI.user_error!("TestFlight group '#{name}' must be an #{kind} group, but it is #{internal ? 'external' : 'internal'}. Delete and recreate it.")
   end
+end
+
+# Prints the links for this stage and adds them to the GitHub Actions run summary.
+# A problem here must never fail a release that already went through.
+def report_links(stage, variant, api_key, version, build_number, group_name: nil)
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+  app = Spaceship::ConnectAPI::App.find(app_id(variant))
+  id = app.id
+  asc = "https://appstoreconnect.apple.com/apps/#{id}"
+
+  title, rows =
+    case stage
+    when "qa"
+      ["QA: build uploaded to #{group_name} (internal)", [
+        ["TestFlight app (testers tap this on their iPhone)", "https://beta.itunes.apple.com/v1/app/#{id}"],
+        ["Builds in App Store Connect", "#{asc}/testflight/ios"]
+      ]]
+    when "staging"
+      group = app.get_beta_groups.find { |g| g.name == group_name }
+      links = [
+        ["TestFlight app (testers tap this on their iPhone)", "https://beta.itunes.apple.com/v1/app/#{id}"],
+        ["Builds and Beta App Review status", "#{asc}/testflight/ios"]
+      ]
+      links << ["Public join link for #{group_name}", group.public_link] if group&.public_link_enabled && !group.public_link.to_s.empty?
+      ["Staging: build sent to #{group_name} (external), submitted for Beta App Review", links]
+    else
+      ["Main: submitted to App Store review (manual release)", [
+        ["App Store version and review status", "#{asc}/distribution/ios/version/inflight"],
+        ["Same build in TestFlight", "#{asc}/testflight/ios"]
+      ]]
+    end
+
+  UI.success("#{title} | #{version} (#{build_number})")
+  rows.each { |label, url| UI.success("  #{label}: #{url}") }
+
+  summary = ENV["GITHUB_STEP_SUMMARY"].to_s
+  unless summary.empty?
+    File.open(summary, "a") do |f|
+      f.puts "### #{title}"
+      f.puts ""
+      f.puts "Version **#{version}**, build **#{build_number}**"
+      f.puts ""
+      rows.each { |label, url| f.puts "- [#{label}](#{url})" }
+      f.puts ""
+    end
+  end
+rescue StandardError => e
+  UI.important("Could not build TestFlight links: #{e.message}")
 end
 
 # The uploaded build with this build number (must be processed and not expired).
