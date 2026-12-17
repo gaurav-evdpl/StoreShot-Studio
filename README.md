@@ -1,4 +1,4 @@
-# StoreShot Studio
+# StoreShot Studio App
 
 StoreShot Studio is a native SwiftUI iOS app for creating polished screenshots for App Store, Google Play, and custom marketplace listings. Create multi-page screenshot sets, arrange text and visual elements on a device-sized canvas, then export finished images locally.
 
