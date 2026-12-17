@@ -165,10 +165,6 @@ enum StoreShotResourceBundle {
     )
 
     static var current: Bundle {
-        #if SWIFT_PACKAGE
-        return .module
-        #else
-        return .main
-        #endif
+        .main
     }
 }
