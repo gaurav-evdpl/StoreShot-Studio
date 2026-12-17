@@ -56,7 +56,7 @@ platform :ios do
       pin_signing(variant, target, team_id, profiles[bundle_id], identity)
     end
 
-    # New build number on every upload: UTC time (YYYYMMDDHHMM), bumped if App Store Connect already has that number or higher.
+    # Sequential build number (+1 from latest post-1.0 TestFlight build, or higher if manually set in Xcode).
     build_number = ENV["BUILD_NUMBER_OVERRIDE"].to_s.empty? ? next_build_number(api_key, variant) : ENV["BUILD_NUMBER_OVERRIDE"]
     UI.message("Build number: #{build_number}")
     if variant[:info_plist]
@@ -117,19 +117,10 @@ platform :ios do
     require_beta_group(variant, api_key, EXTERNAL_GROUP, internal: false)
     build = find_build(variant, options[:build] || ENV["PROMOTE_BUILD"], api_key)
 
-    testflight({
-      api_key: api_key,
-      app_identifier: app_id(variant),
-      distribute_only: true,
-      app_platform: "ios",
-      app_version: build.app_version,
-      build_number: build.version,
-      changelog: release_notes("staging", build.app_version, build.version),
-      groups: [EXTERNAL_GROUP],
-      distribute_external: true,
-      notify_external_testers: true
-    }.merge(beta_review_info(variant, api_key)))
-    UI.success("#{build.app_version} (#{build.version}) → #{EXTERNAL_GROUP}, submitted for Beta App Review")
+    cancel_conflicting_beta_review(variant, build, api_key)
+    distribute_external_build(variant, build, api_key)
+    status_note = needs_beta_review_submission?(build) ? "submitted for Beta App Review" : "beta state: #{build.build_beta_detail.external_build_state}"
+    UI.success("#{build.app_version} (#{build.version}) → #{EXTERNAL_GROUP}, #{status_note}")
     ensure_public_link(variant, api_key, EXTERNAL_GROUP)
     report_links("staging", variant, api_key, build.app_version, build.version, group_name: EXTERNAL_GROUP)
   end
@@ -268,10 +259,166 @@ rescue StandardError => e
   UI.important("Could not enable the public link: #{e.message}")
 end
 
+BETA_REVIEW_ACTIVE_STATES = %w[WAITING_FOR_REVIEW IN_REVIEW].freeze
+BETA_DETAIL_ACTIVE_STATES = %w[WAITING_FOR_BETA_REVIEW IN_BETA_REVIEW IN_EXPORT_COMPLIANCE_REVIEW].freeze
+
+def needs_beta_review_submission?(build)
+  return true if build.build_beta_detail.nil?
+  build.ready_for_beta_submission? || build.missing_export_compliance?
+end
+
+def same_version_train?(a, b)
+  return false if a.to_s.empty? || b.to_s.empty?
+  Gem::Version.new(a.to_s) == Gem::Version.new(b.to_s)
+rescue ArgumentError
+  a.to_s == b.to_s
+end
+
+def conflicting_beta_review_builds(app, build, broad: false)
+  filter = { "expired" => false }
+  unless broad
+    filter["betaAppReviewSubmission.betaReviewState"] = BETA_REVIEW_ACTIVE_STATES.join(",")
+    filter["preReleaseVersion.version"] = build.app_version
+  end
+
+  app.get_builds(
+    filter: filter,
+    includes: "betaAppReviewSubmission,buildBetaDetail,preReleaseVersion",
+    sort: "-uploadedDate"
+  ).select do |other|
+    next false if other.id == build.id
+    next false unless other.pre_release_version.nil? || other.pre_release_version.platform == build.platform
+    next true unless broad
+
+    same_version_train?(other.pre_release_version&.version, build.app_version) && (
+      BETA_REVIEW_ACTIVE_STATES.include?(other.beta_app_review_submission&.beta_review_state) ||
+      BETA_DETAIL_ACTIVE_STATES.include?(other.build_beta_detail&.external_build_state)
+    )
+  end
+end
+
+# Apple allows only one build per version train in Beta App Review at a time.
+# Unlike pilot's reject_build_waiting_for_review, never expire the target build itself.
+def cancel_conflicting_beta_review(variant, build, api_key, broad: false)
+  return false unless needs_beta_review_submission?(build)
+
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+  app = build.app || Spaceship::ConnectAPI::App.find(app_id(variant)) || UI.user_error!("No App Store Connect app for #{app_id(variant)}")
+  conflicts = conflicting_beta_review_builds(app, build, broad: broad)
+  return false if conflicts.empty?
+
+  asc_url = "https://appstoreconnect.apple.com/apps/#{app.id}/testflight/ios"
+  conflicts.each do |other|
+    state = other.beta_app_review_submission&.beta_review_state ||
+            other.build_beta_detail&.external_build_state ||
+            "in review"
+    UI.important("Build #{other.app_version} (#{other.version}) is #{state} for Beta App Review; expiring it so #{build.app_version} (#{build.version}) can be submitted.")
+    begin
+      other.expire!
+    rescue Spaceship::UnexpectedResponse => e
+      UI.user_error!(
+        "Could not cancel Beta App Review for #{other.app_version} (#{other.version}) (#{state}): #{e.message}. " \
+        "Wait for its review to finish or cancel it in App Store Connect (#{asc_url}), then re-run."
+      )
+    end
+    UI.success("Expired #{other.app_version} (#{other.version}) to clear Beta App Review for #{build.app_version}")
+  end
+  true
+end
+
+def beta_review_conflict_error?(error)
+  msg = error.message.to_s
+  msg.include?("Another build is in review") || msg.include?("already in beta review")
+end
+
+def distribute_external_build(variant, build, api_key)
+  params = {
+    api_key: api_key,
+    app_identifier: app_id(variant),
+    distribute_only: true,
+    app_platform: "ios",
+    app_version: build.app_version,
+    build_number: build.version,
+    changelog: release_notes("staging", build.app_version, build.version),
+    groups: [EXTERNAL_GROUP],
+    distribute_external: true,
+    notify_external_testers: true
+  }.merge(beta_review_info(variant, api_key))
+
+  max_attempts = 4
+  attempt = 0
+  begin
+    attempt += 1
+    testflight(params.transform_values { |v| v.is_a?(Hash) || v.is_a?(Array) ? v.dup : v })
+  rescue Spaceship::UnexpectedResponse => e
+    raise unless beta_review_conflict_error?(e)
+
+    cancel_conflicting_beta_review(variant, build, api_key, broad: true) if attempt == 1
+    if attempt < max_attempts
+      UI.important("App Store Connect still reports another build in beta review; retrying in 5s (#{attempt}/#{max_attempts - 1})...")
+      sleep(5)
+      retry
+    end
+
+    app_id_num = (build.app&.id || Spaceship::ConnectAPI::App.find(app_id(variant))&.id rescue nil)
+    asc_url = app_id_num ? "https://appstoreconnect.apple.com/apps/#{app_id_num}/testflight/ios" : "App Store Connect → TestFlight"
+    UI.user_error!(
+      "#{e.message} Cancel the active Beta App Review submission or wait for it to finish (#{asc_url}), then re-run."
+    )
+  end
+end
+
+LEGACY_TIMESTAMP_VERSION = "1.0".freeze
+LEGACY_TIMESTAMP_THRESHOLD = 200_000_000_000
+
+def sequential_build_int(raw_build, short_version)
+  return nil if short_version.to_s == LEGACY_TIMESTAMP_VERSION
+  str = raw_build.to_s.strip
+  return nil unless str.match?(/\A\d+\z/)
+  num = str.to_i
+  return nil if num >= LEGACY_TIMESTAMP_THRESHOLD
+  num
+end
+
+def latest_sequential_build_number(api_key, variant)
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+  app = Spaceship::ConnectAPI::App.find(app_id(variant)) || UI.user_error!("No App Store Connect app for #{app_id(variant)}")
+
+  numbers = []
+
+  uploads = Spaceship::ConnectAPI.get_build_uploads(
+    app_id: app.id,
+    filter: { state: "PROCESSING,COMPLETE", platform: "IOS" },
+    limit: 200
+  ).all_pages.flat_map(&:to_models)
+  uploads.each do |u|
+    n = sequential_build_int(u.cf_build_version, u.cf_build_short_version_string)
+    numbers << n if n
+  end
+
+  app.get_builds(includes: "preReleaseVersion", limit: nil).each do |b|
+    next unless b.pre_release_version.nil? || b.pre_release_version.platform == "IOS"
+    n = sequential_build_int(b.version, b.pre_release_version&.version)
+    numbers << n if n
+  end
+
+  numbers.max || 0
+end
+
+def project_build_number(variant)
+  require "xcodeproj"
+  project = Xcodeproj::Project.open(File.join(ROOT, variant[:project]))
+  target = project.targets.find { |t| t.name == variant[:targets].keys.first } || UI.user_error!("Target '#{variant[:targets].keys.first}' not found")
+  raw = target.resolved_build_setting("CURRENT_PROJECT_VERSION", true)[variant[:configuration]].to_s.strip
+  raw.match?(/\A\d+\z/) ? raw.to_i : 0
+end
+
 def next_build_number(api_key, variant)
-  stamp = Time.now.utc.strftime("%Y%m%d%H%M").to_i
-  latest = latest_testflight_build_number(api_key: api_key, app_identifier: app_id(variant), initial_build_number: 0).to_i
-  [stamp, latest + 1].max.to_s
+  latest_remote = latest_sequential_build_number(api_key, variant)
+  local_num = project_build_number(variant)
+  chosen = [latest_remote + 1, local_num].max
+  UI.message("Build number resolution → TestFlight latest (post-1.0): #{latest_remote}, Xcode CURRENT_PROJECT_VERSION: #{local_num}, selected: #{chosen}")
+  chosen.to_s
 end
 
 # Prints the links for this stage and adds them to the GitHub Actions run summary.
@@ -327,7 +474,11 @@ def find_build(variant, number, api_key)
   UI.user_error!("No build number given to promote") if number.to_s.empty?
   Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
   app = Spaceship::ConnectAPI::App.find(app_id(variant)) || UI.user_error!("No App Store Connect app for #{app_id(variant)}")
-  build = Spaceship::ConnectAPI::Build.all(app_id: app.id, build_number: number.to_s, includes: "preReleaseVersion").first
+  build = Spaceship::ConnectAPI::Build.all(
+    app_id: app.id,
+    build_number: number.to_s,
+    includes: Spaceship::ConnectAPI::Build::ESSENTIAL_INCLUDES
+  ).first
   UI.user_error!("Build #{number} not found in App Store Connect") unless build
   UI.user_error!("Build #{number} is #{build.processing_state}, not ready") unless build.processing_state == "VALID"
   UI.user_error!("Build #{number} has expired") if build.expired
