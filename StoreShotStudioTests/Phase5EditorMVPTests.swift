@@ -187,6 +187,123 @@ final class Phase5EditorMVPTests: XCTestCase {
         XCTAssertGreaterThan(resizedFrame.width, initialFrame.width)
     }
 
+    func testElementNearCanvasEdgeCanStillBeEnlarged() {
+        // A template card sitting at the bottom of the page: only 10pt of canvas is left below it.
+        let initialFrame = CGRect(x: 80, y: 734, width: 230, height: 100)
+        let resizedFrame = ElementResizeGeometry.resizedFrame(
+            initialFrame: initialFrame,
+            handle: .bottomRight,
+            translation: CGSize(width: 230, height: 100),
+            rotationDegrees: 0,
+            canvasSize: CGSize(width: 390, height: 844),
+            preservesAspectRatio: true
+        )
+
+        XCTAssertEqual(resizedFrame.width, 460, accuracy: 0.001)
+        XCTAssertEqual(resizedFrame.height, 200, accuracy: 0.001)
+        XCTAssertEqual(resizedFrame.origin, initialFrame.origin)
+    }
+
+    func testTouchingHandleOfOversizedElementDoesNotChangeItsSize() {
+        let initialFrame = CGRect(x: -300, y: -100, width: 990, height: 1040)
+        for preservesAspectRatio in [true, false] {
+            let resizedFrame = ElementResizeGeometry.resizedFrame(
+                initialFrame: initialFrame,
+                handle: .topLeft,
+                translation: .zero,
+                rotationDegrees: 0,
+                canvasSize: CGSize(width: 390, height: 844),
+                preservesAspectRatio: preservesAspectRatio
+            )
+            XCTAssertEqual(resizedFrame.width, initialFrame.width, accuracy: 0.001)
+            XCTAssertEqual(resizedFrame.height, initialFrame.height, accuracy: 0.001)
+        }
+    }
+
+    func testRotatedResizeKeepsOppositeCornerInPlaceOnScreen() {
+        func topLeftOnScreen(_ frame: CGRect, degrees: Double) -> CGPoint {
+            let radians = degrees * .pi / 180
+            let x = -frame.width / 2
+            let y = -frame.height / 2
+            return CGPoint(
+                x: frame.midX + x * cos(radians) - y * sin(radians),
+                y: frame.midY + x * sin(radians) + y * cos(radians)
+            )
+        }
+
+        let initialFrame = CGRect(x: 100, y: 200, width: 120, height: 240)
+        let resizedFrame = ElementResizeGeometry.resizedFrame(
+            initialFrame: initialFrame,
+            handle: .bottomRight,
+            translation: CGSize(width: 40, height: 90),
+            rotationDegrees: 30,
+            canvasSize: CGSize(width: 390, height: 844),
+            preservesAspectRatio: true
+        )
+
+        XCTAssertGreaterThan(resizedFrame.width, initialFrame.width)
+        let before = topLeftOnScreen(initialFrame, degrees: 30)
+        let after = topLeftOnScreen(resizedFrame, degrees: 30)
+        XCTAssertEqual(after.x, before.x, accuracy: 0.001)
+        XCTAssertEqual(after.y, before.y, accuracy: 0.001)
+    }
+
+    func testElementContentScalesWithItsBox() {
+        for type in [ElementType.card, .chart, .uiComponent] {
+            let element = CanvasElement(name: "Scaling", elementType: type)
+            let original = ElementContentScale.content(for: element, width: 180, height: 80)
+            let enlarged = ElementContentScale.content(for: element, width: 360, height: 160)
+            let widened = ElementContentScale.content(for: element, width: 900, height: 80)
+
+            XCTAssertEqual(enlarged, original * 2, accuracy: 0.001)
+            // Stretching one side must not push the content past the other.
+            XCTAssertLessThanOrEqual(widened * 1, 80 / 38 + 0.001)
+        }
+    }
+
+    /// Every template page must look the same in a small preview and in a full-size export.
+    @MainActor
+    func testTemplatesRenderIdenticallyAtEverySize() throws {
+        for template in BundledTemplates.all {
+            for page in template.pages {
+                let small = try averageColors(of: page, width: 195)
+                let large = try averageColors(of: page, width: 780)
+                let difference = zip(small, large).map { abs(Double($0) - Double($1)) }.reduce(0, +)
+                    / Double(small.count)
+                XCTAssertLessThan(difference, 4, "\(template.name) – \(page.pageName)")
+            }
+        }
+    }
+
+    /// Renders a page and box-samples it down to a small grid so two sizes can be compared.
+    @MainActor
+    private func averageColors(of page: ScreenshotPage, width: CGFloat) throws -> [UInt8] {
+        let size = CGSize(width: width, height: width / CanvasPreset.iphone15Pro.aspectRatio)
+        let renderer = ImageRenderer(
+            content: ExportCanvasView(page: page, preset: .iphone15Pro)
+                .frame(width: size.width, height: size.height)
+        )
+        renderer.scale = 1
+        let image = try XCTUnwrap(renderer.cgImage)
+
+        let columns = 39
+        let rows = 84
+        var pixels = [UInt8](repeating: 0, count: columns * rows * 4)
+        try pixels.withUnsafeMutableBytes { buffer in
+            let context = try XCTUnwrap(
+                CGContext(
+                    data: buffer.baseAddress, width: columns, height: rows,
+                    bitsPerComponent: 8, bytesPerRow: columns * 4,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            )
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: columns, height: rows))
+        }
+        return pixels
+    }
+
     func testBadgeLayoutProvidesMoreWidthForLongLabels() {
         let compactWidth = BadgeLayout.recommendedNormalizedWidth(for: "PRO")
         let longWidth = BadgeLayout.recommendedNormalizedWidth(for: "4.9 ★ TOP RATED")

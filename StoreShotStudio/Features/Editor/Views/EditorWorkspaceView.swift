@@ -145,6 +145,8 @@ public struct EditorWorkspaceView: View {
     /// Which pane the elements sheet opens on — the library when adding, the editor when editing.
     @State private var elementsInspectorTab: ElementsInspectorView.InspectorTab = .library
     @State private var zoomScale: CGFloat = 1.0
+    /// The zoom the canvas is currently laid out at. See `settleCanvasLayout()`.
+    @State private var canvasLayoutZoom: CGFloat = 1.0
     @State private var canvasOffset: CGSize = .zero
     @State private var panStartOffset: CGSize?
     @State private var pinchStartZoom: CGFloat?
@@ -847,7 +849,8 @@ public struct EditorWorkspaceView: View {
             decorationTypeRaw: element.decorationTypeRaw,
             chartTypeRaw: element.chartTypeRaw,
             uiComponentTypeRaw: element.uiComponentTypeRaw,
-            badgeVariantRaw: element.badgeVariantRaw
+            badgeVariantRaw: element.badgeVariantRaw,
+            placeholderStyleRaw: element.placeholderStyleRaw
         )
     }
 
@@ -938,6 +941,17 @@ public struct EditorWorkspaceView: View {
             viewportSize: viewportSize,
             zoom: nextZoom
         )
+    }
+
+    /// Lays the canvas out at the current zoom once zooming pauses.
+    ///
+    /// `scaleEffect` only stretches pixels that were already drawn, so text and artwork look soft
+    /// when enlarged. It keeps the gesture itself smooth; re-laying the canvas out afterwards
+    /// redraws everything sharply at the size it is shown.
+    private func settleCanvasLayout() async {
+        try? await Task.sleep(for: .milliseconds(250))
+        guard !Task.isCancelled else { return }
+        canvasLayoutZoom = max(EditorCanvasViewport.fitZoom, zoomScale)
     }
 
     private func fitCanvas() {
@@ -1615,7 +1629,10 @@ public struct EditorWorkspaceView: View {
                                         ),
                                         preset: project.preset,
                                         selectedElementId: $selectedElementId,
-                                        zoomScale: zoomScale,
+                                        zoomScale: zoomScale / canvasLayoutZoom,
+                                        isPanEnabled: zoomScale > EditorCanvasViewport.fitZoom,
+                                        isZooming: pinchStartZoom != nil,
+                                        cornerRadius: 14 * canvasLayoutZoom,
                                         onElementMutated: {
                                             recordSnapshot()
                                         },
@@ -1631,20 +1648,30 @@ public struct EditorWorkspaceView: View {
                                         }
                                     )
 
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .strokeBorder(DesignTokens.Colors.specular(0.2), lineWidth: 1)
+                                    RoundedRectangle(cornerRadius: 14 * canvasLayoutZoom)
+                                        .strokeBorder(
+                                            DesignTokens.Colors.specular(0.2),
+                                            lineWidth: canvasLayoutZoom
+                                        )
                                         .allowsHitTesting(false)
                                 }
-                                .frame(width: fittedWidth, height: fittedHeight)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .scaleEffect(zoomScale)
-                                .offset(canvasOffset)
-                                .shadow(
-                                    color: Color.black.opacity(0.52),
-                                    radius: 20,
-                                    x: 0,
-                                    y: 12
+                                .frame(
+                                    width: fittedWidth * canvasLayoutZoom,
+                                    height: fittedHeight * canvasLayoutZoom
                                 )
+                                .background {
+                                    RoundedRectangle(cornerRadius: 14 * canvasLayoutZoom)
+                                        .fill(Color.black)
+                                        .shadow(
+                                            color: Color.black.opacity(0.52),
+                                            radius: 20 * canvasLayoutZoom,
+                                            x: 0,
+                                            y: 12 * canvasLayoutZoom
+                                        )
+                                }
+                                .scaleEffect(zoomScale / canvasLayoutZoom)
+                                .frame(width: fittedWidth, height: fittedHeight)
+                                .offset(canvasOffset)
 
                                 if pageNeedsScreenshot(page),
                                    idx == activePageIndex,
@@ -1714,6 +1741,9 @@ public struct EditorWorkspaceView: View {
                         )
                     }
                     #endif
+                    .task(id: zoomScale) {
+                        await settleCanvasLayout()
+                    }
                     .accessibilityHint(
                         "Pinch to zoom, drag the canvas to pan, or double-tap to fit."
                     )

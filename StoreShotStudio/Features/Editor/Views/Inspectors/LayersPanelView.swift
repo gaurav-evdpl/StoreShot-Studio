@@ -231,7 +231,8 @@ public struct LayersPanelView: View {
                                     decorationTypeRaw: dup.decorationTypeRaw,
                                     chartTypeRaw: dup.chartTypeRaw,
                                     uiComponentTypeRaw: dup.uiComponentTypeRaw,
-                                    badgeVariantRaw: dup.badgeVariantRaw
+                                    badgeVariantRaw: dup.badgeVariantRaw,
+                                    placeholderStyleRaw: dup.placeholderStyleRaw
                                 )
                                 page.elements.append(dup)
                                 selectedElementId = dup.id

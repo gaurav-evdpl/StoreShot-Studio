@@ -69,6 +69,9 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
     public var chartTypeRaw: String?
     public var uiComponentTypeRaw: String?
     public var badgeVariantRaw: String?
+    /// Which sample app screen a screenshot element shows until an image is imported.
+    /// Optional so projects saved before this field was introduced remain decodable.
+    public var placeholderStyleRaw: String?
     
     public init(
         id: UUID = UUID(),
@@ -104,7 +107,8 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
         decorationTypeRaw: String? = nil,
         chartTypeRaw: String? = nil,
         uiComponentTypeRaw: String? = nil,
-        badgeVariantRaw: String? = nil
+        badgeVariantRaw: String? = nil,
+        placeholderStyleRaw: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -140,6 +144,7 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
         self.chartTypeRaw = chartTypeRaw
         self.uiComponentTypeRaw = uiComponentTypeRaw
         self.badgeVariantRaw = badgeVariantRaw
+        self.placeholderStyleRaw = placeholderStyleRaw
     }
 }
 

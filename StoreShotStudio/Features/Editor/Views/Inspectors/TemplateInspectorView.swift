@@ -20,6 +20,13 @@ public struct TemplateInspectorView: View {
         self.onApplyTemplate = onApplyTemplate
     }
     
+    /// The page fitted inside the 118 × 170 tile with an 8pt margin.
+    private var thumbnailSize: CGSize {
+        let aspectRatio = max(0.01, project.preset.aspectRatio)
+        let width = min(102, 154 * aspectRatio)
+        return CGSize(width: width, height: width / aspectRatio)
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
             HStack {
@@ -40,11 +47,16 @@ public struct TemplateInspectorView: View {
                                     RoundedRectangle(cornerRadius: DesignTokens.Radii.lg)
                                         .fill(DesignTokens.Colors.surfaceContainerLowest)
                                     
-                                    if let firstPage = template.pages.first {
-                                        ExportCanvasView(page: firstPage, preset: project.preset)
-                                            .aspectRatio(project.preset.aspectRatio, contentMode: .fit)
-                                            .padding(8)
-                                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.md))
+                                    if let firstPage = template
+                                        .pages(fittingAspectRatio: project.preset.aspectRatio)
+                                        .first {
+                                        PageThumbnailView(
+                                            page: firstPage,
+                                            preset: project.preset,
+                                            size: thumbnailSize
+                                        )
+                                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radii.md))
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     }
                                     
                                     Text(template.category)

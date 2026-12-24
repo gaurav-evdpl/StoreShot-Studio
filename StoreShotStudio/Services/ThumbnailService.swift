@@ -72,7 +72,13 @@ public final class ThumbnailService {
             return cached
         }
 
-        guard let rendered = render(page: page, preset: preset, size: size, scale: scale) else {
+        // Lay the page out at its real aspect ratio and let the caller crop. Squeezing it into a
+        // differently shaped slot would move every layer.
+        let aspectRatio = max(0.01, CGFloat(preset.aspectRatio))
+        let canvasWidth = max(size.width, size.height * aspectRatio)
+        let canvasSize = CGSize(width: canvasWidth, height: canvasWidth / aspectRatio)
+
+        guard let rendered = render(page: page, preset: preset, size: canvasSize, scale: scale) else {
             return nil
         }
 

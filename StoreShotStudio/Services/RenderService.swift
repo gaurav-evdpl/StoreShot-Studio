@@ -230,6 +230,9 @@ public struct ExportCanvasView: View {
                     }
                 }
             }
+            // Layers may bleed off the page; previews must crop them the way an export does.
+            .frame(width: w, height: h)
+            .clipped()
         }
         // Materials render as empty pixels through `ImageRenderer`, so every glass surface in
         // this tree draws its opaque approximation instead. Setting it once here covers the

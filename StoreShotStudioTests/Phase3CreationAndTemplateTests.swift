@@ -56,6 +56,41 @@ final class Phase3CreationAndTemplateTests: XCTestCase {
         }
     }
     
+    func testTemplatesKeepPhoneProportionsOnEveryCanvas() throws {
+        let deviceAspect = DeviceFrameProfile.iPhone15Pro.portraitChassisAspectRatio
+
+        for preset in CanvasPreset.allPresets {
+            for template in templateRepo.allTemplates() {
+                let project = templateRepo.createProject(from: template, projectName: "Fit", preset: preset)
+                for element in project.pages.flatMap(\.elements) where element.elementType == .screenshot {
+                    let aspect = element.normalizedWidth * Double(preset.pixelWidth)
+                        / (element.normalizedHeight * Double(preset.pixelHeight))
+                    XCTAssertEqual(aspect, deviceAspect, accuracy: deviceAspect * 0.02, preset.name)
+                }
+            }
+        }
+    }
+
+    func testTemplatePlaceholderSurvivesCloningAndOldProjectsStillDecode() throws {
+        let template = try XCTUnwrap(templateRepo.template(withId: "pulse_fit"))
+        let project = templateRepo.createProject(from: template, projectName: "Fit")
+        let screenshot = try XCTUnwrap(
+            project.pages[0].elements.first { $0.elementType == .screenshot }
+        )
+        XCTAssertEqual(screenshot.placeholderStyleRaw, "fitness")
+
+        var json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(screenshot)) as? [String: Any]
+        )
+        json.removeValue(forKey: "placeholderStyleRaw")
+        let decoded = try JSONDecoder().decode(
+            CanvasElement.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+        XCTAssertNil(decoded.placeholderStyleRaw)
+        XCTAssertEqual(MockScreenStyle(storedValue: nil), .finance)
+    }
+
     func testCanvasPresetCustomDimensionValidation() {
         let customPreset = CanvasPreset(
             id: "custom_1080x1920",
