@@ -7,12 +7,13 @@
 # 1. Finds every PR that is new in this stage. A promotion PR (QA → Staging → main) is only a container,
 #    so the PRs inside it are used, back to the last build released to the same stage.
 # 2. Collects their descriptions, comments, reviews, commits, changed files and the app code diff.
-# 3. Asks Claude to turn that into notes. Without ANTHROPIC_API_KEY, or when the call fails, the notes are
+# 3. Asks Gemini to turn that into notes. Without GEMINI_API_KEY, or when the call fails, the notes are
 #    built from the PR titles and changed files instead. Notes must never fail a release.
 #
 # Needs git history with tags, and the gh CLI (GH_TOKEN).
 
 require "json"
+require "net/http"
 require "open3"
 
 STAGE = ENV.fetch("STAGE")                      # qa / staging / main
@@ -25,7 +26,8 @@ PROMOTION_HEADS = %w[QA Staging].freeze         # PRs from these branches only m
 APP_CODE = %w[StoreShotStudio].freeze           # the diff sent to the AI; other files are listed by name only
 SCREENS = %r{\AStoreShotStudio/Features/([^/]+)/}
 MAX_DIFF_CHARS = 200_000
-MODEL = :"claude-opus-5-6"
+MODEL = "gemini-4-hydrogen"
+GEMINI_URL = URI(ENV.fetch("GEMINI_URL", "https://generativelanguage.googleapis.com/v1beta/interactions"))
 
 def run(*cmd)
   out, err, status = Open3.capture3(*cmd)
@@ -182,30 +184,54 @@ def material(data)
   TEXT
 end
 
+# POST with two retries when Gemini is busy or the network drops.
+def ask_gemini(body)
+  request = Net::HTTP::Post.new(GEMINI_URL, "Content-Type" => "application/json",
+                                            "x-goog-api-key" => ENV.fetch("GEMINI_API_KEY"),
+                                            "Api-Revision" => "2026-05-20")
+  request.body = JSON.generate(body)
+  attempt = 0
+  begin
+    attempt += 1
+    response = Net::HTTP.start(GEMINI_URL.host, GEMINI_URL.port, use_ssl: GEMINI_URL.scheme == "https",
+                                                                 open_timeout: 15, read_timeout: 120) { |http| http.request(request) }
+    raise IOError, "HTTP #{response.code}" if response.code.to_i == 429 || response.code.to_i >= 500
+  rescue IOError, SystemCallError, SocketError, Timeout::Error
+    raise if attempt == 3
+    sleep(attempt * 5)
+    retry
+  end
+  return JSON.parse(response.body) if response.is_a?(Net::HTTPSuccess)
+  detail = [JSON.parse(response.body)].flatten.first.dig("error", "message") rescue nil   # errors can come in a list
+  raise "HTTP #{response.code} #{detail}"
+end
+
 # Parsed notes, or nil when the AI is not configured or did not answer usefully.
 def ai_notes(data)
-  if ENV["ANTHROPIC_API_KEY"].to_s.empty?
-    warn_ci("ANTHROPIC_API_KEY is not set, so the notes were built from PR titles without AI.")
+  if ENV["GEMINI_API_KEY"].to_s.empty?
+    warn_ci("GEMINI_API_KEY is not set, so the notes were built from PR titles without AI.")
     return nil
   end
-  require "anthropic"
-  client = Anthropic::Client.new(timeout: 120, max_retries: 2)
-  message = client.beta.messages.create(
+  reply = ask_gemini(
     model: MODEL,
-    max_tokens: 16_000,
-    system_: SYSTEM,
-    messages: [{ role: "user", content: material(data) }],
-    output_config: { effort: :medium, format: { type: :json_schema, schema: SCHEMA } },
-    fallbacks: :default,                        # a declined request is retried on another model
-    betas: ["server-side-fallback-2026-07-01"]
+    system_instruction: SYSTEM,
+    input: material(data),
+    response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
+    generation_config: { thinking_level: "medium", max_output_tokens: 16_000 },
+    store: false                                # don't keep our code and PRs as a saved interaction
   )
-  unless message.stop_reason == :end_turn
-    warn_ci("The AI stopped with #{message.stop_reason}, so the notes were built from PR titles.")
+  unless reply["status"] == "completed"
+    warn_ci("The AI stopped with status #{reply['status']}, so the notes were built from PR titles.")
     return nil
   end
-  puts "AI notes by #{message.model} (#{message.usage.input_tokens} tokens in, #{message.usage.output_tokens} out)"
-  JSON.parse(message.content.select { |b| b.type == :text }.last.text)
-rescue LoadError, StandardError => e
+  text = reply["steps"].select { |step| step["type"] == "model_output" }
+                       .flat_map { |step| step["content"] }.select { |c| c["type"] == "text" }.map { |c| c["text"] }.join
+  notes = JSON.parse(text)
+  missing = SCHEMA[:required].reject { |key| notes.key?(key) }
+  raise "missing #{missing.join(', ')}" unless missing.empty?
+  puts "AI notes by #{MODEL} (#{reply.dig('usage', 'total_tokens')} tokens)"
+  notes
+rescue StandardError => e
   warn_ci("AI notes failed (#{e.class}: #{e.message[0, 200]}), so the notes were built from PR titles.")
   nil
 end

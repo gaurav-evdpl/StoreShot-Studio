@@ -83,13 +83,13 @@ jobs:
           bundler-cache: true
 
       # PRs, comments and code changes since the last release to this stage → "What to Test".
-      # Without the ANTHROPIC_API_KEY secret the notes are built from PR titles.
+      # Without the GEMINI_API_KEY secret the notes are built from PR titles.
       - name: Write tester notes
         continue-on-error: true   # notes must never stop a release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: bundle exec ruby scripts/release_notes.rb "$RUNNER_TEMP/release-notes.txt"
 
       - name: Write distribution certificate
