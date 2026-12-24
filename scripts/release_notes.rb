@@ -10,7 +10,7 @@
 # 3. Asks Gemini to turn that into notes. Without GEMINI_API_KEY, or when the call fails, the notes are
 #    built from the PR titles and changed files instead. Notes must never fail a release.
 #
-# A build without app changes gets a short fixed text and no AI call: there is nothing to test in it.
+# A build without app changes describes the last build that had some, because that is still what testers should look at.
 #
 # Needs git history with tags, and the gh CLI (GH_TOKEN).
 
@@ -26,7 +26,8 @@ OUTPUT = ARGV.fetch(0)
 
 PROMOTION_HEADS = %w[QA Staging].freeze         # PRs from these branches only move a build forward
 APP_CODE = %w[StoreShotStudio].freeze           # the diff sent to the AI; other files are listed by name only
-APP_FILES = %r{\AStoreShotStudio(\.xcodeproj)?/}  # a build that touches none of these is the same app as before
+APP_FILES = %w[StoreShotStudio StoreShotStudio.xcodeproj].freeze   # a build that touches none of these is the same app
+MAX_LOOKBACK = 3                                # how many app changes to go back to find one that testers can notice
 SCREENS = %r{\AStoreShotStudio/Features/([^/]+)/}
 MAX_DIFF_CHARS = 200_000
 MODEL = "gemini-4-hydrogen"
@@ -56,16 +57,34 @@ end
 
 # ───────────── collect ─────────────
 
-# The last commit released to this stage. Runs that failed left no tag, so their changes are included again.
-def previous_release
-  tag = run("git", "tag", "--merged", SHA, "--sort=-creatordate", "-l", "tf/#{STAGE}/#{APP}/*")
-        .lines(chomp: true).find { |t| run("git", "rev-parse", "#{t}^{commit}").strip != run("git", "rev-parse", "#{SHA}^{commit}").strip }
-  return tag if tag
+def app_changed?(from, to)
+  !run("git", "diff", "--name-only", from, to, "--", *APP_FILES).strip.empty?
+end
 
-  # Nothing released to this stage yet: start before its first promotion, not just at the latest merge.
+# Where the notes can start, newest first: the earlier releases to this stage that had a different app than the release
+# after them. Builds 23 (new screen), 24 and 25 (pipeline only): the notes of 25 start at 22, so they describe 23.
+# Runs that failed left no tag, so their changes are included again.
+def starting_points
+  tags = run("git", "tag", "--merged", SHA, "--sort=-creatordate", "-l", "tf/#{STAGE}/#{APP}/*").lines(chomp: true)
+  released = tags.reject { |t| run("git", "rev-parse", "#{t}^{commit}") == run("git", "rev-parse", "#{SHA}^{commit}") }
+  # "What's New" on the App Store covers one version, so it never repeats an older one.
+  released = released.first(1) if STAGE == "main"
+  released = [before_first_release] if released.empty?
+
+  newer = SHA
+  released.select { |base| app_changed?(base, newer).tap { |changed| newer = base if changed } }
+end
+
+# Nothing released to this stage yet: start before its first promotion, not just at the latest merge.
+def before_first_release
   first = run("git", "log", "--first-parent", "--format=%H %s", SHA)
           .lines(chomp: true).reverse.find { |l| l.match?(%r{ from [^/\s]+/(#{PROMOTION_HEADS.join('|')})\z}) }
   run("git", "rev-parse", "#{first ? first[/\A\h+/] : SHA}^1").strip
+end
+
+# The merged PR that started this run.
+def trigger_pr
+  gh_list("commits/#{SHA}/pulls").find { |pr| pr["merged_at"] && pr["merge_commit_sha"] == SHA }&.fetch("number")
 end
 
 def pr_numbers(subjects)
@@ -95,10 +114,8 @@ rescue StandardError => e
   nil
 end
 
-def collect
-  base = previous_release
+def collect(base, trigger)
   subjects = run("git", "log", "--format=%s", "#{base}..#{SHA}").lines(chomp: true)
-  trigger = gh_list("commits/#{SHA}/pulls").find { |pr| pr["merged_at"] && pr["merge_commit_sha"] == SHA }&.fetch("number")
   # A squash-merged promotion hides the merge commits, but the PR still lists them.
   subjects += gh_list("pulls/#{trigger}/commits").map { |c| c.dig("commit", "message").to_s.lines.first.to_s.strip } if trigger
 
@@ -110,10 +127,6 @@ def collect
     files: run("git", "diff", "--name-status", base, SHA).lines(chomp: true),
     diff: run("git", "diff", "--unified=2", base, SHA, "--", *APP_CODE.map { |dir| ":(glob)#{dir}/**/*.swift" })
   }
-end
-
-def app_changed?(data)
-  data[:files].any? { |f| f.split("\t").drop(1).any? { |path| path.match?(APP_FILES) } }
 end
 
 # ───────────── AI notes ─────────────
@@ -260,15 +273,16 @@ def bullets(items)
   items.map { |i| "• #{i.strip}" }
 end
 
-# Nothing a tester could notice. Empty for the App Store, where the Fastfile has its own default line.
+# No change a tester could notice in any recent build. Empty for the App Store, where the Fastfile has a default line.
 def format_unchanged
   return "" if STAGE == "main"
   "Nothing you can see in the app has changed since the last build, so there is nothing new to test.\n\n" \
     "Found a problem anyway? Take a screenshot in the app and share it as beta feedback."
 end
 
+# nil when the AI found nothing that testers can notice.
 def format_ai(notes)
-  return format_unchanged if notes["whats_new"].empty? && notes["what_to_test"].empty?
+  return if notes["whats_new"].empty? && notes["what_to_test"].empty?
   return [notes["summary"], *bullets(notes["whats_new"])].join("\n") if STAGE == "main"
   checks = notes["what_to_test"].each_with_index.map do |c, i|
     area, steps, expected = c.values_at("area", "steps", "expected").map(&:strip)
@@ -300,24 +314,21 @@ def format_plain(data)
   ].compact.join("\n\n")
 end
 
-data = collect
-puts "Changes since #{data[:base]}: PRs #{data[:prs].map { |pr| "##{pr[:number]}" }.join(', ')}; " \
-     "#{data[:commits].size} commits, #{data[:files].size} files, #{data[:prs].sum { |pr| pr[:comments].size }} comments"
-
-if app_changed?(data)
+trigger = trigger_pr
+text = nil
+starting_points.first(MAX_LOOKBACK).each do |base|
+  data = collect(base, trigger)
+  puts "Changes since #{base}: PRs #{data[:prs].map { |pr| "##{pr[:number]}" }.join(', ')}; " \
+       "#{data[:commits].size} commits, #{data[:files].size} files, #{data[:prs].sum { |pr| pr[:comments].size }} comments"
   ai = ai_notes(data)
   text = ai ? format_ai(ai) : format_plain(data)
-else
-  puts "No app files changed, so the AI was not asked."
-  text = format_unchanged
+  break if text
+  puts "Nothing visible since #{base}, looking further back."
 end
-if STAGE == "qa"
-  refs = data[:prs].reject { |pr| pr[:promotion] }.map { |pr| "##{pr[:number]}" }
-  text += "\n\nPRs: #{refs.join(', ')}" unless refs.empty?
-end
+text ||= format_unchanged
 File.write(OUTPUT, "#{text}\n")
 puts "", text
 
 if (env = ENV["GITHUB_ENV"])
-  File.write(env, "RELEASE_NOTES_FILE=#{File.expand_path(OUTPUT)}\nRELEASE_PR=#{data[:trigger]}\n", mode: "a")
+  File.write(env, "RELEASE_NOTES_FILE=#{File.expand_path(OUTPUT)}\nRELEASE_PR=#{trigger}\n", mode: "a")
 end
