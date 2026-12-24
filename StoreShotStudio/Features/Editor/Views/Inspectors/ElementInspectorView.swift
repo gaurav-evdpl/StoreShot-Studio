@@ -293,7 +293,8 @@ public struct ElementInspectorView: View {
                 return [field("name", "Widget Title", "Total Revenue", .name),
                         field("primary", "Metric Value", "$45,290", .primary)]
             default:
-                return []
+                return [field("primary", "Title", "", .primary),
+                        field("secondary", "Value Label", "", .secondary)]
             }
         case .uiComponent:
             switch element.uiComponentTypeRaw {

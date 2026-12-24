@@ -374,7 +374,8 @@ public struct PagesInspectorView: View {
             decorationTypeRaw: element.decorationTypeRaw,
             chartTypeRaw: element.chartTypeRaw,
             uiComponentTypeRaw: element.uiComponentTypeRaw,
-            badgeVariantRaw: element.badgeVariantRaw
+            badgeVariantRaw: element.badgeVariantRaw,
+            placeholderStyleRaw: element.placeholderStyleRaw
         )
     }
 }

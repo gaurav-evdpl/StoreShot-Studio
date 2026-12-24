@@ -180,15 +180,9 @@ private struct FeaturedTemplateHero: View {
 
                 Spacer(minLength: 8)
 
-                ZStack {
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(DesignTokens.Colors.surfaceContainerLowest.opacity(0.72))
-
-                    TemplateThumbnailPreview(template: template)
-                        .padding(7)
-                }
-                .frame(width: 82, height: 112)
-                .rotationEffect(.degrees(2))
+                TemplateThumbnailPreview(template: template)
+                    .frame(width: 70, height: 70 / CanvasPreset.iphone15Pro.aspectRatio)
+                    .rotationEffect(.degrees(3))
                 .accessibilityHidden(true)
             }
             .padding(18)
@@ -360,7 +354,7 @@ private struct ProfessionalTemplateCard: View {
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 10) {
-                ZStack(alignment: .bottomLeading) {
+                ZStack(alignment: .bottomTrailing) {
                     RoundedRectangle(cornerRadius: 16)
                         .fill(
                             LinearGradient(
@@ -448,110 +442,44 @@ private struct ProfessionalTemplateCard: View {
     }
 }
 
+/// Shows the template's real pages, so the gallery matches what opens in the editor.
 private struct TemplateThumbnailPreview: View {
     let template: ScreenshotTemplate
 
-    private var firstPage: ScreenshotPage? {
-        template.pages.first
-    }
-
-    private var title: String {
-        firstPage?.elements.first(where: { $0.elementType == .text })?.textContent
-            ?? template.name
-    }
-
-    private var primaryColor: Color {
-        color(
-            from: firstPage?.background.primaryColorHex
-                ?? template.defaultPaletteHexes.first
-                ?? "#6c5ce7",
-            fallback: 0x6c5ce7
-        )
-    }
-
-    private var secondaryColor: Color {
-        color(
-            from: firstPage?.background.secondaryColorHex
-                ?? template.defaultPaletteHexes.dropFirst().first
-                ?? "#13121b",
-            fallback: 0x13121b
-        )
-    }
-
     var body: some View {
         GeometryReader { geometry in
+            let aspectRatio = CanvasPreset.iphone15Pro.aspectRatio
+            let height = min(geometry.size.height, geometry.size.width / aspectRatio)
+            let size = CGSize(width: height * aspectRatio, height: height)
+            let backPages = template.pages.dropFirst().prefix(1)
+            // Only fan the second page out where there is width left for it.
+            let showsBackPage = geometry.size.width > size.width * 1.35
+
             ZStack {
-                LinearGradient(
-                    colors: [
-                        primaryColor.opacity(0.95),
-                        secondaryColor.opacity(0.88),
-                        DesignTokens.Colors.surfaceContainerLowest
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(template.category.uppercased())
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.72))
-
-                    Text(title)
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.72)
-                        .frame(maxWidth: geometry.size.width * 0.82, alignment: .leading)
-
-                    Spacer()
-
-                    HStack(alignment: .bottom) {
-                        VStack(alignment: .leading, spacing: 5) {
-                            Capsule()
-                                .fill(.white.opacity(0.42))
-                                .frame(width: 44, height: 5)
-                            Capsule()
-                                .fill(.white.opacity(0.24))
-                                .frame(width: 30, height: 5)
-                        }
-
-                        Spacer()
-
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color.black.opacity(0.7))
-                                .frame(width: 42, height: 82)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .strokeBorder(.white.opacity(0.22), lineWidth: 1)
-                                }
-
-                            VStack(spacing: 4) {
-                                Capsule()
-                                    .fill(primaryColor.opacity(0.8))
-                                    .frame(width: 21, height: 4)
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(.white.opacity(0.18))
-                                    .frame(width: 26, height: 24)
-                                Capsule()
-                                    .fill(secondaryColor.opacity(0.8))
-                                    .frame(width: 22, height: 4)
-                                Capsule()
-                                    .fill(.white.opacity(0.18))
-                                    .frame(width: 17, height: 4)
-                            }
-                        }
-                        .rotationEffect(.degrees(-4))
+                if showsBackPage {
+                    ForEach(backPages) { page in
+                        thumbnail(page, size: size)
+                            .scaleEffect(0.86)
+                            .rotationEffect(.degrees(7))
+                            .offset(x: size.width * 0.34)
                     }
                 }
-                .padding(12)
+
+                if let firstPage = template.pages.first {
+                    thumbnail(firstPage, size: size)
+                        .offset(x: showsBackPage && !backPages.isEmpty ? -size.width * 0.16 : 0)
+                }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }
     }
 
-    private func color(from value: String, fallback: UInt) -> Color {
-        Color(appHex: value, fallback: fallback)
+    private func thumbnail(_ page: ScreenshotPage, size: CGSize) -> some View {
+        let shape = RoundedRectangle(cornerRadius: size.width * 0.09, style: .continuous)
+        return PageThumbnailView(page: page, preset: .iphone15Pro, size: size)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8) }
+            .shadow(color: Color.black.opacity(0.3), radius: 6, y: 3)
     }
 }
 

@@ -21,7 +21,7 @@ public final class TemplateRepository: Sendable {
     public func createProject(from template: ScreenshotTemplate, projectName: String, preset: CanvasPreset = .iphone15Pro) -> StoreProject {
         let newProjectId = UUID()
         
-        let clonedPages = template.pages.map { page in
+        let clonedPages = template.pages(fittingAspectRatio: preset.aspectRatio).map { page in
             let newPageId = UUID()
             let clonedElements = page.elements.map(cloneElement)
             
@@ -80,7 +80,8 @@ public final class TemplateRepository: Sendable {
             decorationTypeRaw: element.decorationTypeRaw,
             chartTypeRaw: element.chartTypeRaw,
             uiComponentTypeRaw: element.uiComponentTypeRaw,
-            badgeVariantRaw: element.badgeVariantRaw
+            badgeVariantRaw: element.badgeVariantRaw,
+            placeholderStyleRaw: element.placeholderStyleRaw
         )
     }
 }
