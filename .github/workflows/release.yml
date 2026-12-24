@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: write          # to tag commits with the build number
-  pull-requests: read
+  pull-requests: write    # to read PR comments and post the TestFlight link
 
 env:
   LANG: en_US.UTF-8
@@ -45,30 +45,6 @@ jobs:
         with:
           fetch-depth: 0          # full history + tags, to find the promoted build
           fetch-tags: true
-
-      - name: Summarise merged PR for release notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          BRANCH: ${{ github.ref_name }}
-        run: |
-          notes="$RUNNER_TEMP/release-notes.txt"
-          pr=$(gh api "repos/$REPO/commits/$GIT_SHA/pulls" \
-                 --jq "[.[] | select(.merged_at != null and .base.ref == \"$BRANCH\")][0] // empty")
-          if [ -n "$pr" ]; then
-            number=$(jq -r .number <<<"$pr")
-            {
-              if [ "$STAGE" != main ]; then jq -r '"#\(.number) \(.title) (by \(.user.login))"' <<<"$pr"; echo; fi
-              body=$(jq -r '.body // ""' <<<"$pr" | perl -0pe 's/<!--.*?-->//gs; s/\r//g; s/\n{3,}/\n\n/g; s/^\s+|\s+$//g')
-              if [ -n "$body" ]; then echo "$body"
-              else gh api "repos/$REPO/pulls/$number/commits" --paginate --jq '.[].commit.message | split("\n")[0] | "- " + .'
-              fi
-            } > "$notes"
-          else
-            git log -1 --format='%s%n%n%b' "$GIT_SHA" > "$notes"
-          fi
-          echo "RELEASE_NOTES_FILE=$notes" >> "$GITHUB_ENV"
-          cat "$notes"
 
       # Staging / main: find the build to promote from the previous stage's tag.
       - name: Find build to promote
@@ -105,6 +81,16 @@ jobs:
         with:
           ruby-version: "3.4"
           bundler-cache: true
+
+      # PRs, comments and code changes since the last release to this stage → "What to Test".
+      # Without the ANTHROPIC_API_KEY secret the notes are built from PR titles.
+      - name: Write tester notes
+        continue-on-error: true   # notes must never stop a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: bundle exec ruby scripts/release_notes.rb "$RUNNER_TEMP/release-notes.txt"
 
       - name: Write distribution certificate
         if: env.STAGE == 'qa'
@@ -148,6 +134,13 @@ jobs:
           git tag "$tag" "$GIT_SHA"
           git push origin "$tag"
           echo "Tagged $tag"
+
+      - name: 📲 TestFlight link and what to check
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bundle exec ruby scripts/announce_release.rb
 
       - name: Upload IPA and dSYMs
         if: always() && env.STAGE == 'qa'
