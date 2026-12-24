@@ -10,6 +10,8 @@
 # 3. Asks Gemini to turn that into notes. Without GEMINI_API_KEY, or when the call fails, the notes are
 #    built from the PR titles and changed files instead. Notes must never fail a release.
 #
+# A build without app changes gets a short fixed text and no AI call: there is nothing to test in it.
+#
 # Needs git history with tags, and the gh CLI (GH_TOKEN).
 
 require "json"
@@ -24,6 +26,7 @@ OUTPUT = ARGV.fetch(0)
 
 PROMOTION_HEADS = %w[QA Staging].freeze         # PRs from these branches only move a build forward
 APP_CODE = %w[StoreShotStudio].freeze           # the diff sent to the AI; other files are listed by name only
+APP_FILES = %r{\AStoreShotStudio(\.xcodeproj)?/}  # a build that touches none of these is the same app as before
 SCREENS = %r{\AStoreShotStudio/Features/([^/]+)/}
 MAX_DIFF_CHARS = 200_000
 MODEL = "gemini-4-hydrogen"
@@ -109,11 +112,17 @@ def collect
   }
 end
 
+def app_changed?(data)
+  data[:files].any? { |f| f.split("\t").drop(1).any? { |path| path.match?(APP_FILES) } }
+end
+
 # ───────────── AI notes ─────────────
 
 AUDIENCE = {
-  "qa" => "internal QA testers. They know the app and want precise steps, edge cases and risky areas.",
-  "staging" => "external beta testers. They are ordinary users: plain words, no code, file, branch, PR or people names.",
+  "qa" => "internal QA testers. They know the app and want precise steps, edge cases and risky areas. " \
+          "When a refactor could have broken a screen, add a check for that screen.",
+  "staging" => "external beta testers. They are ordinary users: plain words, no code, file, branch, PR or people names. " \
+               "At most 3 checks. Write steps and expected as full, friendly sentences that read well one after the other.",
   "main" => "App Store customers reading \"What's New\". Benefits only, plain words. Never mention testing, bugs still open, " \
             "internal discussion, code, PRs or people. Leave what_to_test and good_to_know empty."
 }.freeze
@@ -129,8 +138,11 @@ SYSTEM = <<~TEXT
   - Testing hints, caveats and requests in PR descriptions and comments matter most: carry them into the checks.
     When a comment was addressed by a later commit, describe the final behaviour.
   - Each check names a screen or feature, what to do there, and what should happen. Most important first, at most 7.
-  - Leave out build pipeline, signing, README and refactoring work that users can't see. If nothing visible changed, say so
-    in the summary, leave whats_new empty, and ask for one short smoke test of the main flow.
+  - Every check must exercise something that changed in this build. Never add a general check of the main flow.
+  - Be specific: name the screen, the button and the result. Avoid empty phrases such as "works smoothly", "without issues",
+    "various improvements" and "behind-the-scenes updates".
+  - Leave out build pipeline, signing, README, version number and refactoring work that users can't see. If nothing visible
+    changed, leave whats_new and what_to_test empty.
   - Write plain text without Markdown. Keep the whole result under 2500 characters.
 TEXT
 
@@ -238,6 +250,8 @@ end
 
 # ───────────── text ─────────────
 
+CHECKS_TITLE = STAGE == "qa" ? "PLEASE CHECK" : "WHAT TO TRY"
+
 def section(title, lines)
   lines.empty? ? nil : "#{title}\n#{lines.join("\n")}"
 end
@@ -246,15 +260,24 @@ def bullets(items)
   items.map { |i| "• #{i.strip}" }
 end
 
+# Nothing a tester could notice. Empty for the App Store, where the Fastfile has its own default line.
+def format_unchanged
+  return "" if STAGE == "main"
+  "Nothing you can see in the app has changed since the last build, so there is nothing new to test.\n\n" \
+    "Found a problem anyway? Take a screenshot in the app and share it as beta feedback."
+end
+
 def format_ai(notes)
+  return format_unchanged if notes["whats_new"].empty? && notes["what_to_test"].empty?
   return [notes["summary"], *bullets(notes["whats_new"])].join("\n") if STAGE == "main"
   checks = notes["what_to_test"].each_with_index.map do |c, i|
-    "#{i + 1}. #{c['area']}: #{c['steps'].strip}\n   Expected: #{c['expected'].strip}"
+    area, steps, expected = c.values_at("area", "steps", "expected").map(&:strip)
+    STAGE == "qa" ? "#{i + 1}. #{area}: #{steps}\n   Expected: #{expected}" : "• #{area}: #{steps} #{expected}"
   end
   [
     notes["summary"],
     section("WHAT'S NEW", bullets(notes["whats_new"])),
-    section("PLEASE CHECK", checks),
+    section(CHECKS_TITLE, checks),
     section("GOOD TO KNOW", bullets(notes["good_to_know"]))
   ].compact.join("\n\n")
 end
@@ -267,14 +290,12 @@ def format_plain(data)
 
   screens = data[:files].filter_map { |f| f.split("\t").last[SCREENS, 1] }.uniq
                         .map { |s| s.gsub(/(?<=[a-z])(?=[A-Z])/, " ").capitalize }
-  app_changed = data[:files].any? { |f| f.split("\t").last.start_with?(*APP_CODE.map { |dir| "#{dir}/" }) }
-  screens = [app_changed ? "The main flow: create a project, edit it, export it" : "No app changes. A quick smoke test is enough."] if screens.empty?
   # Comments are team talk, so only internal testers see them as written.
   comments = STAGE == "qa" ? changes.flat_map { |pr| pr[:comments] } : []
   [
     written.empty? ? nil : written,
     section("CHANGES", bullets(changes.empty? ? data[:commits] : changes.map { |pr| pr[:title] })),
-    section("PLEASE CHECK", bullets(screens)),
+    section(CHECKS_TITLE, bullets(screens)),
     section("FROM PR COMMENTS", bullets(comments))
   ].compact.join("\n\n")
 end
@@ -283,8 +304,13 @@ data = collect
 puts "Changes since #{data[:base]}: PRs #{data[:prs].map { |pr| "##{pr[:number]}" }.join(', ')}; " \
      "#{data[:commits].size} commits, #{data[:files].size} files, #{data[:prs].sum { |pr| pr[:comments].size }} comments"
 
-ai = ai_notes(data)
-text = ai ? format_ai(ai) : format_plain(data)
+if app_changed?(data)
+  ai = ai_notes(data)
+  text = ai ? format_ai(ai) : format_plain(data)
+else
+  puts "No app files changed, so the AI was not asked."
+  text = format_unchanged
+end
 if STAGE == "qa"
   refs = data[:prs].reject { |pr| pr[:promotion] }.map { |pr| "##{pr[:number]}" }
   text += "\n\nPRs: #{refs.join(', ')}" unless refs.empty?
