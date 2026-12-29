@@ -11,7 +11,7 @@ StoreShot Studio is a native SwiftUI iOS app for creating polished screenshots f
 - Import images from the photo library and add text, frames, backgrounds, cards, decorations, and other elements.
 - Customize solid and linear-gradient backgrounds, opacity, alignment, snapping, and guides.
 - Undo and redo canvas edits.
-- Render PNG or JPEG exports locally, save exports to Photos, and receive a local confirmation notification after saving.
+- Render PNG or JPEG exports locally, compressed to 5 MB or less per image, save exports to Photos, and receive a local confirmation notification after saving.
 - Keep project data and exports in the app sandbox; no backend is required.
 
 ## Requirements
