@@ -11,17 +11,21 @@ public struct ExportBatchResult: Sendable {
     public let totalFileSizeBytes: Int64
     public let pageCount: Int
     public let format: RenderFormat
+    /// Pages exported below the requested dimensions to stay within the file size limit.
+    public let resizedPageCount: Int
     
     public init(
         exportedURLs: [URL],
         totalFileSizeBytes: Int64,
         pageCount: Int,
-        format: RenderFormat = .png
+        format: RenderFormat = .png,
+        resizedPageCount: Int = 0
     ) {
         self.exportedURLs = exportedURLs
         self.totalFileSizeBytes = totalFileSizeBytes
         self.pageCount = pageCount
         self.format = format
+        self.resizedPageCount = resizedPageCount
     }
 }
 
@@ -53,7 +57,9 @@ public final class MultiPageExporter: Sendable {
         self.renderService = renderService ?? RenderService(fileStore: fileStore)
     }
     
-    /// Renders all pages of a project off main actor and saves output files to the project exports directory
+    /// Renders all pages of a project and saves them to the project exports directory.
+    ///
+    /// Every file is compressed to at most ``ImageCompressionService/maximumFileSizeBytes``.
     @MainActor
     public func exportProject(
         _ project: StoreProject,
@@ -68,6 +74,7 @@ public final class MultiPageExporter: Sendable {
         
         var urls: [URL] = []
         var totalSize: Int64 = 0
+        var resizedPageCount = 0
         
         let orderedPages = project.pages
             .filter { pageIDs == nil || pageIDs?.contains($0.id) == true }
@@ -87,16 +94,26 @@ public final class MultiPageExporter: Sendable {
             let fileURL = exportsDir.appendingPathComponent(pageFilename)
 
             do {
-                let imageData = try renderService.renderPage(
+                let image = try renderService.renderPageImage(
                     page: page,
                     preset: project.preset,
                     format: format,
                     scaleMultiplier: scaleMultiplier,
                     transparentBackground: transparentBackground
                 )
-                try imageData.write(to: fileURL, options: .atomic)
+                let compressed = try await Self.compress(
+                    image,
+                    format: format,
+                    minimumPixelWidth: project.preset.pixelWidth
+                )
+                try compressed.data.write(to: fileURL, options: .atomic)
                 urls.append(fileURL)
-                totalSize += Int64(imageData.count)
+                totalSize += Int64(compressed.data.count)
+                if compressed.pixelWidth < image.width {
+                    resizedPageCount += 1
+                }
+            } catch let error as CancellationError {
+                throw error
             } catch {
                 throw MultiPageExportError.pageRenderingFailedWithReason(
                     page: page.pageName,
@@ -109,7 +126,22 @@ public final class MultiPageExporter: Sendable {
             exportedURLs: urls,
             totalFileSizeBytes: totalSize,
             pageCount: urls.count,
-            format: format
+            format: format,
+            resizedPageCount: resizedPageCount
+        )
+    }
+
+    /// Runs off the main actor so the export screen stays responsive.
+    @concurrent
+    private static func compress(
+        _ image: CGImage,
+        format: RenderFormat,
+        minimumPixelWidth: Int
+    ) async throws -> CompressedImage {
+        try ImageCompressionService().compress(
+            image,
+            format: format,
+            minimumPixelWidth: minimumPixelWidth
         )
     }
     

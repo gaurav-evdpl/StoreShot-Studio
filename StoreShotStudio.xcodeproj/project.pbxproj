@@ -36,6 +36,7 @@
 		A0010028 /* ScreenshotImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010028 /* ScreenshotImportView.swift */; };
 		A0010029 /* DeviceFrameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010029 /* DeviceFrameView.swift */; };
 		A0010129 /* MockAppScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010129 /* MockAppScreenView.swift */; };
+		A0010063 /* ImageCompressionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010063 /* ImageCompressionService.swift */; };
 		A0010030 /* RenderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010030 /* RenderService.swift */; };
 		A0010031 /* BackgroundInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010031 /* BackgroundInspectorView.swift */; };
 		A0010032 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010032 /* CanvasView.swift */; };
@@ -116,6 +117,7 @@
 		B0010028 /* ScreenshotImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScreenshotImportView.swift; path = StoreShotStudio/Features/Import/Views/ScreenshotImportView.swift; sourceTree = "<group>"; };
 		B0010029 /* DeviceFrameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DeviceFrameView.swift; path = StoreShotStudio/Features/Editor/Views/DeviceFrameView.swift; sourceTree = "<group>"; };
 		B0010129 /* MockAppScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MockAppScreenView.swift; path = StoreShotStudio/Features/Editor/Views/MockAppScreenView.swift; sourceTree = "<group>"; };
+		B0010063 /* ImageCompressionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImageCompressionService.swift; path = StoreShotStudio/Services/ImageCompressionService.swift; sourceTree = "<group>"; };
 		B0010030 /* RenderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RenderService.swift; path = StoreShotStudio/Services/RenderService.swift; sourceTree = "<group>"; };
 		B0010031 /* BackgroundInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BackgroundInspectorView.swift; path = StoreShotStudio/Features/Editor/Views/Inspectors/BackgroundInspectorView.swift; sourceTree = "<group>"; };
 		B0010032 /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CanvasView.swift; path = StoreShotStudio/Features/Editor/Views/CanvasView.swift; sourceTree = "<group>"; };
@@ -356,6 +358,7 @@
 				B0010021 /* ThumbnailService.swift */,
 				B0010027 /* ImageImportService.swift */,
 				B0010030 /* RenderService.swift */,
+				B0010063 /* ImageCompressionService.swift */,
 				B0010033 /* UndoManagerService.swift */,
 				B0010034 /* SnappingEngine.swift */,
 				B0010038 /* MultiPageExporter.swift */,
@@ -547,6 +550,7 @@
 				A0010029 /* DeviceFrameView.swift in Sources */,
 				A0010129 /* MockAppScreenView.swift in Sources */,
 				A0010030 /* RenderService.swift in Sources */,
+				A0010063 /* ImageCompressionService.swift in Sources */,
 				A0010031 /* BackgroundInspectorView.swift in Sources */,
 				A0010032 /* CanvasView.swift in Sources */,
 				A0010033 /* UndoManagerService.swift in Sources */,

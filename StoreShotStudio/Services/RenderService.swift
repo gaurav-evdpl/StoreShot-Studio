@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 import os
 #if canImport(UIKit)
 import UIKit
@@ -46,6 +45,7 @@ public enum RenderFailure: LocalizedError, Sendable {
     case rasterizationFailed
     case imageDestinationCreationFailed(format: RenderFormat)
     case imageEncodingFailed(format: RenderFormat)
+    case fileSizeLimitExceeded(maximumBytes: Int)
 
     public var errorDescription: String? {
         switch self {
@@ -59,6 +59,9 @@ public enum RenderFailure: LocalizedError, Sendable {
             return "Could not prepare a \(format.preferenceValue) encoder."
         case .imageEncodingFailed(let format):
             return "Could not finish writing the \(format.preferenceValue) image data."
+        case .fileSizeLimitExceeded(let maximumBytes):
+            let limit = ByteCountFormatter.string(fromByteCount: Int64(maximumBytes), countStyle: .file)
+            return "The image could not be compressed below \(limit)."
         }
     }
 }
@@ -112,6 +115,25 @@ public final class RenderService: Sendable {
         transparentBackground: Bool = false,
         quality: Double = 1.0
     ) throws -> Data {
+        let image = try renderPageImage(
+            page: page,
+            preset: preset,
+            format: format,
+            scaleMultiplier: scaleMultiplier,
+            transparentBackground: transparentBackground
+        )
+        return try ImageCompressionService.encode(image, format: format, quality: quality)
+    }
+
+    /// Rasterizes a page without encoding it, so the caller can compress it off the main actor.
+    @MainActor
+    public func renderPageImage(
+        page: ScreenshotPage,
+        preset: CanvasPreset,
+        format: RenderFormat = .png,
+        scaleMultiplier: CGFloat = 1.0,
+        transparentBackground: Bool = false
+    ) throws -> CGImage {
         let outputScale = max(1, scaleMultiplier)
         let pixelWidth = max(
             1,
@@ -175,20 +197,7 @@ public final class RenderService: Sendable {
             throw RenderFailure.rasterizationFailed
         }
 
-        let mutableData = CFDataCreateMutable(nil, 0) ?? NSMutableData() as CFMutableData
-        let typeIdentifier = (format == .png) ? UTType.png.identifier : UTType.jpeg.identifier
-
-        guard let destination = CGImageDestinationCreateWithData(mutableData, typeIdentifier as CFString, 1, nil) else {
-            throw RenderFailure.imageDestinationCreationFailed(format: format)
-        }
-        
-        let options: [CFString: Any]? = (format == .jpeg) ? [kCGImageDestinationLossyCompressionQuality: quality] : nil
-        CGImageDestinationAddImage(destination, cgImage, options as CFDictionary?)
-
-        guard CGImageDestinationFinalize(destination) else {
-            throw RenderFailure.imageEncodingFailed(format: format)
-        }
-        return mutableData as Data
+        return cgImage
     }
 }
 

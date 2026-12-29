@@ -376,13 +376,17 @@ public struct ExportSettingsView: View {
                 formatOption(
                     .png,
                     title: "PNG",
-                    subtitle: "Lossless, transparency support"
+                    subtitle: "Best quality, transparency support"
                 )
                 formatOption(
                     .jpeg,
                     title: "JPEG",
                     subtitle: "Smaller file size"
                 )
+
+                Text("Each image is compressed to 5 MB or less.")
+                    .font(DesignTokens.Typography.labelSm)
+                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
             }
         }
         .frame(maxWidth: .infinity)

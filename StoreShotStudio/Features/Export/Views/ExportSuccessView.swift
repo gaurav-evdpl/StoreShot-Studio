@@ -43,6 +43,11 @@ public struct ExportSuccessView: View {
         return "\(count) \(noun) exported successfully"
     }
 
+    private var resizeNotice: String? {
+        guard let count = result?.resizedPageCount, count > 0 else { return nil }
+        return "\(count) \(count == 1 ? "image was" : "images were") made smaller than the size you chose to stay under 5 MB."
+    }
+
     private func handleDone() {
         if let onDone {
             onDone()
@@ -106,6 +111,13 @@ public struct ExportSuccessView: View {
                         Text(exportSummary)
                             .font(DesignTokens.Typography.bodyLg)
                             .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
+
+                        if let resizeNotice {
+                            Text(resizeNotice)
+                                .font(DesignTokens.Typography.labelMd)
+                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                     .padding(.horizontal, DesignTokens.Spacing.md)
                     .padding(.bottom, 36)
