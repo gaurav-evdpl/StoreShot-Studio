@@ -10,14 +10,17 @@
 # 3. Asks Gemini to turn that into notes. Without GEMINI_API_KEY, or when the call fails, the notes are
 #    built from the messages of the commits that changed the app instead. Notes must never fail a release.
 #
-# A build without app changes gets the same text as the last build that had some, copied from the comment that
-# announce_release.rb left on its PR. Only when there is no such text are the notes written again.
+# A build in which testers can't notice a change gets the text of the last build that had one, copied from the comment
+# that announce_release.rb left on its PR. Gemini is asked at most once per run and has a fixed time limit.
 #
 # Needs git history with tags, and the gh CLI (GH_TOKEN).
 
 require "json"
 require "net/http"
 require "open3"
+require "timeout"
+
+$stdout.sync = true                             # show progress in the CI log right away
 
 STAGE = ENV.fetch("STAGE")                      # qa / staging / main
 REPO = ENV.fetch("REPO")
@@ -28,10 +31,11 @@ OUTPUT = ARGV.fetch(0)
 PROMOTION_HEADS = %w[QA Staging].freeze         # PRs from these branches only move a build forward
 APP_CODE = %w[StoreShotStudio].freeze           # the diff sent to the AI; other files are listed by name only
 APP_FILES = %w[StoreShotStudio StoreShotStudio.xcodeproj].freeze   # a build that touches none of these is the same app
-MAX_LOOKBACK = 3                                # how many app changes to go back to find one that testers can notice
-MAX_DIFF_CHARS = 200_000
+CODE_COMMENT = "^[[:space:]]*//"                # changing only comments and empty lines does not change the app
+MAX_REUSE = 10                                  # how many earlier builds to search for a good text
+MAX_DIFF_CHARS = 120_000
 MODEL = "gemini-4-hydrogen"
-RETRY_WAITS = ENV.fetch("GEMINI_RETRY_WAITS", "20,60").split(",").map(&:to_i).freeze   # seconds; rate limits reset every minute
+AI_SECONDS = Integer(ENV.fetch("GEMINI_SECONDS", "120"))   # for all attempts together
 GEMINI_URL = URI(ENV.fetch("GEMINI_URL", "https://generativelanguage.googleapis.com/v1beta/interactions"))
 
 def run(*cmd)
@@ -59,7 +63,7 @@ end
 # ───────────── collect ─────────────
 
 def app_changed?(from, to)
-  !run("git", "diff", "--name-only", from, to, "--", *APP_FILES).strip.empty?
+  !run("git", "diff", "--ignore-blank-lines", "--ignore-matching-lines=#{CODE_COMMENT}", from, to, "--", *APP_FILES).strip.empty?
 end
 
 # Earlier releases to this stage, newest first. Runs that failed left no tag, so their changes are included again.
@@ -68,16 +72,14 @@ def released_tags
     .reject { |t| run("git", "rev-parse", "#{t}^{commit}") == run("git", "rev-parse", "#{SHA}^{commit}") }
 end
 
-# Where the notes can start, newest first: the earlier releases to this stage that had a different app than the release
-# after them. Builds 23 (new screen), 24 and 25 (pipeline only): the notes of 25 start at 22, so they describe 23.
-def starting_points
+# Where the changes to describe start: the last release to this stage that had a different app. nil when there is none.
+# Builds 23 (new screen), 24 and 25 (pipeline only): the notes of 25 start at 22, so they describe 23.
+def starting_point
   released = released_tags
   # "What's New" on the App Store covers one version, so it never repeats an older one.
   released = released.first(1) if STAGE == "main"
   released = [before_first_release] if released.empty?
-
-  newer = SHA
-  released.select { |base| app_changed?(base, newer).tap { |changed| newer = base if changed } }
+  released.find { |base| app_changed?(base, SHA) }
 end
 
 # Nothing released to this stage yet: start before its first promotion, not just at the latest merge.
@@ -133,7 +135,7 @@ def collect(base, trigger)
   numbers = ([trigger] + pr_numbers(subjects)).compact.uniq
   {
     base: base, trigger: trigger,
-    prs: numbers.first(40).filter_map { |n| load_pr(n) },
+    prs: numbers.first(40).each_slice(8).flat_map { |some| some.map { |n| Thread.new { load_pr(n) } }.map(&:value) }.compact,
     commits: subjects.reject { |s| s.empty? || s.start_with?("Merge ") }.uniq,
     app_commits: app_commits(base),
     files: run("git", "diff", "--name-status", base, SHA).lines(chomp: true),
@@ -218,7 +220,7 @@ def ask_gemini(body)
                                             "Api-Revision" => "2026-05-20")
   request.body = JSON.generate(body)
   response = Net::HTTP.start(GEMINI_URL.host, GEMINI_URL.port, use_ssl: GEMINI_URL.scheme == "https",
-                                                               open_timeout: 15, read_timeout: 180) { |http| http.request(request) }
+                                                               open_timeout: 15, read_timeout: AI_SECONDS) { |http| http.request(request) }
   return JSON.parse(response.body) if response.is_a?(Net::HTTPSuccess)
   detail = [JSON.parse(response.body)].flatten.first.dig("error", "message") rescue nil   # errors can come in a list
   busy = [408, 429].include?(response.code.to_i) || response.code.to_i >= 500
@@ -236,30 +238,33 @@ def parse_notes(reply)
   notes
 end
 
-# Parsed notes, or nil when the AI is not configured or did not answer usefully. Every retry sends half as much code,
-# which also helps against timeouts and token limits.
+# Parsed notes, or nil when the AI is not configured or did not answer usefully in time. The second attempt sends a
+# quarter of the code, which helps against timeouts and token limits.
 def ai_notes(data)
   if ENV["GEMINI_API_KEY"].to_s.empty?
     warn_ci("GEMINI_API_KEY is not set, so the notes were built from commit messages without AI.")
     return nil
   end
-  attempt = 0
+  attempt = 1
   begin
-    parse_notes(ask_gemini(
-      model: MODEL,
-      system_instruction: SYSTEM,
-      input: material(data, MAX_DIFF_CHARS / 2**attempt),
-      response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
-      generation_config: { thinking_level: "medium", max_output_tokens: 32_000 },
-      store: false                              # don't keep our code and PRs as a saved interaction
-    ))
+    # Timeout covers the whole answer; read_timeout alone starts again with every byte that arrives.
+    seconds = AI_SECONDS * (attempt == 1 ? 0.6 : 0.35)
+    parse_notes(Timeout.timeout(seconds) do
+      ask_gemini(
+        model: MODEL,
+        system_instruction: SYSTEM,
+        input: material(data, attempt == 1 ? MAX_DIFF_CHARS : MAX_DIFF_CHARS / 4),
+        response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
+        generation_config: { thinking_level: "low", max_output_tokens: 32_000 },
+        store: false                            # don't keep our code and PRs as a saved interaction
+      )
+    end)
   rescue StandardError => e
     reason = "#{e.class}: #{e.message[0, 300]}"
-    wait = RETRY_WAITS[attempt] unless e.is_a?(Refused)
-    if wait
-      puts "Gemini attempt #{attempt + 1} failed (#{reason}). Trying again in #{wait}s."
-      sleep(wait)
-      attempt += 1
+    if attempt == 1 && !e.is_a?(Refused)
+      puts "Gemini attempt 1 failed (#{reason}). Trying once more."
+      sleep(AI_SECONDS * 0.05)
+      attempt = 2
       retry
     end
     warn_ci("AI notes failed (#{reason}), so the notes were built from commit messages.")
@@ -330,18 +335,17 @@ def notes_from_comment(body)
   [summary, *sections].join("\n\n")
 end
 
-# The text of the last build that changed the app, when this build has the same app. The build with the change comes
-# first; a later one with the same app is used when that one had no good text.
-def previous_notes
+# The newest good text among earlier builds.
+def previous_notes(tags)
   return if STAGE == "main"
-  released_tags.take_while { |t| !app_changed?(t, SHA) }.reverse_each do |tag|
+  tags.first(MAX_REUSE).each do |tag|
     number = merged_pr(run("git", "rev-parse", "#{tag}^{commit}").strip) or next
     comment = gh_list("issues/#{number}/comments").find do |c|
       c.dig("user", "type") == "Bot" && c["body"].to_s.start_with?("<!-- release:#{STAGE}:#{APP} -->")
     end
     notes = notes_from_comment(comment["body"]) if comment
     next unless notes
-    puts "Same app as build #{tag[%r{[^/]+\z}]}, so its notes from PR ##{number} are used again."
+    puts "Using the notes of build #{tag[%r{[^/]+\z}]} again, from PR ##{number}."
     return notes
   end
   nil
@@ -351,15 +355,19 @@ rescue StandardError => e
 end
 
 trigger = merged_pr(SHA)
-text = previous_notes
-(text ? [] : starting_points.first(MAX_LOOKBACK)).each do |base|
+tags = released_tags
+same_app = tags.take_while { |tag| !app_changed?(tag, SHA) }
+text = previous_notes(same_app)
+if text.nil? && (base = starting_point)
   data = collect(base, trigger)
   puts "Changes since #{base}: PRs #{data[:prs].map { |pr| "##{pr[:number]}" }.join(', ')}; " \
        "#{data[:commits].size} commits, #{data[:files].size} files, #{data[:prs].sum { |pr| pr[:comments].size }} comments"
   ai = ai_notes(data)
   text = ai ? format_ai(ai) : format_plain(data)
-  break if text
-  puts "Nothing visible since #{base}, looking further back."
+  if text.nil?
+    puts "Testers can't notice these changes."
+    text = previous_notes(tags - same_app)
+  end
 end
 text ||= format_unchanged
 File.write(OUTPUT, "#{text}\n")
