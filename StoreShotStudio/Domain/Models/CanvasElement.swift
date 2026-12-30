@@ -16,12 +16,14 @@ public enum ElementType: String, Codable, Hashable, Sendable {
     case chart
     case uiComponent
     case sticker
+    case socialProof
+    case callout
 }
 
 // MARK: - Canvas Element Domain Model
 
 public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendable {
-    public let id: UUID
+    public private(set) var id: UUID
     public var name: String
     public var elementType: ElementType
     
@@ -72,6 +74,22 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
     /// Which sample app screen a screenshot element shows until an image is imported.
     /// Optional so projects saved before this field was introduced remain decodable.
     public var placeholderStyleRaw: String?
+
+    // Styling added after the first release. All optional so older projects remain decodable;
+    // `nil` always means "draw it the way it looked before the option existed".
+
+    /// Which social proof or callout design is drawn.
+    public var variantRaw: String?
+    /// An `ElementTextStyle`.
+    public var textStyleRaw: String?
+    /// An `ElementFillStyle`.
+    public var fillStyleRaw: String?
+    /// Second color of gradients and two-tone decorations.
+    public var secondaryColorHex: String?
+    /// 0...1 value shown by progress charts, sliders and star ratings.
+    public var progressValue: Double?
+    /// Multiplier for the line width of arrows, outlines and patterns.
+    public var lineThickness: Double?
     
     public init(
         id: UUID = UUID(),
@@ -108,7 +126,13 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
         chartTypeRaw: String? = nil,
         uiComponentTypeRaw: String? = nil,
         badgeVariantRaw: String? = nil,
-        placeholderStyleRaw: String? = nil
+        placeholderStyleRaw: String? = nil,
+        variantRaw: String? = nil,
+        textStyleRaw: String? = nil,
+        fillStyleRaw: String? = nil,
+        secondaryColorHex: String? = nil,
+        progressValue: Double? = nil,
+        lineThickness: Double? = nil
     ) {
         self.id = id
         self.name = name
@@ -145,10 +169,32 @@ public struct CanvasElement: Identifiable, Codable, Equatable, Hashable, Sendabl
         self.uiComponentTypeRaw = uiComponentTypeRaw
         self.badgeVariantRaw = badgeVariantRaw
         self.placeholderStyleRaw = placeholderStyleRaw
+        self.variantRaw = variantRaw
+        self.textStyleRaw = textStyleRaw
+        self.fillStyleRaw = fillStyleRaw
+        self.secondaryColorHex = secondaryColorHex
+        self.progressValue = progressValue
+        self.lineThickness = lineThickness
     }
 }
 
 public extension CanvasElement {
+    /// A copy with a new identity. Copying the whole value means a property added later can never
+    /// be forgotten when an element, page or project is duplicated.
+    func duplicated() -> CanvasElement {
+        var copy = self
+        copy.id = UUID()
+        return copy
+    }
+
+    /// Whether the layer name is also painted on the canvas as the element's title.
+    var drawsName: Bool {
+        switch elementType {
+        case .card, .chart, .uiComponent: return true
+        default: return false
+        }
+    }
+
     /// Returns the current catalog label for untouched text presets created by older app builds.
     /// Once a person edits the string, their custom content wins unchanged.
     var resolvedTextContent: String? {

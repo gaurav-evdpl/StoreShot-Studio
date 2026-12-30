@@ -336,7 +336,7 @@ final class Phase6AdvancedEditorTests: XCTestCase {
     }
     
     func testModularElementCategoryEnum() {
-        XCTAssertEqual(ElementCategoryType.allCases.count, 9)
+        XCTAssertEqual(ElementCategoryType.allCases.count, 11)
         XCTAssertTrue(ElementCategoryType.allCases.contains(.uiComponents))
         XCTAssertTrue(ElementCategoryType.allCases.contains(.stickers))
     }

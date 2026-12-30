@@ -611,6 +611,7 @@ private struct ElementSelectionOverlay: View {
             || element.elementType == .screenshot
             || element.elementType == .chart
             || element.elementType == .uiComponent
+            || element.usesCornerRadius
             ? min(
                 CGFloat(element.cornerRadius ?? 16) * ElementContentScale.canvas(width: canvasWidth),
                 min(elemW, elemH) / 2
@@ -794,28 +795,67 @@ enum ElementContentScale {
     }
 
     /// The box, in points, at which an element's content is drawn at its authored size.
-    private static func designSize(for element: CanvasElement) -> CGSize {
+    static func designSize(for element: CanvasElement) -> CGSize {
         switch element.elementType {
         case .card:
             switch element.cardTypeRaw {
             case "stat_card": return CGSize(width: 180, height: 62)
             case "feature_card": return CGSize(width: 180, height: 76)
+            case "checklist_card": return CGSize(width: 180, height: 106)
+            case "tile_card": return CGSize(width: 120, height: 120)
+            case "step_card": return CGSize(width: 190, height: 62)
+            case "compare_card": return CGSize(width: 220, height: 104)
+            case "metrics_card": return CGSize(width: 220, height: 62)
             default: return CGSize(width: 180, height: 60)
             }
         case .chart:
             switch element.chartTypeRaw {
-            case "pie_chart", "progress_ring": return CGSize(width: 100, height: 100)
-            case "progress_bar": return CGSize(width: 180, height: 42)
+            case "pie_chart", "progress_ring", "donut_chart": return CGSize(width: 100, height: 100)
+            case "progress_bar": return CGSize(width: 180, height: 50)
             case "stats_widget": return CGSize(width: 130, height: 54)
+            case "gauge": return CGSize(width: 140, height: 92)
+            case "sparkline": return CGSize(width: 190, height: 62)
+            case "heatmap": return CGSize(width: 190, height: 100)
+            case "ranked_bars", "compare_bars": return CGSize(width: 190, height: 104)
+            case "weekly_bars": return CGSize(width: 180, height: 110)
             default: return CGSize(width: 180, height: 96)
             }
         case .uiComponent:
             switch element.uiComponentTypeRaw {
             case "alert": return CGSize(width: 200, height: 84)
-            case "popup": return CGSize(width: 200, height: 44)
+            case "popup": return CGSize(width: 200, height: 128)
             case "notification": return CGSize(width: 200, height: 42)
             case "dynamic_island": return CGSize(width: 180, height: 32)
+            case "cta_button": return CGSize(width: 180, height: 46)
+            case "chat": return CGSize(width: 200, height: 104)
+            case "music_player": return CGSize(width: 200, height: 84)
+            case "list_row", "toggle_row": return CGSize(width: 200, height: 46)
+            case "slider_row": return CGSize(width: 200, height: 52)
+            case "toast": return CGSize(width: 170, height: 38)
+            case "calendar_strip": return CGSize(width: 210, height: 80)
+            case "fab": return CGSize(width: 60, height: 60)
             default: return CGSize(width: 200, height: 38)
+            }
+        case .socialProof:
+            switch element.variantRaw {
+            case "laurel_award", "laurel_rating": return CGSize(width: 210, height: 92)
+            case "rating_row": return CGSize(width: 190, height: 50)
+            case "stars": return CGSize(width: 160, height: 32)
+            case "review_card": return CGSize(width: 250, height: 122)
+            case "quote": return CGSize(width: 250, height: 136)
+            case "avatars": return CGSize(width: 230, height: 46)
+            case "big_number": return CGSize(width: 180, height: 84)
+            case "press": return CGSize(width: 260, height: 54)
+            default: return CGSize(width: 120, height: 120)
+            }
+        case .callout:
+            switch element.variantRaw {
+            case "speech_bubble": return CGSize(width: 180, height: 78)
+            case "tooltip": return CGSize(width: 170, height: 54)
+            case "step_number": return CGSize(width: 60, height: 60)
+            case "step_label": return CGSize(width: 190, height: 46)
+            case "label_line": return CGSize(width: 200, height: 40)
+            default: return CGSize(width: 100, height: 100)
             }
         default:
             return CGSize(width: referenceCanvasWidth, height: referenceCanvasWidth)
@@ -832,12 +872,12 @@ enum ElementContentScale {
 /// Because both paths render this same tree, an element cannot look one way while editing and
 /// another way once exported — which is exactly the drift this type was extracted to remove.
 public struct ElementContentView: View {
-    private let element: CanvasElement
-    private let canvasWidth: CGFloat
-    private let canvasHeight: CGFloat
-    private let fileStore: ProjectFileStore
+    let element: CanvasElement
+    let canvasWidth: CGFloat
+    let canvasHeight: CGFloat
+    let fileStore: ProjectFileStore
 
-    @Environment(\.glassRenderMode) private var renderMode
+    @Environment(\.glassRenderMode) var renderMode
 
     public init(
         element: CanvasElement,
@@ -851,25 +891,40 @@ public struct ElementContentView: View {
         self.fileStore = fileStore
     }
 
-    private var elementWidth: CGFloat { element.normalizedWidth * canvasWidth }
-    private var elementHeight: CGFloat { element.normalizedHeight * canvasHeight }
-    private var canvasScale: CGFloat { ElementContentScale.canvas(width: canvasWidth) }
+    var elementWidth: CGFloat { element.normalizedWidth * canvasWidth }
+    var elementHeight: CGFloat { element.normalizedHeight * canvasHeight }
+    var canvasScale: CGFloat { ElementContentScale.canvas(width: canvasWidth) }
 
-    private var contentScale: CGFloat {
+    var contentScale: CGFloat {
         ElementContentScale.content(for: element, width: elementWidth, height: elementHeight)
     }
 
     /// The stored radius in canvas points, capped so a small element becomes a pill rather than
     /// an over-rounded shape.
-    private func scaledCornerRadius(default fallback: Double = 16) -> CGFloat {
+    func scaledCornerRadius(default fallback: Double = 16) -> CGFloat {
         min(
             CGFloat(element.cornerRadius ?? fallback) * canvasScale,
             min(elementWidth, elementHeight) / 2
         )
     }
 
+    /// Second color of gradients, chosen by the person or a pink that suits most accents.
+    var secondaryFill: Color {
+        Color(appHex: element.secondaryColorHex, fallback: 0xFF6FB5)
+    }
+
+    var accentGradient: LinearGradient {
+        LinearGradient(
+            colors: [primaryFill, secondaryFill],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    var lineThickness: CGFloat { CGFloat(element.lineThickness ?? 1) }
+
     /// Fill color shared by cards, shapes, decorations, charts, and UI components.
-    private var primaryFill: Color {
+    var primaryFill: Color {
         Color(
             appHex: element.fillColorHex ?? element.textColorHex,
             fallback: 0x6C5CE7
@@ -884,16 +939,11 @@ public struct ElementContentView: View {
             case .screenshot:
                 screenshotContent
             case .badge:
-                badgeContent
+                renderBadgeContent()
             case .card:
                 renderCardContent(elemW: elementWidth, elemH: elementHeight)
             case .icon:
-                Image(systemName: element.iconName ?? "star.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(
-                        Color(appHex: element.textColorHex, fallback: 0x6C5CE7)
-                    )
+                renderIconContent()
             case .shape:
                 renderShapeContent()
             case .decoration:
@@ -903,11 +953,11 @@ public struct ElementContentView: View {
             case .uiComponent:
                 renderUIComponentContent(elemW: elementWidth, elemH: elementHeight)
             case .sticker, .emoji:
-                Text(element.textContent ?? "🔥")
-                    .font(.system(size: min(elementWidth, elementHeight) * 0.75))
-                    .minimumScaleFactor(0.01)
-                    .lineLimit(1)
-                    .shadow(radius: min(elementWidth, elementHeight) * 0.04)
+                renderStickerContent()
+            case .socialProof:
+                renderSocialProofContent()
+            case .callout:
+                renderCalloutContent()
             default:
                 RoundedRectangle(cornerRadius: 12 * canvasScale)
                     .fill(DesignTokens.Colors.surfaceContainerHigh)
@@ -941,55 +991,18 @@ public struct ElementContentView: View {
                 pageHeight: canvasHeight,
                 scale: canvasScale
             ) {
-                if element.name == "Gradient Text" {
-                    Text(display)
-                        .font(font)
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [textColor, DesignTokens.Colors.primary, DesignTokens.Colors.tertiary],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .multilineTextAlignment(.center)
-                } else if element.name == "Outline Text" {
-                    ZStack {
-                        ForEach(outlineTextOffsets, id: \.self) { offset in
-                            Text(display)
-                                .font(font)
-                                .foregroundStyle(textColor)
-                                .offset(offset)
-                        }
-
-                        Text(display)
-                            .font(font)
-                            .foregroundStyle(Color.black.opacity(0.82))
-                    }
-                    .multilineTextAlignment(.center)
-                } else {
-                    Text(display)
-                        .font(font)
-                        .foregroundStyle(textColor)
-                        .multilineTextAlignment(.center)
-                }
+                StyledElementText(
+                    text: display,
+                    font: font,
+                    fontSize: CGFloat(element.textFontSize ?? 28),
+                    color: textColor,
+                    secondary: element.secondaryColorHex.map { Color(appHex: $0) },
+                    style: element.textStyle
+                )
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(display)
         }
-    }
-
-    private var outlineTextOffsets: [CGSize] {
-        let distance: CGFloat = 1
-        return [
-            CGSize(width: -distance, height: -distance),
-            CGSize(width: 0, height: -distance),
-            CGSize(width: distance, height: -distance),
-            CGSize(width: -distance, height: 0),
-            CGSize(width: distance, height: 0),
-            CGSize(width: -distance, height: distance),
-            CGSize(width: 0, height: distance),
-            CGSize(width: distance, height: distance)
-        ]
     }
 
     // MARK: Screenshot
@@ -1018,43 +1031,6 @@ public struct ElementContentView: View {
                 style: MockScreenStyle(storedValue: element.placeholderStyleRaw),
                 accent: Color(appHex: element.fillColorHex, fallback: 0x8B7CFF)
             )
-        }
-    }
-
-    // MARK: Badge
-
-    private var badgeContent: some View {
-        let accent = primaryFill
-        let ink = accent.readableForeground
-        let label = element.textContent ?? "PRO"
-        // Fit to whichever side is tighter so the label grows with the badge without truncating.
-        let height = max(1, min(elementHeight, elementWidth / BadgeLayout.aspectRatio(for: label)))
-
-        return HStack(spacing: height * 0.14) {
-            Image(systemName: BadgeLayout.iconName(for: element.badgeVariantRaw))
-                .font(.system(size: height * 0.32, weight: .bold))
-
-            Text(label)
-                .font(.system(size: height * 0.34, weight: .bold, design: .rounded))
-                .lineLimit(1)
-                .minimumScaleFactor(0.35)
-        }
-        .foregroundStyle(ink)
-        .padding(.horizontal, height * 0.3)
-        .frame(width: elementWidth, height: elementHeight)
-        .background {
-            Capsule()
-                .fill(
-                    LinearGradient(
-                        colors: [accent, accent.opacity(0.82)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .overlay(
-                    Capsule().strokeBorder(Color.white.opacity(0.3), lineWidth: height * 0.025)
-                )
-                .shadow(color: Color.black.opacity(0.22), radius: height * 0.2, y: height * 0.1)
         }
     }
 }
@@ -1145,6 +1121,17 @@ enum BadgeLayout {
         case "bestseller": return "hand.thumbsup.fill"
         case "toprated": return "star.leadinghalf.filled"
         case "unlimited": return "infinity"
+        case "free": return "gift.fill"
+        case "trending": return "chart.line.uptrend.xyaxis"
+        case "updated": return "arrow.triangle.2.circlepath"
+        case "no_ads": return "nosign"
+        case "offline": return "wifi.slash"
+        case "privacy": return "lock.fill"
+        case "verified": return "checkmark.seal.fill"
+        case "dark_mode": return "moon.fill"
+        case "family": return "person.2.fill"
+        case "beta": return "hammer.fill"
+        case "tag": return "tag.fill"
         default: return "seal.fill"
         }
     }
@@ -1159,54 +1146,107 @@ extension ElementContentView {
         let radius = scaledCornerRadius()
         let accent = primaryFill
         let usesGlass = element.cardTypeRaw == "glass_card"
-        // Without its container a card sits straight on the page, which is usually dark.
-        let ink = usesGlass || !element.showBackground ? Color.white : accent.readableForeground
+        let palette = cardPalette(accent: accent)
 
         ZStack {
             if usesGlass {
                 glassCardSurface(cornerRadius: radius, tint: accent)
             } else if element.showBackground {
-                accentCardSurface(cornerRadius: radius, accent: accent)
+                styledCardSurface(cornerRadius: radius)
             }
 
-            Group {
-                switch element.cardTypeRaw {
-                case "stat_card":
-                    statCardBody(u: u, ink: ink)
-                case "feature_card":
-                    featureCardBody(u: u, ink: ink)
-                case "gradient_card":
-                    titledCardBody(
-                        icon: "sparkles",
-                        title: element.name.isEmpty ? "Gradient Card" : element.name,
-                        detail: element.textContent ?? "Stunning gradient highlight container",
-                        u: u, ink: ink, chip: ink.opacity(0.16), chipInk: ink
-                    )
-                case "glass_card":
-                    titledCardBody(
-                        icon: "checkmark",
-                        title: element.name.isEmpty ? "Glassmorphism Card" : element.name,
-                        detail: element.textContent ?? "Glassmorphism backdrop container",
-                        u: u, ink: ink, chip: accent, chipInk: accent.readableForeground
-                    )
-                case "floating_card":
-                    titledCardBody(
-                        icon: "square.stack.3d.up.fill",
-                        title: element.name.isEmpty ? "Floating Card" : element.name,
-                        detail: element.textContent ?? "Elevated card shadow container",
-                        u: u, ink: ink, chip: ink.opacity(0.16), chipInk: ink
-                    )
-                default:
-                    titledCardBody(
-                        icon: nil,
-                        title: element.name,
-                        detail: element.textContent ?? "",
-                        u: u, ink: ink, chip: .clear, chipInk: ink
-                    )
-                }
-            }
-            .padding(12 * u)
-            .frame(width: elemW, height: elemH, alignment: .leading)
+            cardBody(u: u, palette: palette)
+                .padding(12 * u)
+                .frame(width: elemW, height: elemH, alignment: .leading)
+        }
+    }
+
+    /// Colors a card's content uses on top of its surface.
+    struct CardPalette {
+        let ink: Color
+        let chip: Color
+        let chipInk: Color
+    }
+
+    private func cardPalette(accent: Color) -> CardPalette {
+        let accentChip = accent.readableForeground
+        if element.cardTypeRaw == "glass_card" {
+            return CardPalette(ink: .white, chip: accent, chipInk: accentChip)
+        }
+        // Without its container a card sits straight on the page, which is usually dark.
+        guard element.showBackground else {
+            return CardPalette(ink: .white, chip: Color.white.opacity(0.16), chipInk: .white)
+        }
+        switch element.fillStyle {
+        case .light:
+            return CardPalette(ink: Color(hex: 0x151722), chip: accent, chipInk: accentChip)
+        case .dark:
+            return CardPalette(ink: .white, chip: accent, chipInk: accentChip)
+        default:
+            return CardPalette(ink: accentChip, chip: accentChip.opacity(0.16), chipInk: accentChip)
+        }
+    }
+
+    /// The surface behind cards, review cards and other containers, following the fill style.
+    @ViewBuilder
+    func styledCardSurface(cornerRadius: CGFloat) -> some View {
+        switch element.fillStyle {
+        case .gradient:
+            accentCardSurface(cornerRadius: cornerRadius, fill: AnyShapeStyle(accentGradient))
+        case .light:
+            tintedPanel(cornerRadius: cornerRadius, accent: primaryFill, isLight: true)
+        case .dark:
+            tintedPanel(cornerRadius: cornerRadius, accent: primaryFill, isLight: false)
+        default:
+            accentCardSurface(cornerRadius: cornerRadius, fill: AnyShapeStyle(primaryFill))
+        }
+    }
+
+    @ViewBuilder
+    private func cardBody(u: CGFloat, palette: CardPalette) -> some View {
+        switch element.cardTypeRaw {
+        case "stat_card":
+            statCardBody(u: u, ink: palette.ink)
+        case "feature_card":
+            featureCardBody(u: u, palette: palette)
+        case "checklist_card":
+            checklistCardBody(u: u, palette: palette)
+        case "tile_card":
+            tileCardBody(u: u, palette: palette)
+        case "step_card":
+            stepCardBody(u: u, palette: palette)
+        case "compare_card":
+            compareCardBody(u: u, palette: palette)
+        case "metrics_card":
+            metricsCardBody(u: u, palette: palette)
+        case "gradient_card":
+            titledCardBody(
+                icon: element.iconName ?? "sparkles",
+                title: element.name.isEmpty ? "Gradient Card" : element.name,
+                detail: element.textContent ?? "Stunning gradient highlight container",
+                u: u, ink: palette.ink, chip: palette.chip, chipInk: palette.chipInk
+            )
+        case "glass_card":
+            titledCardBody(
+                icon: element.iconName ?? "checkmark",
+                title: element.name.isEmpty ? "Glassmorphism Card" : element.name,
+                detail: element.textContent ?? "Glassmorphism backdrop container",
+                u: u, ink: palette.ink, chip: palette.chip, chipInk: palette.chipInk
+            )
+        case "floating_card":
+            titledCardBody(
+                icon: element.iconName ?? "square.stack.3d.up.fill",
+                title: element.name.isEmpty ? "Floating Card" : element.name,
+                detail: element.textContent ?? "Elevated card shadow container",
+                u: u, ink: palette.ink, chip: palette.chip, chipInk: palette.chipInk
+            )
+        default:
+            titledCardBody(
+                icon: element.iconName,
+                title: element.name,
+                detail: element.textContent ?? "",
+                u: u, ink: palette.ink, chip: palette.chip, chipInk: palette.chipInk
+            )
         }
     }
 
@@ -1230,11 +1270,11 @@ extension ElementContentView {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if !detail.isEmpty {
-                    Text(detail)
-                        .font(.system(size: 10 * u, weight: .medium))
-                        .foregroundStyle(ink.opacity(0.78))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                    StableText(
+                        text: detail, size: 10,
+                        width: elementWidth / u - 24 - (icon == nil ? 0 : 40), scale: u
+                    )
+                    .foregroundStyle(ink.opacity(0.78))
                 }
             }
         }
@@ -1273,9 +1313,10 @@ extension ElementContentView {
         }
     }
 
-    private func featureCardBody(u: CGFloat, ink: Color) -> some View {
-        HStack(alignment: .top, spacing: 10 * u) {
-            cardChip("checkmark.seal.fill", u: u, fill: ink.opacity(0.16), ink: ink)
+    private func featureCardBody(u: CGFloat, palette: CardPalette) -> some View {
+        let ink = palette.ink
+        return HStack(alignment: .top, spacing: 10 * u) {
+            cardChip(element.iconName ?? "checkmark.seal.fill", u: u, fill: palette.chip, ink: palette.chipInk)
 
             VStack(alignment: .leading, spacing: 4 * u) {
                 Text(element.name.isEmpty ? "Feature Highlight" : element.name)
@@ -1305,7 +1346,7 @@ extension ElementContentView {
         }
     }
 
-    private func cardChip(_ icon: String, u: CGFloat, fill: Color, ink: Color) -> some View {
+    func cardChip(_ icon: String, u: CGFloat, fill: Color, ink: Color) -> some View {
         Circle()
             .fill(fill)
             .frame(width: 30 * u, height: 30 * u)
@@ -1316,10 +1357,10 @@ extension ElementContentView {
             }
     }
 
-    private func accentCardSurface(cornerRadius: CGFloat, accent: Color) -> some View {
+    func accentCardSurface(cornerRadius: CGFloat, fill: AnyShapeStyle) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return shape
-            .fill(accent)
+            .fill(fill)
             .overlay {
                 shape.fill(
                     LinearGradient(
@@ -1335,15 +1376,17 @@ extension ElementContentView {
             .shadow(color: Color.black.opacity(0.28), radius: 18 * canvasScale, y: 9 * canvasScale)
     }
 
-    /// A dark tinted panel for charts and controls, so details drawn in the accent color stand out.
-    private func tintedPanel(cornerRadius: CGFloat, accent: Color) -> some View {
+    /// A tinted dark or white panel, so details drawn in the accent color stand out.
+    func tintedPanel(cornerRadius: CGFloat, accent: Color, isLight: Bool = false) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return shape
-            .fill(Color(hex: 0x151722))
+            .fill(isLight ? Color.white : Color(hex: 0x151722))
             .overlay {
                 shape.fill(
                     LinearGradient(
-                        colors: [accent.opacity(0.24), accent.opacity(0.06)],
+                        colors: isLight
+                            ? [accent.opacity(0.08), accent.opacity(0.02)]
+                            : [accent.opacity(0.24), accent.opacity(0.06)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
@@ -1424,544 +1467,5 @@ extension ElementContentView {
             )
         }
         .shadow(color: Color.black.opacity(0.26), radius: 16 * canvasScale, y: 8 * canvasScale)
-    }
-
-    @ViewBuilder
-    fileprivate func renderShapeContent() -> some View {
-        let color = primaryFill
-        let shapeType = element.shapeTypeRaw ?? "rectangle"
-
-        switch shapeType {
-        case "circle":
-            Circle().fill(color)
-        case "capsule":
-            Capsule().fill(color)
-        case "triangle":
-            TriangleShape().fill(color)
-        case "star":
-            StarShape().fill(color)
-        case "diamond":
-            DiamondShape().fill(color)
-        case "hexagon":
-            HexagonShape().fill(color)
-        case "arrow":
-            Image(systemName: "arrow.up.right.square.fill")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(color)
-        case "blob":
-            Circle()
-                .fill(color)
-                .blur(radius: min(elementWidth, elementHeight) * 0.04)
-        case "rounded_rect":
-            RoundedRectangle(cornerRadius: scaledCornerRadius(), style: .continuous)
-                .fill(color)
-        default:
-            RoundedRectangle(cornerRadius: scaledCornerRadius(default: 12), style: .continuous)
-                .fill(color)
-        }
-    }
-
-    @ViewBuilder
-    fileprivate func renderDecorationContent(elemW: CGFloat, elemH: CGFloat) -> some View {
-        let decType = element.decorationTypeRaw ?? "gradient_blob"
-        let decColor = primaryFill
-        let side = min(elemW, elemH)
-
-        ZStack {
-            switch decType {
-            case "gradient_blob":
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [decColor.opacity(0.85), decColor.opacity(0.3), Color.clear],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: side * 0.5
-                        )
-                    )
-                    .blur(radius: side * 0.06)
-            case "mesh_blob":
-                ZStack {
-                    Circle()
-                        .fill(decColor.opacity(0.7))
-                        .frame(width: elemW * 0.7, height: elemH * 0.7)
-                        .blur(radius: side * 0.1)
-                        .offset(x: -elemW * 0.1, y: -elemH * 0.1)
-                    Circle()
-                        .fill(DesignTokens.Colors.tertiary.opacity(0.6))
-                        .frame(width: elemW * 0.6, height: elemH * 0.6)
-                        .blur(radius: side * 0.08)
-                        .offset(x: elemW * 0.15, y: elemH * 0.15)
-                }
-            case "glow":
-                // A gradient instead of a blurred disc: a fixed blur radius left a hard-edged
-                // circle in full-size exports.
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            stops: [
-                                .init(color: decColor.opacity(0.8), location: 0),
-                                .init(color: decColor.opacity(0.42), location: 0.4),
-                                .init(color: decColor.opacity(0.12), location: 0.75),
-                                .init(color: decColor.opacity(0), location: 1)
-                            ],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: side * 0.5
-                        )
-                    )
-            case "sparkle":
-                ZStack {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: side * 0.6))
-                        .foregroundStyle(decColor)
-                }
-            case "waves":
-                Path { path in
-                    let w = elemW
-                    let h = elemH
-                    path.move(to: CGPoint(x: 0, y: h * 0.5))
-                    path.addCurve(
-                        to: CGPoint(x: w * 0.5, y: h * 0.2),
-                        control1: CGPoint(x: w * 0.25, y: h * 0.8),
-                        control2: CGPoint(x: w * 0.35, y: 0)
-                    )
-                    path.addCurve(
-                        to: CGPoint(x: w, y: h * 0.6),
-                        control1: CGPoint(x: w * 0.65, y: h * 0.4),
-                        control2: CGPoint(x: w * 0.85, y: h)
-                    )
-                }
-                .stroke(decColor, style: StrokeStyle(lineWidth: side * 0.03, lineCap: .round))
-            case "grid":
-                VStack(spacing: elemH * 0.15) {
-                    ForEach(0..<4, id: \.self) { _ in
-                        Rectangle()
-                            .fill(decColor.opacity(0.3))
-                            .frame(height: canvasScale)
-                    }
-                }
-                .overlay(
-                    HStack(spacing: elemW * 0.15) {
-                        ForEach(0..<4, id: \.self) { _ in
-                            Rectangle()
-                                .fill(decColor.opacity(0.3))
-                                .frame(width: canvasScale)
-                        }
-                    }
-                )
-            case "dotted":
-                VStack(spacing: elemH * 0.2) {
-                    ForEach(0..<3, id: \.self) { _ in
-                        HStack(spacing: elemW * 0.2) {
-                            ForEach(0..<3, id: \.self) { _ in
-                                Circle()
-                                    .fill(decColor.opacity(0.6))
-                                    .frame(width: side * 0.07, height: side * 0.07)
-                            }
-                        }
-                    }
-                }
-            default:
-                Circle()
-                    .fill(decColor.opacity(0.6))
-                    .blur(radius: side * 0.06)
-            }
-        }
-    }
-}
-
-// MARK: - Shared Element Renderer: Charts & UI Components
-
-extension ElementContentView {
-    @ViewBuilder
-    fileprivate func renderUIComponentContent(elemW: CGFloat, elemH: CGFloat) -> some View {
-        let compType = element.uiComponentTypeRaw ?? "search_bar"
-        let compColor = primaryFill
-        let cornerR = scaledCornerRadius()
-        let u = contentScale
-
-        ZStack {
-            if element.showBackground {
-                tintedPanel(cornerRadius: cornerR, accent: compColor)
-            }
-
-            switch compType {
-            case "search_bar":
-                HStack(spacing: 8 * u) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 13 * u))
-                        .foregroundStyle(compColor)
-                    Text(element.textContent ?? "Search features & screens...")
-                        .font(.system(size: 11 * u))
-                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                    Spacer()
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 11 * u))
-                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                }
-                .padding(.horizontal, 12 * u)
-            case "nav_bar":
-                HStack(spacing: 8 * u) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13 * u, weight: .bold))
-                        .foregroundStyle(DesignTokens.Colors.onBackground)
-                    Text(componentTitle(fallback: "Dashboard", catalogName: "Navigation Bar"))
-                        .font(.system(size: 13 * u, weight: .bold))
-                        .foregroundStyle(DesignTokens.Colors.onBackground)
-                    Spacer()
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 13 * u))
-                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                }
-                .padding(.horizontal, 12 * u)
-            case "tab_bar":
-                HStack {
-                    Spacer()
-                    VStack(spacing: 2 * u) {
-                        Image(systemName: "house.fill")
-                            .font(.system(size: 13 * u))
-                            .foregroundStyle(compColor)
-                        Circle()
-                            .fill(compColor)
-                            .frame(width: 4 * u, height: 4 * u)
-                    }
-                    Spacer()
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 13 * u))
-                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                    Spacer()
-                    Image(systemName: "bell.fill")
-                        .font(.system(size: 13 * u))
-                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                    Spacer()
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 13 * u))
-                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                    Spacer()
-                }
-            case "alert":
-                VStack(spacing: 6 * u) {
-                    Text(componentTitle(fallback: "Discard Changes?", catalogName: "Alert Box"))
-                        .font(.system(size: 12 * u, weight: .bold))
-                        .foregroundStyle(DesignTokens.Colors.onBackground)
-                    Text(element.textContent ?? "Your current canvas edits will be lost.")
-                        .font(.system(size: 10 * u))
-                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                        .multilineTextAlignment(.center)
-                    HStack(spacing: 8 * u) {
-                        Text(element.subtextContent ?? "Cancel")
-                            .font(.system(size: 10 * u, weight: .semibold))
-                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4 * u)
-                            .background(DesignTokens.Colors.surfaceContainerHigh)
-                            .clipShape(Capsule())
-                        Text(element.tertiaryTextContent ?? "Confirm")
-                            .font(.system(size: 10 * u, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4 * u)
-                            .background(compColor)
-                            .clipShape(Capsule())
-                    }
-                }
-                .padding(10 * u)
-            case "popup":
-                VStack(spacing: 6 * u) {
-                    Capsule()
-                        .fill(Color.white.opacity(0.3))
-                        .frame(width: 32 * u, height: 4 * u)
-                    Text(componentTitle(fallback: "Select Action", catalogName: "Popup Modal"))
-                        .font(.system(size: 12 * u, weight: .bold))
-                        .foregroundStyle(DesignTokens.Colors.onBackground)
-                    Spacer()
-                }
-                .padding(8 * u)
-            case "notification":
-                HStack(spacing: 8 * u) {
-                    ZStack {
-                        Circle()
-                            .fill(compColor)
-                            .frame(width: 22 * u, height: 22 * u)
-                        Image(systemName: "bell.fill")
-                            .font(.system(size: 10 * u))
-                            .foregroundStyle(.white)
-                    }
-                    VStack(alignment: .leading, spacing: 1 * u) {
-                        HStack {
-                            Text(componentTitle(fallback: "StoreShot", catalogName: "Notification Banner"))
-                                .font(.system(size: 10 * u, weight: .bold))
-                                .foregroundStyle(DesignTokens.Colors.onBackground)
-                            Spacer()
-                            Text(element.subtextContent ?? "now")
-                                .font(.system(size: 8 * u))
-                                .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                        }
-                        Text(element.textContent ?? "Export completed successfully")
-                            .font(.system(size: 9 * u))
-                            .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                    }
-                }
-                .padding(.horizontal, 10 * u)
-            case "fab":
-                ZStack {
-                    Circle()
-                        .fill(compColor)
-                        .shadow(color: compColor.opacity(0.5), radius: 8 * canvasScale, x: 0, y: 4 * canvasScale)
-                    Image(systemName: "plus")
-                        .font(.system(size: min(elemW, elemH) * 0.36, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-            case "dynamic_island":
-                Capsule()
-                    .fill(Color.black)
-                    .overlay(
-                        HStack(spacing: 6 * u) {
-                            Circle()
-                                .fill(compColor)
-                                .frame(width: 6 * u, height: 6 * u)
-                            Text(componentTitle(fallback: "Live Call", catalogName: "Dynamic Island"))
-                                .font(.system(size: 9 * u, weight: .semibold))
-                                .foregroundStyle(.white)
-                            Spacer()
-                            Image(systemName: "waveform")
-                                .font(.system(size: 9 * u))
-                                .foregroundStyle(compColor)
-                        }
-                        .padding(.horizontal, 10 * u)
-                    )
-            default:
-                HStack {
-                    Text(element.name)
-                        .font(.system(size: 11 * u, weight: .semibold))
-                        .foregroundStyle(DesignTokens.Colors.onBackground)
-                }
-                .padding(8 * u)
-            }
-        }
-    }
-
-    private func componentTitle(fallback: String, catalogName: String) -> String {
-        element.name.isEmpty || element.name == catalogName ? fallback : element.name
-    }
-
-    @ViewBuilder
-    fileprivate func renderChartContent(elemW: CGFloat, elemH: CGFloat) -> some View {
-        let u = contentScale
-        let accent = primaryFill
-
-        ZStack {
-            if element.showBackground {
-                tintedPanel(cornerRadius: scaledCornerRadius(), accent: accent)
-            }
-
-            Group {
-                switch element.chartTypeRaw ?? "bar_chart" {
-                case "line_chart":
-                    chartWithHeader(u: u, accent: accent) {
-                        ZStack {
-                            TrendShape(values: Self.sampleTrend, isClosed: true)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [accent.opacity(0.42), accent.opacity(0)],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                            TrendShape(values: Self.sampleTrend, isClosed: false)
-                                .stroke(
-                                    accent,
-                                    style: StrokeStyle(lineWidth: 2.6 * u, lineCap: .round, lineJoin: .round)
-                                )
-                        }
-                    }
-                case "pie_chart":
-                    ringChart(
-                        value: 0.65, label: element.textContent ?? "75%",
-                        lineWidth: 15, track: DesignTokens.Colors.tertiary, u: u, accent: accent
-                    )
-                case "progress_ring":
-                    ringChart(
-                        value: 0.78, label: element.textContent ?? "78%",
-                        lineWidth: 10, track: Color.white.opacity(0.14), u: u, accent: accent
-                    )
-                case "progress_bar":
-                    VStack(alignment: .leading, spacing: 6 * u) {
-                        HStack {
-                            Text(element.textContent ?? "Storage Used")
-                                .foregroundStyle(.white)
-                            Spacer(minLength: 4 * u)
-                            Text(element.subtextContent ?? "64GB / 128GB")
-                                .foregroundStyle(accent)
-                        }
-                        .font(.system(size: 10 * u, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-
-                        Capsule()
-                            .fill(Color.white.opacity(0.15))
-                            .overlay(alignment: .leading) {
-                                GeometryReader { geometry in
-                                    Capsule()
-                                        .fill(accent)
-                                        .frame(width: geometry.size.width * 0.65)
-                                }
-                            }
-                            .frame(height: 8 * u)
-                    }
-                case "stats_widget":
-                    VStack(alignment: .leading, spacing: 3 * u) {
-                        Text(element.name.isEmpty ? "Total Revenue" : element.name)
-                            .font(.system(size: 10 * u, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.7))
-                        Text(element.textContent ?? "$45,290")
-                            .font(.system(size: 20 * u, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                default:
-                    chartWithHeader(u: u, accent: accent) {
-                        GeometryReader { geometry in
-                            HStack(alignment: .bottom, spacing: geometry.size.width * 0.035) {
-                                ForEach(Array(Self.sampleBars.enumerated()), id: \.offset) { _, value in
-                                    RoundedRectangle(
-                                        cornerRadius: geometry.size.width * 0.022,
-                                        style: .continuous
-                                    )
-                                    .fill(accent.opacity(value == 1 ? 1 : 0.42))
-                                    .frame(height: geometry.size.height * value)
-                                }
-                            }
-                            .frame(height: geometry.size.height, alignment: .bottom)
-                        }
-                    }
-                }
-            }
-            .padding(11 * u)
-        }
-        .frame(width: elemW, height: elemH)
-    }
-
-    private static let sampleTrend: [CGFloat] = [0.18, 0.34, 0.28, 0.52, 0.46, 0.74, 0.92]
-    private static let sampleBars: [CGFloat] = [0.38, 0.56, 0.46, 0.7, 0.62, 0.84, 1]
-
-    /// Bar and line charts only gain a header once they have a title, so charts added from the
-    /// library keep using the whole box.
-    private func chartWithHeader<Plot: View>(
-        u: CGFloat,
-        accent: Color,
-        @ViewBuilder plot: () -> Plot
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8 * u) {
-            if let title = element.textContent, !title.isEmpty {
-                HStack {
-                    Text(title)
-                        .foregroundStyle(.white)
-                    Spacer(minLength: 4 * u)
-                    if let value = element.subtextContent, !value.isEmpty {
-                        Text(value)
-                            .foregroundStyle(accent)
-                    }
-                }
-                .font(.system(size: 11 * u, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            }
-            plot()
-        }
-    }
-
-    private func ringChart(
-        value: CGFloat,
-        label: String,
-        lineWidth: CGFloat,
-        track: Color,
-        u: CGFloat,
-        accent: Color
-    ) -> some View {
-        ZStack {
-            Circle()
-                .stroke(track, lineWidth: lineWidth * u)
-            Circle()
-                .trim(from: 0, to: value)
-                .stroke(
-                    accent,
-                    style: StrokeStyle(lineWidth: lineWidth * u, lineCap: lineWidth > 12 ? .butt : .round)
-                )
-                .rotationEffect(.degrees(-90))
-            Text(label)
-                .font(.system(size: 17 * u, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .padding(lineWidth * u)
-        }
-        .padding(lineWidth * u / 2)
-    }
-}
-
-// MARK: - Custom Primitive Shape Definitions
-
-private struct TriangleShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-private struct StarShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outerRadius = min(rect.width, rect.height) / 2.0
-        let innerRadius = outerRadius * 0.4
-        let pointsOnStar = 5
-        var angle: CGFloat = -.pi / 2.0
-        let angleIncrement = .pi / CGFloat(pointsOnStar)
-        
-        path.move(to: CGPoint(x: center.x + outerRadius * cos(angle), y: center.y + outerRadius * sin(angle)))
-        for index in 1..<(pointsOnStar * 2) {
-            angle += angleIncrement
-            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
-            path.addLine(to: CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle)))
-        }
-        path.closeSubpath()
-        return path
-    }
-}
-
-private struct DiamondShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-private struct HexagonShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let width = rect.width
-        let height = rect.height
-        path.move(to: CGPoint(x: width * 0.25, y: 0))
-        path.addLine(to: CGPoint(x: width * 0.75, y: 0))
-        path.addLine(to: CGPoint(x: width, y: height * 0.5))
-        path.addLine(to: CGPoint(x: width * 0.75, y: height))
-        path.addLine(to: CGPoint(x: width * 0.25, y: height))
-        path.addLine(to: CGPoint(x: 0, y: height * 0.5))
-        path.closeSubpath()
-        return path
     }
 }

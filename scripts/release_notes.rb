@@ -320,10 +320,10 @@ def format_unchanged
 end
 
 # The app changed, but the AI failed and no commit says what changed. Never describe an older change as new then.
-# Empty for the App Store, where the Fastfile has the same line.
+# Empty for the App Store, where the Fastfile has its own line.
 def format_undescribed
   return "" if STAGE == "main"
-  "We fixed some bugs and made small improvements to the app. Thank you for using it!"
+  "Bug fixes and minor enhancements."
 end
 
 # nil when the AI found nothing that testers can notice.
