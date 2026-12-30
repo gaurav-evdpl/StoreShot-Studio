@@ -65,7 +65,7 @@ The App Store "What's New" text uses the first of these that is available:
 1. Notes written by Gemini.
 2. The description of the Staging → `main` PR.
 3. The titles of the commits that changed the app. Vague ones ("updated something") and ones about internal work ("chore: …", "pipeline") are left out.
-4. "Bug fixes and minor enhancements."
+4. "We fixed some bugs and made small improvements to the app. Thank you for using it!"
 
 Commit titles can therefore be shown to customers, so write them in plain words. The run shows a warning when they were used. Read the text in App Store Connect before you release the version.
 
