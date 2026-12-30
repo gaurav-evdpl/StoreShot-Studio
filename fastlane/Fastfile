@@ -481,7 +481,7 @@ def release_notes(stage)
   file = ENV["RELEASE_NOTES_FILE"].to_s
   notes = (!file.empty? && File.exist?(file) ? File.read(file, encoding: "UTF-8") : "").strip
   if notes.empty?
-    return stage == "main" ? "Bug fixes and improvements." : "Please use the app as usual and send feedback if something looks wrong."
+    return stage == "main" ? "Bug fixes and minor enhancements." : "Please use the app as usual and send feedback if something looks wrong."
   end
   notes.length > 4000 ? "#{notes[0, 3999].rstrip}…" : notes
 end
