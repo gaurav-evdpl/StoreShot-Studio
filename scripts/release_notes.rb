@@ -9,6 +9,9 @@
 # 2. Collects their descriptions, comments, reviews, commits, changed files and the app code diff.
 # 3. Asks Gemini to turn that into notes. Without GEMINI_API_KEY, or when the call fails, the notes are
 #    built from the messages of the commits that changed the app instead. Notes must never fail a release.
+#    QA and Staging get a short standard line when those commits have no message.
+#    The App Store text then is the description of the release PR, else the commit titles that customers can
+#    understand, else the default line in the Fastfile.
 #
 # A build in which testers can't notice a change gets the text of the last build that had one, copied from the comment
 # that announce_release.rb left on its PR. When that text is only a list made without Gemini, it is written again.
@@ -37,6 +40,7 @@ MAX_TAGS = 30                                   # how many earlier builds to loo
 MAX_LOOKBACK = 3                                # how many different versions of the app to look at
 MAX_DIFF_CHARS = 120_000
 SHORT_DIFF_CHARS = 40_000                       # after a timeout
+MAX_PUBLIC_TITLES = 7                           # commit titles in an App Store text made without the AI
 MAX_DETAILS = 600                               # characters of a commit description in notes made without the AI
 MODELS = %w[gemini-4-hydrogen gemini-3.8-flash gemini-3.5-flash-lite].freeze   # the next one is asked when one is busy
 AI_SECONDS = Integer(ENV.fetch("GEMINI_SECONDS", "120"))   # for all calls together
@@ -315,6 +319,13 @@ def format_unchanged
     "Found a problem anyway? Take a screenshot in the app and share it as beta feedback."
 end
 
+# The app changed, but the AI failed and no commit says what changed. Never describe an older change as new then.
+# Empty for the App Store, where the Fastfile has its own line.
+def format_undescribed
+  return "" if STAGE == "main"
+  "Bug fixes and minor enhancements."
+end
+
 # nil when the AI found nothing that testers can notice.
 def format_ai(notes)
   return if notes["whats_new"].empty?
@@ -326,11 +337,36 @@ def format_ai(notes)
   ].compact.join("\n\n")
 end
 
+# Commit titles that say nothing ("updated something"), or that are about our work and not about the app.
+VAGUE_WORDS = %w[a all an and app bug bugs change changed changes code commit done few final first fix fixed fixes in initial
+                 issue issues it minor misc more new other small some something stuff temp test testing the thing things ui
+                 update updated updates various wip work].freeze
+INTERNAL_TITLE = /\A(chore|ci|build|docs|test|tests|refactor|style)(\([^)]*\))?!?:|\A(bump|merge|revert)\b|
+                  \b(pipeline|fastlane|testflight|deploy\w*|workflow|github|gemini|xcode\w*|signing|provisioning|refactor\w*|
+                  lint\w*|unit\ tests?|readme|code\ review|pr\ comments?|testers?)\b/ix
+
+# Commit titles for App Store customers, newest first.
+def public_titles(messages)
+  titles = messages.map { |message| message.lines.first.to_s.strip }.reject { |title| title.match?(INTERNAL_TITLE) }
+  titles = titles.map do |title|
+    title = title.sub(/\A(feat|feature|fix|perf)(\([^)]*\))?!?:\s*/i, "").sub(/\s*\(#\d+\)\z/, "")
+    title = title.gsub(/[<>`]|\p{Extended_Pictographic}|\uFE0F/, "").squeeze(" ").strip   # Apple refuses some of these
+    title.sub(/\A\p{Ll}/, &:upcase)
+  end
+  titles.reject { |title| (title.downcase.scan(/[\p{L}\d]+/) - VAGUE_WORDS).empty? }.uniq(&:downcase).first(MAX_PUBLIC_TITLES)
+end
+
 def format_plain(data)
   promotion, changes = data[:prs].partition { |pr| pr[:promotion] }
   written = promotion.find { |pr| pr[:number] == data[:trigger] }&.fetch(:body).to_s
-  # App Store text is public: only what someone wrote for it, else the Fastfile's default line.
-  return written.empty? ? nil : written if STAGE == "main"
+  # App Store text is public: what someone wrote for it, else clear commit titles, else the Fastfile's default line.
+  if STAGE == "main"
+    return written unless written.empty?
+    titles = public_titles(data[:app_commits])
+    return if titles.empty?
+    warn_ci("The App Store text was made from commit titles. Read it in App Store Connect before you release this version.")
+    return bullets(titles).join("\n")
+  end
 
   # Subject lines. Internal testers also get the description: its "- " points, or else its text.
   points = data[:app_commits].flat_map do |message|
@@ -397,7 +433,7 @@ groups.first(MAX_LOOKBACK).each_with_index do |same_app, i|
   puts "Changes since #{base}: PRs #{data[:prs].map { |pr| "##{pr[:number]}" }.join(', ')}; " \
        "#{data[:commits].size} commits, #{data[:files].size} files, #{data[:prs].sum { |pr| pr[:comments].size }} comments"
   ai = ai_notes(data)
-  break if (text = ai ? format_ai(ai) : format_plain(data))
+  break if (text = ai ? format_ai(ai) : format_plain(data) || format_undescribed)
   puts "Testers can't notice these changes, so the build before is described."
 end
 text ||= format_unchanged
