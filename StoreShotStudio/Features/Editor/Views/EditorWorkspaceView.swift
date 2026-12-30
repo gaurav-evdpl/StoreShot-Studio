@@ -76,6 +76,27 @@ private enum EditorSaveState: Equatable {
     }
 }
 
+/// What the card in the middle of the canvas shows.
+enum EditorScreenshotPrompt: Equatable {
+    case hidden
+    /// "Add your screenshots", with Import and Template.
+    case suggestion
+    /// How far the current import is.
+    case importing
+
+    /// The suggestion is only for blank pages. A page with anything on it, including the sample
+    /// screen of a template, already shows a design that the card would cover; the Import tool in
+    /// the dock replaces that sample.
+    static func state(
+        for page: ScreenshotPage,
+        isImporting: Bool,
+        isDismissed: Bool
+    ) -> EditorScreenshotPrompt {
+        if isImporting { return .importing }
+        return page.elements.isEmpty && !isDismissed ? .suggestion : .hidden
+    }
+}
+
 enum EditorDeviceSuggestion {
     static func profile(
         pixelWidth: Int,
@@ -648,6 +669,13 @@ public struct EditorWorkspaceView: View {
         let projectSnapshot = project
 
         Task { @MainActor in
+            defer {
+                isImportingScreenshot = false
+                pendingScreenshotItems = []
+                importedItemCount = 0
+                totalImportItemCount = 0
+            }
+
             var payloads: [ImportedImagePayload] = []
             var failedImports = 0
             let importService = ImageImportService()
@@ -673,13 +701,6 @@ public struct EditorWorkspaceView: View {
                 }
 
                 importedItemCount = index + 1
-            }
-
-            defer {
-                isImportingScreenshot = false
-                pendingScreenshotItems = []
-                importedItemCount = 0
-                totalImportItemCount = 0
             }
 
             guard !payloads.isEmpty else {
@@ -839,10 +860,12 @@ public struct EditorWorkspaceView: View {
         }
     }
 
-    private func pageNeedsScreenshot(_ page: ScreenshotPage) -> Bool {
-        !page.elements.contains {
-            $0.elementType == .screenshot && $0.imageRelativePath != nil
-        }
+    private func screenshotPrompt(for page: ScreenshotPage) -> EditorScreenshotPrompt {
+        EditorScreenshotPrompt.state(
+            for: page,
+            isImporting: isImportingScreenshot,
+            isDismissed: dismissedEmptyStatePageIDs.contains(page.id)
+        )
     }
 
     private func movePage(_ sourceID: UUID, before destinationID: UUID) -> Bool {
@@ -1644,9 +1667,7 @@ public struct EditorWorkspaceView: View {
                                 .frame(width: fittedWidth, height: fittedHeight)
                                 .offset(canvasOffset)
 
-                                if pageNeedsScreenshot(page),
-                                   idx == activePageIndex,
-                                   !dismissedEmptyStatePageIDs.contains(page.id) {
+                                if idx == activePageIndex, screenshotPrompt(for: page) != .hidden {
                                     EditorCanvasEmptyState(
                                         selectedItems: $pendingScreenshotItems,
                                         isImporting: isImportingScreenshot,
@@ -2528,35 +2549,36 @@ private struct EditorCanvasEmptyState: View {
                     .lineLimit(2)
             }
 
-            HStack(spacing: 7) {
-                PhotosPicker(
-                    selection: $selectedItems,
-                    maxSelectionCount: 20,
-                    matching: .images
-                ) {
-                    Label("Import", systemImage: "photo.badge.plus")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 34)
-                        .background(DesignTokens.Colors.primaryAction, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(isImporting)
-                .accessibilityHint("Choose up to 20 screenshots. Each screenshot can become a styled page.")
+            if !isImporting {
+                HStack(spacing: 7) {
+                    PhotosPicker(
+                        selection: $selectedItems,
+                        maxSelectionCount: 20,
+                        matching: .images
+                    ) {
+                        Label("Import", systemImage: "photo.badge.plus")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 34)
+                            .background(DesignTokens.Colors.primaryAction, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Choose up to 20 screenshots. Each screenshot can become a styled page.")
 
-                Button(action: onChooseTemplate) {
-                    Label("Template", systemImage: "paintpalette")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(DesignTokens.Colors.onBackground)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 34)
-                        .background(
-                            DesignTokens.Colors.surfaceContainerHighest.opacity(0.92),
-                            in: Capsule()
-                        )
+                    Button(action: onChooseTemplate) {
+                        Label("Template", systemImage: "paintpalette")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 34)
+                            .background(
+                                DesignTokens.Colors.surfaceContainerHighest.opacity(0.92),
+                                in: Capsule()
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 14)
@@ -2569,21 +2591,23 @@ private struct EditorCanvasEmptyState: View {
                 .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
         .overlay(alignment: .topTrailing) {
-            Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                    .frame(width: 26, height: 26)
-                    .background(
-                        DesignTokens.Colors.surfaceContainerHighest.opacity(0.86),
-                        in: Circle()
-                    )
-                    .contentShape(Circle())
+            if !isImporting {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
+                        .frame(width: 26, height: 26)
+                        .background(
+                            DesignTokens.Colors.surfaceContainerHighest.opacity(0.86),
+                            in: Circle()
+                        )
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(8)
+                .accessibilityLabel("Dismiss screenshot suggestions")
+                .accessibilityHint("You can import screenshots later from the Import tool")
             }
-            .buttonStyle(.plain)
-            .padding(8)
-            .accessibilityLabel("Dismiss screenshot suggestions")
-            .accessibilityHint("You can import screenshots later from the Import tool")
         }
         .appShadow(DesignTokens.Shadows.cardShadow)
         .accessibilityElement(children: .contain)

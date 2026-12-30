@@ -26,6 +26,40 @@ final class Phase5EditorMVPTests: XCTestCase {
         XCTAssertEqual(newCenterY, 0.5666, accuracy: 0.001)
     }
 
+    func testScreenshotSuggestionOnlyShowsOnBlankPages() {
+        func state(_ elements: [CanvasElement], importing: Bool = false, dismissed: Bool = false) -> EditorScreenshotPrompt {
+            EditorScreenshotPrompt.state(
+                for: ScreenshotPage(pageName: "Page", orderIndex: 0, elements: elements),
+                isImporting: importing,
+                isDismissed: dismissed
+            )
+        }
+        let sample = CanvasElement(name: "Sample", elementType: .screenshot)
+        let imported = CanvasElement(name: "Shot", elementType: .screenshot, imageRelativePath: "working/a.png")
+        let headline = CanvasElement(name: "Title", elementType: .text, textContent: "Hello")
+
+        XCTAssertEqual(state([]), .suggestion)
+        XCTAssertEqual(state([], dismissed: true), .hidden)
+        XCTAssertEqual(state([sample]), .hidden)
+        XCTAssertEqual(state([imported]), .hidden)
+        XCTAssertEqual(state([headline]), .hidden)
+        // Progress stays visible wherever the import was started.
+        XCTAssertEqual(state([sample], importing: true), .importing)
+        XCTAssertEqual(state([], importing: true, dismissed: true), .importing)
+    }
+
+    func testTemplatePagesNeverShowTheScreenshotSuggestion() {
+        for template in BundledTemplates.all {
+            for page in template.pages {
+                XCTAssertEqual(
+                    EditorScreenshotPrompt.state(for: page, isImporting: false, isDismissed: false),
+                    .hidden,
+                    template.name
+                )
+            }
+        }
+    }
+
     func testCanvasPanClampsToZoomedBounds() {
         let offset = EditorCanvasViewport.clampedOffset(
             CGSize(width: 200, height: -150),
