@@ -58,7 +58,7 @@ Merging a PR into `QA`, `Staging` or `main` runs the [Release workflow](.github/
 - **Tester notes.** `scripts/release_notes.rb` collects every PR that is new in that stage (description, comments, reviews, commits and app code changes) and asks Gemini to write what is new. A build without app changes repeats the notes of the last build that had some, or writes them again when they were made without Gemini. Write anything testers should know in the PR description or as a PR comment before merging.
 - **TestFlight link.** `scripts/announce_release.rb` shows the link and the notes at the top of the run page, in the run summary, and as a comment on the merged PR.
 
-AI notes need a `GEMINI_API_KEY` repository secret. PR text and the app code diff are sent to the Gemini API, so use a key from a project with billing on: Google may use free-tier content to improve its products. When one Gemini model is busy, two others are tried. Without the secret, or when none answers within 2 minutes, notes are built from the messages of the commits that changed the app.
+AI notes need a `GEMINI_API_KEY` repository secret. PR text and the app code diff are sent to the Gemini API, so use a key from a project with billing on: Google may use free-tier content to improve its products. When one Gemini model is busy, two others are tried. Without the secret, or when none answers within 2 minutes, notes are built from the messages of the commits that changed the app. If those have no message, QA and Staging get the standard line in step 4 below.
 
 The App Store "What's New" text uses the first of these that is available:
 

@@ -9,6 +9,7 @@
 # 2. Collects their descriptions, comments, reviews, commits, changed files and the app code diff.
 # 3. Asks Gemini to turn that into notes. Without GEMINI_API_KEY, or when the call fails, the notes are
 #    built from the messages of the commits that changed the app instead. Notes must never fail a release.
+#    QA and Staging get a short standard line when those commits have no message.
 #    The App Store text then is the description of the release PR, else the commit titles that customers can
 #    understand, else the default line in the Fastfile.
 #
@@ -318,6 +319,13 @@ def format_unchanged
     "Found a problem anyway? Take a screenshot in the app and share it as beta feedback."
 end
 
+# The app changed, but the AI failed and no commit says what changed. Never describe an older change as new then.
+# Empty for the App Store, where the Fastfile has the same line.
+def format_undescribed
+  return "" if STAGE == "main"
+  "We fixed some bugs and made small improvements to the app. Thank you for using it!"
+end
+
 # nil when the AI found nothing that testers can notice.
 def format_ai(notes)
   return if notes["whats_new"].empty?
@@ -425,7 +433,7 @@ groups.first(MAX_LOOKBACK).each_with_index do |same_app, i|
   puts "Changes since #{base}: PRs #{data[:prs].map { |pr| "##{pr[:number]}" }.join(', ')}; " \
        "#{data[:commits].size} commits, #{data[:files].size} files, #{data[:prs].sum { |pr| pr[:comments].size }} comments"
   ai = ai_notes(data)
-  break if (text = ai ? format_ai(ai) : format_plain(data))
+  break if (text = ai ? format_ai(ai) : format_plain(data) || format_undescribed)
   puts "Testers can't notice these changes, so the build before is described."
 end
 text ||= format_unchanged
