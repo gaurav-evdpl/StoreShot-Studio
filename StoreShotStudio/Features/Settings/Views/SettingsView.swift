@@ -58,6 +58,8 @@ public struct SettingsView: View {
 
     @State private var storageUsageBytes: Int64 = 0
     @State private var isCalculatingStorage = false
+    @State private var themePickerAnchor = ThemeRevealAnchor()
+    @State private var resetButtonAnchor = ThemeRevealAnchor()
 
     public init() {}
 
@@ -94,7 +96,11 @@ public struct SettingsView: View {
                             subtitle: "How StoreShot Studio looks on this device"
                         )
 
-                        AppearancePreferenceCard(selectionRaw: $appearanceRaw)
+                        AppearancePreferenceCard(
+                            selection: AppearancePreference(rawValue: appearanceRaw) ?? .dark,
+                            pickerAnchor: themePickerAnchor,
+                            onSelect: selectAppearance
+                        )
 
                         SettingsSectionHeader(
                             title: "Editor Workspace",
@@ -153,6 +159,7 @@ public struct SettingsView: View {
                         )
 
                         ResetPreferencesButton(onReset: resetPreferences)
+                            .themeRevealAnchor(resetButtonAnchor)
                     }
                     .padding(.horizontal, DesignTokens.Spacing.containerMargin)
                     .padding(.top, 8)
@@ -172,7 +179,39 @@ public struct SettingsView: View {
         enableAlignmentGuides = true
         enableHaptics = true
         defaultExportFormat = "PNG"
-        appearanceRaw = AppearancePreference.dark.rawValue
+        changeAppearance(
+            to: .dark,
+            in: resetButtonAnchor.window,
+            origin: resetButtonAnchor.origin()
+        )
+    }
+
+    /// Reveals the new theme from the segment that was tapped.
+    private func selectAppearance(_ preference: AppearancePreference) {
+        let options = AppearancePreference.allCases
+        changeAppearance(
+            to: preference,
+            in: themePickerAnchor.window,
+            origin: themePickerAnchor.origin(
+                segment: options.firstIndex(of: preference) ?? 0,
+                of: options.count
+            )
+        )
+    }
+
+    private func changeAppearance(
+        to preference: AppearancePreference,
+        in window: UIWindow?,
+        origin: CGPoint?
+    ) {
+        ThemeRevealTransition.shared.perform(
+            from: AppearancePreference(rawValue: appearanceRaw) ?? .dark,
+            to: preference,
+            in: window,
+            origin: origin
+        ) {
+            appearanceRaw = preference.rawValue
+        }
     }
 
     @MainActor
@@ -332,11 +371,9 @@ private struct SettingsToggleRow: View {
 }
 
 private struct AppearancePreferenceCard: View {
-    @Binding var selectionRaw: String
-
-    private var selection: AppearancePreference {
-        AppearancePreference(rawValue: selectionRaw) ?? .dark
-    }
+    let selection: AppearancePreference
+    let pickerAnchor: ThemeRevealAnchor
+    let onSelect: @MainActor (AppearancePreference) -> Void
 
     var body: some View {
         SettingsSurfaceCard {
@@ -358,13 +395,14 @@ private struct AppearancePreferenceCard: View {
                     Spacer(minLength: 8)
                 }
 
-                Picker("Theme", selection: $selectionRaw) {
+                Picker("Theme", selection: Binding(get: { selection }, set: { onSelect($0) })) {
                     ForEach(AppearancePreference.allCases) { option in
-                        Text(option.title).tag(option.rawValue)
+                        Text(option.title).tag(option)
                     }
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
+                .themeRevealAnchor(pickerAnchor)
             }
             .padding(.vertical, 14)
         }
