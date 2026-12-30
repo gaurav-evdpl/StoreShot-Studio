@@ -142,7 +142,7 @@ public struct EditorWorkspaceView: View {
     @State private var activeTool: EditorTool? = nil
     @State private var activePageIndex: Int = 0
     @State private var selectedElementId: UUID? = nil
-    /// Which pane the elements sheet opens on — the library when adding, the editor when editing.
+    /// Which pane the elements sheet shows — the library when adding, the editor when editing.
     @State private var elementsInspectorTab: ElementsInspectorView.InspectorTab = .library
     @State private var zoomScale: CGFloat = 1.0
     /// The zoom the canvas is currently laid out at. See `settleCanvasLayout()`.
@@ -600,7 +600,7 @@ public struct EditorWorkspaceView: View {
             selectedElement,
             centerOffset: 0.035,
             zIndex: nextZIndex,
-            name: "\(selectedElement.name) Copy"
+            name: selectedElement.drawsName ? selectedElement.name : "\(selectedElement.name) Copy"
         )
         project.pages[activePageIndex].elements.append(duplicate)
         selectedElementId = duplicate.id
@@ -816,42 +816,12 @@ public struct EditorWorkspaceView: View {
         zIndex: Int,
         name: String? = nil
     ) -> CanvasElement {
-        CanvasElement(
-            name: name ?? element.name,
-            elementType: element.elementType,
-            normalizedCenterX: min(0.94, element.normalizedCenterX + centerOffset),
-            normalizedCenterY: min(0.94, element.normalizedCenterY + centerOffset),
-            normalizedWidth: element.normalizedWidth,
-            normalizedHeight: element.normalizedHeight,
-            rotationDegrees: element.rotationDegrees,
-            opacity: element.opacity,
-            zIndex: zIndex,
-            isLocked: element.isLocked,
-            isHidden: element.isHidden,
-            isAspectRatioLocked: element.isAspectRatioLocked,
-            showBackground: element.showBackground,
-            imageRelativePath: element.imageRelativePath,
-            textContent: element.textContent,
-            subtextContent: element.subtextContent,
-            tertiaryTextContent: element.tertiaryTextContent,
-            textFontSize: element.textFontSize,
-            textColorHex: element.textColorHex,
-            textFontFamily: element.textFontFamily,
-            cornerRadius: element.cornerRadius,
-            shadowRadius: element.shadowRadius,
-            deviceFrameModelRaw: element.deviceFrameModelRaw,
-            frameStyleRaw: element.frameStyleRaw,
-            frameOrientationRaw: element.frameOrientationRaw,
-            iconName: element.iconName,
-            shapeTypeRaw: element.shapeTypeRaw,
-            cardTypeRaw: element.cardTypeRaw,
-            fillColorHex: element.fillColorHex,
-            decorationTypeRaw: element.decorationTypeRaw,
-            chartTypeRaw: element.chartTypeRaw,
-            uiComponentTypeRaw: element.uiComponentTypeRaw,
-            badgeVariantRaw: element.badgeVariantRaw,
-            placeholderStyleRaw: element.placeholderStyleRaw
-        )
+        var copy = element.duplicated()
+        copy.name = name ?? element.name
+        copy.normalizedCenterX = min(0.94, element.normalizedCenterX + centerOffset)
+        copy.normalizedCenterY = min(0.94, element.normalizedCenterY + centerOffset)
+        copy.zIndex = zIndex
+        return copy
     }
 
     private func styledElementsForNewPage(from page: ScreenshotPage) -> [CanvasElement] {
@@ -1215,11 +1185,12 @@ public struct EditorWorkspaceView: View {
                     ElementsInspectorView(
                         page: currentPage,
                         selectedElementId: $selectedElementId,
+                        canvasAspectRatio: Double(project.preset.aspectRatio),
                         onMutation: { recordSnapshot() },
                         onElementInserted: {
                             activeTool = nil
                         },
-                        initialTab: elementsInspectorTab
+                        inspectorTab: $elementsInspectorTab
                     )
                 case .background:
                     BackgroundInspectorView(

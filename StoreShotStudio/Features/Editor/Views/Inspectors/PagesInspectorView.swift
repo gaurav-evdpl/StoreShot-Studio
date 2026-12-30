@@ -337,45 +337,11 @@ public struct PagesInspectorView: View {
     }
 
     private func copiedElement(_ element: CanvasElement, clearScreenshot: Bool) -> CanvasElement {
-        CanvasElement(
-            name: clearScreenshot && element.elementType == .screenshot
-                ? "Screenshot Placeholder"
-                : element.name,
-            elementType: element.elementType,
-            normalizedCenterX: element.normalizedCenterX,
-            normalizedCenterY: element.normalizedCenterY,
-            normalizedWidth: element.normalizedWidth,
-            normalizedHeight: element.normalizedHeight,
-            rotationDegrees: element.rotationDegrees,
-            opacity: element.opacity,
-            zIndex: element.zIndex,
-            isLocked: element.isLocked,
-            isHidden: element.isHidden,
-            isAspectRatioLocked: element.isAspectRatioLocked,
-            showBackground: element.showBackground,
-            imageRelativePath: clearScreenshot && element.elementType == .screenshot
-                ? nil
-                : element.imageRelativePath,
-            textContent: element.textContent,
-            subtextContent: element.subtextContent,
-            tertiaryTextContent: element.tertiaryTextContent,
-            textFontSize: element.textFontSize,
-            textColorHex: element.textColorHex,
-            textFontFamily: element.textFontFamily,
-            cornerRadius: element.cornerRadius,
-            shadowRadius: element.shadowRadius,
-            deviceFrameModelRaw: element.deviceFrameModelRaw,
-            frameStyleRaw: element.frameStyleRaw,
-            frameOrientationRaw: element.frameOrientationRaw,
-            iconName: element.iconName,
-            shapeTypeRaw: element.shapeTypeRaw,
-            cardTypeRaw: element.cardTypeRaw,
-            fillColorHex: element.fillColorHex,
-            decorationTypeRaw: element.decorationTypeRaw,
-            chartTypeRaw: element.chartTypeRaw,
-            uiComponentTypeRaw: element.uiComponentTypeRaw,
-            badgeVariantRaw: element.badgeVariantRaw,
-            placeholderStyleRaw: element.placeholderStyleRaw
-        )
+        var copy = element.duplicated()
+        if clearScreenshot && element.elementType == .screenshot {
+            copy.name = "Screenshot Placeholder"
+            copy.imageRelativePath = nil
+        }
+        return copy
     }
 }

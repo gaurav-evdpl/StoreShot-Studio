@@ -23,7 +23,7 @@ public final class TemplateRepository: Sendable {
         
         let clonedPages = template.pages(fittingAspectRatio: preset.aspectRatio).map { page in
             let newPageId = UUID()
-            let clonedElements = page.elements.map(cloneElement)
+            let clonedElements = page.elements.map { $0.duplicated() }
             
             return ScreenshotPage(
                 id: newPageId,
@@ -42,46 +42,6 @@ public final class TemplateRepository: Sendable {
             pages: clonedPages,
             createdDate: Date(),
             updatedDate: Date()
-        )
-    }
-    
-    private func cloneElement(_ element: CanvasElement) -> CanvasElement {
-        CanvasElement(
-            id: UUID(),
-            name: element.name,
-            elementType: element.elementType,
-            normalizedCenterX: element.normalizedCenterX,
-            normalizedCenterY: element.normalizedCenterY,
-            normalizedWidth: element.normalizedWidth,
-            normalizedHeight: element.normalizedHeight,
-            rotationDegrees: element.rotationDegrees,
-            opacity: element.opacity,
-            zIndex: element.zIndex,
-            isLocked: element.isLocked,
-            isHidden: element.isHidden,
-            isAspectRatioLocked: element.isAspectRatioLocked,
-            showBackground: element.showBackground,
-            imageRelativePath: element.imageRelativePath,
-            textContent: element.textContent,
-            subtextContent: element.subtextContent,
-            tertiaryTextContent: element.tertiaryTextContent,
-            textFontSize: element.textFontSize,
-            textColorHex: element.textColorHex,
-            textFontFamily: element.textFontFamily,
-            cornerRadius: element.cornerRadius,
-            shadowRadius: element.shadowRadius,
-            deviceFrameModelRaw: element.deviceFrameModelRaw,
-            frameStyleRaw: element.frameStyleRaw,
-            frameOrientationRaw: element.frameOrientationRaw,
-            iconName: element.iconName,
-            shapeTypeRaw: element.shapeTypeRaw,
-            cardTypeRaw: element.cardTypeRaw,
-            fillColorHex: element.fillColorHex,
-            decorationTypeRaw: element.decorationTypeRaw,
-            chartTypeRaw: element.chartTypeRaw,
-            uiComponentTypeRaw: element.uiComponentTypeRaw,
-            badgeVariantRaw: element.badgeVariantRaw,
-            placeholderStyleRaw: element.placeholderStyleRaw
         )
     }
 }

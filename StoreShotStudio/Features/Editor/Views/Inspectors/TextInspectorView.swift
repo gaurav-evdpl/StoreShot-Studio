@@ -91,7 +91,8 @@ public struct TextInspectorView: View {
                                 element.textContent = $0
                                 onMutation()
                             }
-                        ))
+                        ), axis: .vertical)
+                        .lineLimit(1...4)
                         .font(DesignTokens.Typography.bodyMd)
                         .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(DesignTokens.Spacing.sm)
@@ -102,6 +103,8 @@ public struct TextInspectorView: View {
                 Divider()
                     .background(DesignTokens.Colors.specular(0.1))
                 
+                ElementTextStyleSection(element: $element, onMutation: onMutation)
+
                 // Distinct Font Family Selection
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Font Family")
