@@ -60,6 +60,15 @@ Merging a PR into `QA`, `Staging` or `main` runs the [Release workflow](.github/
 
 AI notes need a `GEMINI_API_KEY` repository secret. PR text and the app code diff are sent to the Gemini API, so use a key from a project with billing on: Google may use free-tier content to improve its products. When one Gemini model is busy, two others are tried. Without the secret, or when none answers within 2 minutes, notes are built from the messages of the commits that changed the app.
 
+The App Store "What's New" text uses the first of these that is available:
+
+1. Notes written by Gemini.
+2. The description of the Staging → `main` PR.
+3. The titles of the commits that changed the app. Vague ones ("updated something") and ones about internal work ("chore: …", "pipeline") are left out.
+4. "Bug fixes and minor enhancements."
+
+Commit titles can therefore be shown to customers, so write them in plain words. The run shows a warning when they were used. Read the text in App Store Connect before you release the version.
+
 ## Project structure
 
 ```text
