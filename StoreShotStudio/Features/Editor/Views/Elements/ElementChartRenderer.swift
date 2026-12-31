@@ -325,10 +325,15 @@ extension ElementContentView {
             ForEach(0..<rows, id: \.self) { row in
                 HStack(spacing: 2.6 * u) {
                     ForEach(0..<columns, id: \.self) { column in
-                        let noise = Double((row * 7 + column * 5 + row * column * 3) % 11) / 10
-                        let level = min(1, noise * (0.45 + Double(column) / Double(columns) * 0.75))
+                        // Small typed steps: as one expression, this is slow for the compiler to type-check.
+                        let mix: Int = (row * 7 + column * 5 + row * column * 3) % 11
+                        let noise: Double = Double(mix) / 10
+                        let progress: Double = Double(column) / Double(columns)
+                        let activity: Double = 0.45 + progress * 0.75
+                        let level: Double = min(1, noise * activity)
+                        let fill: Color = level < 0.18 ? panelInk.opacity(0.1) : accent.opacity(0.25 + level * 0.75)
                         RoundedRectangle(cornerRadius: 2.2 * u, style: .continuous)
-                            .fill(level < 0.18 ? panelInk.opacity(0.1) : accent.opacity(0.25 + level * 0.75))
+                            .fill(fill)
                     }
                 }
             }
