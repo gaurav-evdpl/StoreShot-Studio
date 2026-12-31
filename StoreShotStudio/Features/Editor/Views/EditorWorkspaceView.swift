@@ -76,6 +76,27 @@ private enum EditorSaveState: Equatable {
     }
 }
 
+/// What the card in the middle of the canvas shows.
+enum EditorScreenshotPrompt: Equatable {
+    case hidden
+    /// "Add your screenshots", with Import and Template.
+    case suggestion
+    /// How far the current import is.
+    case importing
+
+    /// The suggestion is only for blank pages. A page with anything on it, including the sample
+    /// screen of a template, already shows a design that the card would cover; the Import tool in
+    /// the dock replaces that sample.
+    static func state(
+        for page: ScreenshotPage,
+        isImporting: Bool,
+        isDismissed: Bool
+    ) -> EditorScreenshotPrompt {
+        if isImporting { return .importing }
+        return page.elements.isEmpty && !isDismissed ? .suggestion : .hidden
+    }
+}
+
 enum EditorDeviceSuggestion {
     static func profile(
         pixelWidth: Int,
@@ -142,9 +163,11 @@ public struct EditorWorkspaceView: View {
     @State private var activeTool: EditorTool? = nil
     @State private var activePageIndex: Int = 0
     @State private var selectedElementId: UUID? = nil
-    /// Which pane the elements sheet opens on — the library when adding, the editor when editing.
+    /// Which pane the elements sheet shows — the library when adding, the editor when editing.
     @State private var elementsInspectorTab: ElementsInspectorView.InspectorTab = .library
     @State private var zoomScale: CGFloat = 1.0
+    /// The zoom the canvas is currently laid out at. See `settleCanvasLayout()`.
+    @State private var canvasLayoutZoom: CGFloat = 1.0
     @State private var canvasOffset: CGSize = .zero
     @State private var panStartOffset: CGSize?
     @State private var pinchStartZoom: CGFloat?
@@ -598,7 +621,7 @@ public struct EditorWorkspaceView: View {
             selectedElement,
             centerOffset: 0.035,
             zIndex: nextZIndex,
-            name: "\(selectedElement.name) Copy"
+            name: selectedElement.drawsName ? selectedElement.name : "\(selectedElement.name) Copy"
         )
         project.pages[activePageIndex].elements.append(duplicate)
         selectedElementId = duplicate.id
@@ -646,6 +669,13 @@ public struct EditorWorkspaceView: View {
         let projectSnapshot = project
 
         Task { @MainActor in
+            defer {
+                isImportingScreenshot = false
+                pendingScreenshotItems = []
+                importedItemCount = 0
+                totalImportItemCount = 0
+            }
+
             var payloads: [ImportedImagePayload] = []
             var failedImports = 0
             let importService = ImageImportService()
@@ -671,13 +701,6 @@ public struct EditorWorkspaceView: View {
                 }
 
                 importedItemCount = index + 1
-            }
-
-            defer {
-                isImportingScreenshot = false
-                pendingScreenshotItems = []
-                importedItemCount = 0
-                totalImportItemCount = 0
             }
 
             guard !payloads.isEmpty else {
@@ -814,41 +837,12 @@ public struct EditorWorkspaceView: View {
         zIndex: Int,
         name: String? = nil
     ) -> CanvasElement {
-        CanvasElement(
-            name: name ?? element.name,
-            elementType: element.elementType,
-            normalizedCenterX: min(0.94, element.normalizedCenterX + centerOffset),
-            normalizedCenterY: min(0.94, element.normalizedCenterY + centerOffset),
-            normalizedWidth: element.normalizedWidth,
-            normalizedHeight: element.normalizedHeight,
-            rotationDegrees: element.rotationDegrees,
-            opacity: element.opacity,
-            zIndex: zIndex,
-            isLocked: element.isLocked,
-            isHidden: element.isHidden,
-            isAspectRatioLocked: element.isAspectRatioLocked,
-            showBackground: element.showBackground,
-            imageRelativePath: element.imageRelativePath,
-            textContent: element.textContent,
-            subtextContent: element.subtextContent,
-            tertiaryTextContent: element.tertiaryTextContent,
-            textFontSize: element.textFontSize,
-            textColorHex: element.textColorHex,
-            textFontFamily: element.textFontFamily,
-            cornerRadius: element.cornerRadius,
-            shadowRadius: element.shadowRadius,
-            deviceFrameModelRaw: element.deviceFrameModelRaw,
-            frameStyleRaw: element.frameStyleRaw,
-            frameOrientationRaw: element.frameOrientationRaw,
-            iconName: element.iconName,
-            shapeTypeRaw: element.shapeTypeRaw,
-            cardTypeRaw: element.cardTypeRaw,
-            fillColorHex: element.fillColorHex,
-            decorationTypeRaw: element.decorationTypeRaw,
-            chartTypeRaw: element.chartTypeRaw,
-            uiComponentTypeRaw: element.uiComponentTypeRaw,
-            badgeVariantRaw: element.badgeVariantRaw
-        )
+        var copy = element.duplicated()
+        copy.name = name ?? element.name
+        copy.normalizedCenterX = min(0.94, element.normalizedCenterX + centerOffset)
+        copy.normalizedCenterY = min(0.94, element.normalizedCenterY + centerOffset)
+        copy.zIndex = zIndex
+        return copy
     }
 
     private func styledElementsForNewPage(from page: ScreenshotPage) -> [CanvasElement] {
@@ -866,10 +860,12 @@ public struct EditorWorkspaceView: View {
         }
     }
 
-    private func pageNeedsScreenshot(_ page: ScreenshotPage) -> Bool {
-        !page.elements.contains {
-            $0.elementType == .screenshot && $0.imageRelativePath != nil
-        }
+    private func screenshotPrompt(for page: ScreenshotPage) -> EditorScreenshotPrompt {
+        EditorScreenshotPrompt.state(
+            for: page,
+            isImporting: isImportingScreenshot,
+            isDismissed: dismissedEmptyStatePageIDs.contains(page.id)
+        )
     }
 
     private func movePage(_ sourceID: UUID, before destinationID: UUID) -> Bool {
@@ -938,6 +934,17 @@ public struct EditorWorkspaceView: View {
             viewportSize: viewportSize,
             zoom: nextZoom
         )
+    }
+
+    /// Lays the canvas out at the current zoom once zooming pauses.
+    ///
+    /// `scaleEffect` only stretches pixels that were already drawn, so text and artwork look soft
+    /// when enlarged. It keeps the gesture itself smooth; re-laying the canvas out afterwards
+    /// redraws everything sharply at the size it is shown.
+    private func settleCanvasLayout() async {
+        try? await Task.sleep(for: .milliseconds(250))
+        guard !Task.isCancelled else { return }
+        canvasLayoutZoom = max(EditorCanvasViewport.fitZoom, zoomScale)
     }
 
     private func fitCanvas() {
@@ -1201,11 +1208,12 @@ public struct EditorWorkspaceView: View {
                     ElementsInspectorView(
                         page: currentPage,
                         selectedElementId: $selectedElementId,
+                        canvasAspectRatio: Double(project.preset.aspectRatio),
                         onMutation: { recordSnapshot() },
                         onElementInserted: {
                             activeTool = nil
                         },
-                        initialTab: elementsInspectorTab
+                        inspectorTab: $elementsInspectorTab
                     )
                 case .background:
                     BackgroundInspectorView(
@@ -1615,7 +1623,10 @@ public struct EditorWorkspaceView: View {
                                         ),
                                         preset: project.preset,
                                         selectedElementId: $selectedElementId,
-                                        zoomScale: zoomScale,
+                                        zoomScale: zoomScale / canvasLayoutZoom,
+                                        isPanEnabled: zoomScale > EditorCanvasViewport.fitZoom,
+                                        isZooming: pinchStartZoom != nil,
+                                        cornerRadius: 14 * canvasLayoutZoom,
                                         onElementMutated: {
                                             recordSnapshot()
                                         },
@@ -1631,24 +1642,32 @@ public struct EditorWorkspaceView: View {
                                         }
                                     )
 
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .strokeBorder(DesignTokens.Colors.specular(0.2), lineWidth: 1)
+                                    RoundedRectangle(cornerRadius: 14 * canvasLayoutZoom)
+                                        .strokeBorder(
+                                            DesignTokens.Colors.specular(0.2),
+                                            lineWidth: canvasLayoutZoom
+                                        )
                                         .allowsHitTesting(false)
                                 }
-                                .frame(width: fittedWidth, height: fittedHeight)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .scaleEffect(zoomScale)
-                                .offset(canvasOffset)
-                                .shadow(
-                                    color: Color.black.opacity(0.52),
-                                    radius: 20,
-                                    x: 0,
-                                    y: 12
+                                .frame(
+                                    width: fittedWidth * canvasLayoutZoom,
+                                    height: fittedHeight * canvasLayoutZoom
                                 )
+                                .background {
+                                    RoundedRectangle(cornerRadius: 14 * canvasLayoutZoom)
+                                        .fill(Color.black)
+                                        .shadow(
+                                            color: Color.black.opacity(0.52),
+                                            radius: 20 * canvasLayoutZoom,
+                                            x: 0,
+                                            y: 12 * canvasLayoutZoom
+                                        )
+                                }
+                                .scaleEffect(zoomScale / canvasLayoutZoom)
+                                .frame(width: fittedWidth, height: fittedHeight)
+                                .offset(canvasOffset)
 
-                                if pageNeedsScreenshot(page),
-                                   idx == activePageIndex,
-                                   !dismissedEmptyStatePageIDs.contains(page.id) {
+                                if idx == activePageIndex, screenshotPrompt(for: page) != .hidden {
                                     EditorCanvasEmptyState(
                                         selectedItems: $pendingScreenshotItems,
                                         isImporting: isImportingScreenshot,
@@ -1714,6 +1733,9 @@ public struct EditorWorkspaceView: View {
                         )
                     }
                     #endif
+                    .task(id: zoomScale) {
+                        await settleCanvasLayout()
+                    }
                     .accessibilityHint(
                         "Pinch to zoom, drag the canvas to pan, or double-tap to fit."
                     )
@@ -2527,35 +2549,36 @@ private struct EditorCanvasEmptyState: View {
                     .lineLimit(2)
             }
 
-            HStack(spacing: 7) {
-                PhotosPicker(
-                    selection: $selectedItems,
-                    maxSelectionCount: 20,
-                    matching: .images
-                ) {
-                    Label("Import", systemImage: "photo.badge.plus")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 34)
-                        .background(DesignTokens.Colors.primaryAction, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(isImporting)
-                .accessibilityHint("Choose up to 20 screenshots. Each screenshot can become a styled page.")
+            if !isImporting {
+                HStack(spacing: 7) {
+                    PhotosPicker(
+                        selection: $selectedItems,
+                        maxSelectionCount: 20,
+                        matching: .images
+                    ) {
+                        Label("Import", systemImage: "photo.badge.plus")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(DesignTokens.Colors.onPrimaryAction)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 34)
+                            .background(DesignTokens.Colors.primaryAction, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Choose up to 20 screenshots. Each screenshot can become a styled page.")
 
-                Button(action: onChooseTemplate) {
-                    Label("Template", systemImage: "paintpalette")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(DesignTokens.Colors.onBackground)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 34)
-                        .background(
-                            DesignTokens.Colors.surfaceContainerHighest.opacity(0.92),
-                            in: Capsule()
-                        )
+                    Button(action: onChooseTemplate) {
+                        Label("Template", systemImage: "paintpalette")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(DesignTokens.Colors.onBackground)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 34)
+                            .background(
+                                DesignTokens.Colors.surfaceContainerHighest.opacity(0.92),
+                                in: Capsule()
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 14)
@@ -2568,21 +2591,23 @@ private struct EditorCanvasEmptyState: View {
                 .strokeBorder(DesignTokens.Colors.specular(0.1), lineWidth: 1)
         }
         .overlay(alignment: .topTrailing) {
-            Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
-                    .frame(width: 26, height: 26)
-                    .background(
-                        DesignTokens.Colors.surfaceContainerHighest.opacity(0.86),
-                        in: Circle()
-                    )
-                    .contentShape(Circle())
+            if !isImporting {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(DesignTokens.Colors.onSurfaceVariant)
+                        .frame(width: 26, height: 26)
+                        .background(
+                            DesignTokens.Colors.surfaceContainerHighest.opacity(0.86),
+                            in: Circle()
+                        )
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .padding(8)
+                .accessibilityLabel("Dismiss screenshot suggestions")
+                .accessibilityHint("You can import screenshots later from the Import tool")
             }
-            .buttonStyle(.plain)
-            .padding(8)
-            .accessibilityLabel("Dismiss screenshot suggestions")
-            .accessibilityHint("You can import screenshots later from the Import tool")
         }
         .appShadow(DesignTokens.Shadows.cardShadow)
         .accessibilityElement(children: .contain)

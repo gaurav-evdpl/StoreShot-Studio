@@ -7,17 +7,26 @@ public struct FontOption: Identifiable, Sendable {
     public let name: String
     public let design: Font.Design?
     public let customFontName: String?
+    public let weight: Font.Weight?
     
-    public init(id: String, name: String, design: Font.Design? = nil, customFontName: String? = nil) {
+    public init(
+        id: String,
+        name: String,
+        design: Font.Design? = nil,
+        customFontName: String? = nil,
+        weight: Font.Weight? = nil
+    ) {
         self.id = id
         self.name = name
         self.design = design
         self.customFontName = customFontName
+        self.weight = weight
     }
 }
 
 public let popularFonts: [FontOption] = [
     FontOption(id: "System", name: "SF Pro (Default)", design: .default),
+    FontOption(id: "System Medium", name: "SF Pro Medium", design: .default, weight: .medium),
     FontOption(id: "Rounded", name: "SF Rounded", design: .rounded),
     FontOption(id: "Serif", name: "NY Serif", design: .serif),
     FontOption(id: "Monospaced", name: "SF Mono", design: .monospaced),
@@ -36,7 +45,7 @@ public func getFontForOption(id: String?, size: CGFloat) -> Font {
     }
     
     if let design = opt.design {
-        let weight: Font.Weight = (design == .rounded ? .black : (design == .serif ? .heavy : .bold))
+        let weight: Font.Weight = opt.weight ?? (design == .rounded ? .black : (design == .serif ? .heavy : .bold))
         return .system(size: size, weight: weight, design: design)
     } else if let customName = opt.customFontName {
         return .custom(customName, size: size)
@@ -82,7 +91,8 @@ public struct TextInspectorView: View {
                                 element.textContent = $0
                                 onMutation()
                             }
-                        ))
+                        ), axis: .vertical)
+                        .lineLimit(1...4)
                         .font(DesignTokens.Typography.bodyMd)
                         .foregroundStyle(DesignTokens.Colors.onBackground)
                         .padding(DesignTokens.Spacing.sm)
@@ -93,6 +103,8 @@ public struct TextInspectorView: View {
                 Divider()
                     .background(DesignTokens.Colors.specular(0.1))
                 
+                ElementTextStyleSection(element: $element, onMutation: onMutation)
+
                 // Distinct Font Family Selection
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     Text("Font Family")
@@ -151,7 +163,7 @@ public struct TextInspectorView: View {
                                 onMutation()
                             }
                         ),
-                        in: 12...72,
+                        in: min(8, element.textFontSize ?? 28)...max(120, element.textFontSize ?? 28),
                         step: 1
                     )
                     .tint(DesignTokens.Colors.primary)

@@ -96,7 +96,7 @@ platform :ios do
     upload_to_testflight(
       api_key: api_key,
       app_identifier: app_id(variant),
-      changelog: release_notes("qa", version, build_number),
+      changelog: release_notes("qa"),
       groups: auto_distributed ? nil : [INTERNAL_GROUP],
       distribute_external: false,
       submit_beta_review: false,                 # internal testers need no Beta App Review (and no Beta App Description)
@@ -143,7 +143,7 @@ platform :ios do
       skip_binary_upload: true,
       skip_screenshots: true,
       metadata_path: empty_metadata,        # only "What's New" is changed; the listing stays as it is
-      release_notes: { "default" => release_notes("main", build.app_version, build.version) },
+      release_notes: { "default" => release_notes("main") },
       submit_for_review: true,
       automatic_release: false,
       run_precheck_before_submit: false,
@@ -339,7 +339,7 @@ def distribute_external_build(variant, build, api_key)
     app_platform: "ios",
     app_version: build.app_version,
     build_number: build.version,
-    changelog: release_notes("staging", build.app_version, build.version),
+    changelog: release_notes("staging"),
     groups: [EXTERNAL_GROUP],
     distribute_external: true,
     notify_external_testers: true
@@ -475,16 +475,15 @@ def find_build(variant, number, api_key)
   build
 end
 
-# Notes text: written by scripts/release_notes.rb + a footer. Apple caps the field at 4000 characters.
-def release_notes(stage, version, build_number)
+# Notes text written by scripts/release_notes.rb, or a default when there is none. TestFlight shows the version and
+# build number itself. Apple caps the field at 4000 characters.
+def release_notes(stage)
   file = ENV["RELEASE_NOTES_FILE"].to_s
-  summary = (!file.empty? && File.exist?(file) ? File.read(file, encoding: "UTF-8") : "").strip
-  return (summary.empty? ? "Bug fixes and improvements." : summary[0, 4000]) if stage == "main"
-  sha = ENV["GIT_SHA"].to_s[0, 7]
-  footer = "#{version} (#{build_number}) · #{stage}#{sha.empty? ? '' : " @ #{sha}"}"
-  room = 4000 - footer.length - 2
-  summary = summary[0, room - 1].rstrip + "…" if summary.length > room
-  summary.empty? ? footer : "#{summary}\n\n#{footer}"
+  notes = (!file.empty? && File.exist?(file) ? File.read(file, encoding: "UTF-8") : "").strip
+  if notes.empty?
+    return stage == "main" ? "We fixed some bugs and made small improvements to the app. Thank you for using it!" : "Please use the app as usual and send feedback if something looks wrong."
+  end
+  notes.length > 4000 ? "#{notes[0, 3999].rstrip}…" : notes
 end
 
 CLOSED_VERSION_STATES = %w[
