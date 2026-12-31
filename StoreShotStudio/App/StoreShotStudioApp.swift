@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - StoreShot Studio App Main Entry Point
+// MARK: - StoreShot Studio App Main Entry Point hello
 
 struct AppRootHostView: View {
     @Environment(\.appEnvironment) private var env

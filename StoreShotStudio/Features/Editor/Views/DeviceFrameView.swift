@@ -284,7 +284,8 @@ public struct DeviceFrameView<Content: View>: View {
                     )
                 )
                 : profileScreenRadius
-            let borderWidth = max(0.6, (isGlass ? 3 : (isMinimal ? 2 : 3.5)) * scale)
+            // Proportional to the device, so the bezel thickens as the frame is enlarged.
+            let borderWidth = shortestSide * (isGlass ? 0.012 : (isMinimal ? 0.008 : 0.013))
             let portraitScreenWidthFraction = CGFloat(
                 profile.portraitScreenWidthFraction
             )
@@ -334,7 +335,10 @@ public struct DeviceFrameView<Content: View>: View {
                     RoundedRectangle(cornerRadius: shellRadius)
                         .strokeBorder(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.4), Color.white.opacity(0.1)],
+                                colors: [
+                                    Color(hex: 0xB9BBC6), Color(hex: 0x4B4D58),
+                                    Color(hex: 0x8D8F9B), Color(hex: 0x33353E)
+                                ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
@@ -342,13 +346,13 @@ public struct DeviceFrameView<Content: View>: View {
                         )
                         .background(
                             RoundedRectangle(cornerRadius: shellRadius)
-                                .fill(Color.black.opacity(0.92))
+                                .fill(Color(hex: 0x08080C))
                         )
                         .shadow(
                             color: Color.black.opacity(0.45),
-                            radius: max(1, 16 * scale),
+                            radius: shortestSide * 0.07,
                             x: 0,
-                            y: max(1, 8 * scale)
+                            y: shortestSide * 0.045
                         )
                 }
 

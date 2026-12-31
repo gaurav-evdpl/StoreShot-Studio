@@ -196,43 +196,14 @@ public struct LayersPanelView: View {
                         },
                         onDuplicate: {
                             if let idx = page.elements.firstIndex(where: { $0.id == element.id }) {
-                                var dup = page.elements[idx]
-                                dup = CanvasElement(
-                                    id: UUID(),
-                                    name: "\(dup.name) Copy",
-                                    elementType: dup.elementType,
-                                    normalizedCenterX: min(0.9, dup.normalizedCenterX + 0.05),
-                                    normalizedCenterY: min(0.9, dup.normalizedCenterY + 0.05),
-                                    normalizedWidth: dup.normalizedWidth,
-                                    normalizedHeight: dup.normalizedHeight,
-                                    rotationDegrees: dup.rotationDegrees,
-                                    opacity: dup.opacity,
-                                    zIndex: LayerStacking.nextTopIndex(in: page.elements),
-                                    isLocked: dup.isLocked,
-                                    isHidden: dup.isHidden,
-                                    isAspectRatioLocked: dup.isAspectRatioLocked,
-                                    showBackground: dup.showBackground,
-                                    imageRelativePath: dup.imageRelativePath,
-                                    textContent: dup.textContent,
-                                    subtextContent: dup.subtextContent,
-                                    tertiaryTextContent: dup.tertiaryTextContent,
-                                    textFontSize: dup.textFontSize,
-                                    textColorHex: dup.textColorHex,
-                                    textFontFamily: dup.textFontFamily,
-                                    cornerRadius: dup.cornerRadius,
-                                    shadowRadius: dup.shadowRadius,
-                                    deviceFrameModelRaw: dup.deviceFrameModelRaw,
-                                    frameStyleRaw: dup.frameStyleRaw,
-                                    frameOrientationRaw: dup.frameOrientationRaw,
-                                    iconName: dup.iconName,
-                                    shapeTypeRaw: dup.shapeTypeRaw,
-                                    cardTypeRaw: dup.cardTypeRaw,
-                                    fillColorHex: dup.fillColorHex,
-                                    decorationTypeRaw: dup.decorationTypeRaw,
-                                    chartTypeRaw: dup.chartTypeRaw,
-                                    uiComponentTypeRaw: dup.uiComponentTypeRaw,
-                                    badgeVariantRaw: dup.badgeVariantRaw
-                                )
+                                let source = page.elements[idx]
+                                var dup = source.duplicated()
+                                // Cards and controls paint their name, so "Copy" would show up
+                                // on the screenshot itself.
+                                if !source.drawsName { dup.name = "\(source.name) Copy" }
+                                dup.normalizedCenterX = min(0.9, source.normalizedCenterX + 0.05)
+                                dup.normalizedCenterY = min(0.9, source.normalizedCenterY + 0.05)
+                                dup.zIndex = LayerStacking.nextTopIndex(in: page.elements)
                                 page.elements.append(dup)
                                 selectedElementId = dup.id
                                 onMutation()
@@ -334,7 +305,14 @@ private struct LayerRowItem: View {
         case .deviceFrame: return "iphone"
         case .badge: return "star.fill"
         case .card: return "square.fill.on.square.fill"
-        default: return "square"
+        case .shape: return "square.on.circle"
+        case .icon: return element.iconName ?? "app.dashed"
+        case .emoji, .sticker: return "face.smiling"
+        case .decoration: return "sparkles"
+        case .chart: return "chart.bar.fill"
+        case .uiComponent: return "macwindow"
+        case .socialProof: return "star.bubble"
+        case .callout: return "arrow.turn.right.down"
         }
     }
     

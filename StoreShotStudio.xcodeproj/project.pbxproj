@@ -14,6 +14,7 @@
 		A0010005 /* AppTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010005 /* AppTabView.swift */; };
 		A0010006 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010006 /* DesignTokens.swift */; };
 		A0010007 /* GlassSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010007 /* GlassSurface.swift */; };
+		A0010130 /* ThemeRevealTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010130 /* ThemeRevealTransition.swift */; };
 		A0010008 /* LiquidBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010008 /* LiquidBackdrop.swift */; };
 		A0010009 /* GlassTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010009 /* GlassTabBar.swift */; };
 		A0010010 /* GlassToolDock.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010010 /* GlassToolDock.swift */; };
@@ -35,6 +36,8 @@
 		A0010027 /* ImageImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010027 /* ImageImportService.swift */; };
 		A0010028 /* ScreenshotImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010028 /* ScreenshotImportView.swift */; };
 		A0010029 /* DeviceFrameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010029 /* DeviceFrameView.swift */; };
+		A0010129 /* MockAppScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010129 /* MockAppScreenView.swift */; };
+		A0010063 /* ImageCompressionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010063 /* ImageCompressionService.swift */; };
 		A0010030 /* RenderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010030 /* RenderService.swift */; };
 		A0010031 /* BackgroundInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010031 /* BackgroundInspectorView.swift */; };
 		A0010032 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010032 /* CanvasView.swift */; };
@@ -55,6 +58,16 @@
 		A0010047 /* SnapManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010047 /* SnapManager.swift */; };
 		A0010048 /* AlignmentGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010048 /* AlignmentGuideView.swift */; };
 		A0010049 /* ElementCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010049 /* ElementCategory.swift */; };
+		A0010070 /* ElementStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010070 /* ElementStyle.swift */; };
+		A0010071 /* ElementCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010071 /* ElementCatalog.swift */; };
+		A0010072 /* ElementShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010072 /* ElementShapes.swift */; };
+		A0010079 /* StableText.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010079 /* StableText.swift */; };
+		A0010073 /* ElementBasicsRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010073 /* ElementBasicsRenderer.swift */; };
+		A0010074 /* ElementSocialRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010074 /* ElementSocialRenderer.swift */; };
+		A0010075 /* ElementDecorationRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010075 /* ElementDecorationRenderer.swift */; };
+		A0010076 /* ElementChartRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010076 /* ElementChartRenderer.swift */; };
+		A0010077 /* ElementUIRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010077 /* ElementUIRenderer.swift */; };
+		A0010078 /* ElementStyleControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010078 /* ElementStyleControls.swift */; };
 		A0010050 /* ExportConfettiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010050 /* ExportConfettiView.swift */; };
 		A0010051 /* ExportConfetti.json in Resources */ = {isa = PBXBuildFile; fileRef = 06F234893018BF90005BFB34 /* ExportConfetti.json */; };
 		A0010052 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = PKGPROD001 /* Lottie */; };
@@ -70,6 +83,8 @@
 		A0020005 /* Phase5EditorMVPTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0020005 /* Phase5EditorMVPTests.swift */; };
 		A0020006 /* Phase6AdvancedEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0020006 /* Phase6AdvancedEditorTests.swift */; };
 		A0020007 /* Phase7ExportEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0020007 /* Phase7ExportEngineTests.swift */; };
+		A0020008 /* ThemeRevealTransitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0020008 /* ThemeRevealTransitionTests.swift */; };
+		A0020009 /* ElementCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0020009 /* ElementCatalogTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -93,6 +108,7 @@
 		B0010005 /* AppTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppTabView.swift; path = StoreShotStudio/App/AppTabView.swift; sourceTree = "<group>"; };
 		B0010006 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesignTokens.swift; path = StoreShotStudio/DesignSystem/DesignTokens.swift; sourceTree = "<group>"; };
 		B0010007 /* GlassSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassSurface.swift; path = StoreShotStudio/DesignSystem/GlassSurface.swift; sourceTree = "<group>"; };
+		B0010130 /* ThemeRevealTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThemeRevealTransition.swift; path = StoreShotStudio/DesignSystem/ThemeRevealTransition.swift; sourceTree = "<group>"; };
 		B0010008 /* LiquidBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LiquidBackdrop.swift; path = StoreShotStudio/DesignSystem/LiquidBackdrop.swift; sourceTree = "<group>"; };
 		B0010009 /* GlassTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassTabBar.swift; path = StoreShotStudio/DesignSystem/Components/GlassTabBar.swift; sourceTree = "<group>"; };
 		B0010010 /* GlassToolDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassToolDock.swift; path = StoreShotStudio/DesignSystem/Components/GlassToolDock.swift; sourceTree = "<group>"; };
@@ -114,6 +130,8 @@
 		B0010027 /* ImageImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImageImportService.swift; path = StoreShotStudio/Services/ImageImportService.swift; sourceTree = "<group>"; };
 		B0010028 /* ScreenshotImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScreenshotImportView.swift; path = StoreShotStudio/Features/Import/Views/ScreenshotImportView.swift; sourceTree = "<group>"; };
 		B0010029 /* DeviceFrameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DeviceFrameView.swift; path = StoreShotStudio/Features/Editor/Views/DeviceFrameView.swift; sourceTree = "<group>"; };
+		B0010129 /* MockAppScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MockAppScreenView.swift; path = StoreShotStudio/Features/Editor/Views/MockAppScreenView.swift; sourceTree = "<group>"; };
+		B0010063 /* ImageCompressionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImageCompressionService.swift; path = StoreShotStudio/Services/ImageCompressionService.swift; sourceTree = "<group>"; };
 		B0010030 /* RenderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RenderService.swift; path = StoreShotStudio/Services/RenderService.swift; sourceTree = "<group>"; };
 		B0010031 /* BackgroundInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BackgroundInspectorView.swift; path = StoreShotStudio/Features/Editor/Views/Inspectors/BackgroundInspectorView.swift; sourceTree = "<group>"; };
 		B0010032 /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CanvasView.swift; path = StoreShotStudio/Features/Editor/Views/CanvasView.swift; sourceTree = "<group>"; };
@@ -134,6 +152,16 @@
 		B0010047 /* SnapManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SnapManager.swift; path = StoreShotStudio/Services/SnapManager.swift; sourceTree = "<group>"; };
 		B0010048 /* AlignmentGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AlignmentGuideView.swift; path = StoreShotStudio/DesignSystem/Components/AlignmentGuideView.swift; sourceTree = "<group>"; };
 		B0010049 /* ElementCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementCategory.swift; path = StoreShotStudio/Domain/Models/ElementCategory.swift; sourceTree = "<group>"; };
+		B0010070 /* ElementStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementStyle.swift; path = StoreShotStudio/Domain/Models/ElementStyle.swift; sourceTree = "<group>"; };
+		B0010071 /* ElementCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementCatalog.swift; path = StoreShotStudio/Data/Templates/ElementCatalog.swift; sourceTree = "<group>"; };
+		B0010072 /* ElementShapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementShapes.swift; path = StoreShotStudio/Features/Editor/Views/Elements/ElementShapes.swift; sourceTree = "<group>"; };
+		B0010079 /* StableText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StableText.swift; path = StoreShotStudio/Features/Editor/Views/Elements/StableText.swift; sourceTree = "<group>"; };
+		B0010073 /* ElementBasicsRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementBasicsRenderer.swift; path = StoreShotStudio/Features/Editor/Views/Elements/ElementBasicsRenderer.swift; sourceTree = "<group>"; };
+		B0010074 /* ElementSocialRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementSocialRenderer.swift; path = StoreShotStudio/Features/Editor/Views/Elements/ElementSocialRenderer.swift; sourceTree = "<group>"; };
+		B0010075 /* ElementDecorationRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementDecorationRenderer.swift; path = StoreShotStudio/Features/Editor/Views/Elements/ElementDecorationRenderer.swift; sourceTree = "<group>"; };
+		B0010076 /* ElementChartRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementChartRenderer.swift; path = StoreShotStudio/Features/Editor/Views/Elements/ElementChartRenderer.swift; sourceTree = "<group>"; };
+		B0010077 /* ElementUIRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementUIRenderer.swift; path = StoreShotStudio/Features/Editor/Views/Elements/ElementUIRenderer.swift; sourceTree = "<group>"; };
+		B0010078 /* ElementStyleControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ElementStyleControls.swift; path = StoreShotStudio/Features/Editor/Views/Inspectors/ElementStyleControls.swift; sourceTree = "<group>"; };
 		B0010050 /* ExportConfettiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExportConfettiView.swift; path = StoreShotStudio/Features/Export/Views/ExportConfettiView.swift; sourceTree = "<group>"; };
 		B0010061 /* LocalNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalNotificationService.swift; path = StoreShotStudio/Services/LocalNotificationService.swift; sourceTree = "<group>"; };
 		B0010062 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = StoreShotStudio/Resources/Assets.xcassets; sourceTree = "<group>"; };
@@ -145,6 +173,8 @@
 		B0020005 /* Phase5EditorMVPTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase5EditorMVPTests.swift; sourceTree = "<group>"; };
 		B0020006 /* Phase6AdvancedEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase6AdvancedEditorTests.swift; sourceTree = "<group>"; };
 		B0020007 /* Phase7ExportEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase7ExportEngineTests.swift; sourceTree = "<group>"; };
+		B0020008 /* ThemeRevealTransitionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeRevealTransitionTests.swift; sourceTree = "<group>"; };
+		B0020009 /* ElementCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElementCatalogTests.swift; sourceTree = "<group>"; };
 		P0010001 /* StoreShotStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StoreShotStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P0020001 /* StoreShotStudioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StoreShotStudioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -209,6 +239,7 @@
 				B0010006 /* DesignTokens.swift */,
 				B0010007 /* GlassSurface.swift */,
 				B0010008 /* LiquidBackdrop.swift */,
+				B0010130 /* ThemeRevealTransition.swift */,
 				G0010210 /* Components */,
 			);
 			name = DesignSystem;
@@ -235,6 +266,7 @@
 		G0010310 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				B0010070 /* ElementStyle.swift */,
 				B0010011 /* StoreProject.swift */,
 				B0010012 /* ScreenshotPage.swift */,
 				B0010013 /* CanvasElement.swift */,
@@ -307,15 +339,32 @@
 			children = (
 				B0010018 /* EditorWorkspaceView.swift */,
 				B0010029 /* DeviceFrameView.swift */,
+				B0010129 /* MockAppScreenView.swift */,
 				B0010032 /* CanvasView.swift */,
+				G0010462 /* Elements */,
 				G0010461 /* Inspectors */,
 			);
 			name = Editor;
 			sourceTree = "<group>";
 		};
+		G0010462 /* Elements */ = {
+			isa = PBXGroup;
+			children = (
+				B0010072 /* ElementShapes.swift */,
+				B0010079 /* StableText.swift */,
+				B0010073 /* ElementBasicsRenderer.swift */,
+				B0010074 /* ElementSocialRenderer.swift */,
+				B0010075 /* ElementDecorationRenderer.swift */,
+				B0010076 /* ElementChartRenderer.swift */,
+				B0010077 /* ElementUIRenderer.swift */,
+			);
+			name = Elements;
+			sourceTree = "<group>";
+		};
 		G0010461 /* Inspectors */ = {
 			isa = PBXGroup;
 			children = (
+				B0010078 /* ElementStyleControls.swift */,
 				B0010031 /* BackgroundInspectorView.swift */,
 				B0010035 /* LayersPanelView.swift */,
 				B0010036 /* ScreenshotToolPanelView.swift */,
@@ -353,6 +402,7 @@
 				B0010021 /* ThumbnailService.swift */,
 				B0010027 /* ImageImportService.swift */,
 				B0010030 /* RenderService.swift */,
+				B0010063 /* ImageCompressionService.swift */,
 				B0010033 /* UndoManagerService.swift */,
 				B0010034 /* SnappingEngine.swift */,
 				B0010038 /* MultiPageExporter.swift */,
@@ -365,6 +415,7 @@
 		G0010600 /* Data */ = {
 			isa = PBXGroup;
 			children = (
+				B0010071 /* ElementCatalog.swift */,
 				B0010020 /* ProjectFileStore.swift */,
 				B0010023 /* BundledTemplates.swift */,
 				B0010024 /* TemplateRepository.swift */,
@@ -401,6 +452,8 @@
 				B0020005 /* Phase5EditorMVPTests.swift */,
 				B0020006 /* Phase6AdvancedEditorTests.swift */,
 				B0020007 /* Phase7ExportEngineTests.swift */,
+				B0020008 /* ThemeRevealTransitionTests.swift */,
+				B0020009 /* ElementCatalogTests.swift */,
 			);
 			path = StoreShotStudioTests;
 			sourceTree = "<group>";
@@ -521,6 +574,7 @@
 				A0010005 /* AppTabView.swift in Sources */,
 				A0010006 /* DesignTokens.swift in Sources */,
 				A0010007 /* GlassSurface.swift in Sources */,
+				A0010130 /* ThemeRevealTransition.swift in Sources */,
 				A0010008 /* LiquidBackdrop.swift in Sources */,
 				A0010009 /* GlassTabBar.swift in Sources */,
 				A0010010 /* GlassToolDock.swift in Sources */,
@@ -542,7 +596,9 @@
 				A0010027 /* ImageImportService.swift in Sources */,
 				A0010028 /* ScreenshotImportView.swift in Sources */,
 				A0010029 /* DeviceFrameView.swift in Sources */,
+				A0010129 /* MockAppScreenView.swift in Sources */,
 				A0010030 /* RenderService.swift in Sources */,
+				A0010063 /* ImageCompressionService.swift in Sources */,
 				A0010031 /* BackgroundInspectorView.swift in Sources */,
 				A0010032 /* CanvasView.swift in Sources */,
 				A0010033 /* UndoManagerService.swift in Sources */,
@@ -563,6 +619,16 @@
 				A0010047 /* SnapManager.swift in Sources */,
 				A0010048 /* AlignmentGuideView.swift in Sources */,
 				A0010049 /* ElementCategory.swift in Sources */,
+				A0010070 /* ElementStyle.swift in Sources */,
+				A0010071 /* ElementCatalog.swift in Sources */,
+				A0010072 /* ElementShapes.swift in Sources */,
+				A0010079 /* StableText.swift in Sources */,
+				A0010073 /* ElementBasicsRenderer.swift in Sources */,
+				A0010074 /* ElementSocialRenderer.swift in Sources */,
+				A0010075 /* ElementDecorationRenderer.swift in Sources */,
+				A0010076 /* ElementChartRenderer.swift in Sources */,
+				A0010077 /* ElementUIRenderer.swift in Sources */,
+				A0010078 /* ElementStyleControls.swift in Sources */,
 				A0010050 /* ExportConfettiView.swift in Sources */,
 				A0010061 /* LocalNotificationService.swift in Sources */,
 			);
@@ -579,6 +645,8 @@
 				A0020005 /* Phase5EditorMVPTests.swift in Sources */,
 				A0020006 /* Phase6AdvancedEditorTests.swift in Sources */,
 				A0020007 /* Phase7ExportEngineTests.swift in Sources */,
+				A0020008 /* ThemeRevealTransitionTests.swift in Sources */,
+				A0020009 /* ElementCatalogTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

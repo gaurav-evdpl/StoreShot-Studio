@@ -96,7 +96,7 @@ platform :ios do
     upload_to_testflight(
       api_key: api_key,
       app_identifier: app_id(variant),
-      changelog: release_notes("qa", version, build_number),
+      changelog: release_notes("qa"),
       groups: auto_distributed ? nil : [INTERNAL_GROUP],
       distribute_external: false,
       submit_beta_review: false,                 # internal testers need no Beta App Review (and no Beta App Description)
@@ -143,7 +143,7 @@ platform :ios do
       skip_binary_upload: true,
       skip_screenshots: true,
       metadata_path: empty_metadata,        # only "What's New" is changed; the listing stays as it is
-      release_notes: { "default" => release_notes("main", build.app_version, build.version) },
+      release_notes: { "default" => release_notes("main") },
       submit_for_review: true,
       automatic_release: false,
       run_precheck_before_submit: false,
@@ -339,7 +339,7 @@ def distribute_external_build(variant, build, api_key)
     app_platform: "ios",
     app_version: build.app_version,
     build_number: build.version,
-    changelog: release_notes("staging", build.app_version, build.version),
+    changelog: release_notes("staging"),
     groups: [EXTERNAL_GROUP],
     distribute_external: true,
     notify_external_testers: true
@@ -421,50 +421,40 @@ def next_build_number(api_key, variant)
   chosen.to_s
 end
 
-# Prints the links for this stage and adds them to the GitHub Actions run summary.
+# Writes build/release.json: the links for this stage, the one testers need first. scripts/announce_release.rb
+# shows them in the log, the run summary and the merged PR.
 # A problem here must never fail a release that already went through.
 def report_links(stage, variant, api_key, version, build_number, group_name: nil)
   Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
   app = Spaceship::ConnectAPI::App.find(app_id(variant))
-  id = app.id
-  asc = "https://appstoreconnect.apple.com/apps/#{id}"
+  asc = "https://appstoreconnect.apple.com/apps/#{app.id}"
+  testflight_app = ["Open in TestFlight", "https://beta.itunes.apple.com/v1/app/#{app.id}"]
+  builds = ["Builds in App Store Connect (team only)", "#{asc}/testflight/ios"]
 
-  title, rows =
+  title, next_step, links =
     case stage
     when "qa"
-      ["QA: build uploaded to #{group_name} (internal)", [
-        ["TestFlight app (testers tap this on their iPhone)", "https://beta.itunes.apple.com/v1/app/#{id}"],
-        ["Builds in App Store Connect", "#{asc}/testflight/ios"]
-      ]]
+      ["🧪 QA build is ready for internal testers",
+       "Open the link on your iPhone and tap Update. Only testers in #{group_name} can see this build.",
+       [testflight_app, builds]]
     when "staging"
       group = app.get_beta_groups.find { |g| g.name == group_name }
-      links = [
-        ["TestFlight app (testers tap this on their iPhone)", "https://beta.itunes.apple.com/v1/app/#{id}"],
-        ["Builds and Beta App Review status", "#{asc}/testflight/ios"]
-      ]
-      links << ["Public join link for #{group_name}", group.public_link] if group&.public_link_enabled && !group.public_link.to_s.empty?
-      ["Staging: build sent to #{group_name} (external), submitted for Beta App Review", links]
+      public_link = group.public_link if group&.public_link_enabled && !group.public_link.to_s.empty?
+      ["🚀 Staging build was sent to external testers",
+       "The build can be installed once Apple approves it in Beta App Review.",
+       [(["Join the beta on TestFlight", public_link] if public_link), testflight_app, builds].compact]
     else
-      ["Main: submitted to App Store review (manual release)", [
-        ["App Store version and review status", "#{asc}/distribution/ios/version/inflight"],
-        ["Same build in TestFlight", "#{asc}/testflight/ios"]
-      ]]
+      ["🍎 Submitted to App Store review",
+       "After Apple approves it, release it by hand in App Store Connect.",
+       [["App Store version and review status (team only)", "#{asc}/distribution/ios/version/inflight"], builds]]
     end
 
-  UI.success("#{title} | #{version} (#{build_number})")
-  rows.each { |label, url| UI.success("  #{label}: #{url}") }
-
-  summary = ENV["GITHUB_STEP_SUMMARY"].to_s
-  unless summary.empty?
-    File.open(summary, "a") do |f|
-      f.puts "### #{title}"
-      f.puts ""
-      f.puts "Version **#{version}**, build **#{build_number}**"
-      f.puts ""
-      rows.each { |label, url| f.puts "- [#{label}](#{url})" }
-      f.puts ""
-    end
-  end
+  UI.success("#{title} | #{version} (#{build_number}) | #{links.first.last}")
+  FileUtils.mkdir_p(File.join(ROOT, "build"))
+  File.write(File.join(ROOT, "build", "release.json"), JSON.pretty_generate(
+    title: title, version: version, build: build_number, next_step: next_step,
+    links: links.map { |label, url| { label: label, url: url } }
+  ))
 rescue StandardError => e
   UI.important("Could not build TestFlight links: #{e.message}")
 end
@@ -485,16 +475,15 @@ def find_build(variant, number, api_key)
   build
 end
 
-# Notes text: PR summary written by the workflow + a footer. Apple caps the field at 4000 characters.
-def release_notes(stage, version, build_number)
+# Notes text written by scripts/release_notes.rb, or a default when there is none. TestFlight shows the version and
+# build number itself. Apple caps the field at 4000 characters.
+def release_notes(stage)
   file = ENV["RELEASE_NOTES_FILE"].to_s
-  summary = (!file.empty? && File.exist?(file) ? File.read(file, encoding: "UTF-8") : "").strip
-  return (summary.empty? ? "Bug fixes and improvements." : summary[0, 4000]) if stage == "main"
-  sha = ENV["GIT_SHA"].to_s[0, 7]
-  footer = "#{version} (#{build_number}) · #{stage}#{sha.empty? ? '' : " @ #{sha}"}"
-  room = 4000 - footer.length - 2
-  summary = summary[0, room - 1].rstrip + "…" if summary.length > room
-  summary.empty? ? footer : "#{summary}\n\n#{footer}"
+  notes = (!file.empty? && File.exist?(file) ? File.read(file, encoding: "UTF-8") : "").strip
+  if notes.empty?
+    return stage == "main" ? "We fixed some bugs and made small improvements to the app. Thank you for using it!" : "Please use the app as usual and send feedback if something looks wrong."
+  end
+  notes.length > 4000 ? "#{notes[0, 3999].rstrip}…" : notes
 end
 
 CLOSED_VERSION_STATES = %w[
