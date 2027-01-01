@@ -31,6 +31,11 @@ public enum AppTab: String, CaseIterable, Identifiable, Hashable {
 
 public struct GlassTabBar: View {
     @Binding public var selectedTab: AppTab
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var selectionNamespace
+    @State private var barWidth: CGFloat = 0
+    /// Counts the times each tab was selected, so only the new tab's icon bounces.
+    @State private var bounceCounts: [AppTab: Int] = [:]
     
     public init(selectedTab: Binding<AppTab>) {
         self._selectedTab = selectedTab
@@ -74,6 +79,8 @@ public struct GlassTabBar: View {
                         Image(systemName: isSelected ? tab.activeIconName : tab.iconName)
                             .font(.system(size: 18, weight: .semibold))
                             .symbolRenderingMode(.monochrome)
+                            .contentTransition(.symbolEffect(.replace))
+                            .symbolEffect(.bounce, value: bounceCounts[tab, default: 0])
                             .foregroundStyle(
                                 isSelected
                                     ? DesignTokens.Colors.primary
@@ -92,22 +99,9 @@ public struct GlassTabBar: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
                     .background {
-                        RoundedRectangle(cornerRadius: 15)
-                            .fill(
-                                isSelected
-                                    ? DesignTokens.Colors.primaryContainer.opacity(0.22)
-                                    : Color.clear
-                            )
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 15)
-                                    .strokeBorder(
-                                        isSelected
-                                            ? DesignTokens.Colors.primary.opacity(0.2)
-                                            : Color.clear,
-                                        lineWidth: 0.8
-                                    )
-                            }
-                            .padding(.horizontal, 3)
+                        if isSelected {
+                            selectionHighlight
+                        }
                     }
                     .contentShape(
                         RoundedRectangle(cornerRadius: DesignTokens.Radii.xl)
@@ -121,6 +115,49 @@ public struct GlassTabBar: View {
                 )
             }
         }
+        .animation(
+            reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.8),
+            value: selectedTab
+        )
+        .onChange(of: selectedTab) { _, tab in
+            guard !reduceMotion else { return }
+            bounceCounts[tab, default: 0] += 1
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            barWidth = width
+        }
+        // High priority so a swipe is not also read as a tap on the tab it started on.
+        .highPriorityGesture(slideToSelect)
+    }
+
+    /// One shared highlight, so it slides to the newly selected tab.
+    private var selectionHighlight: some View {
+        RoundedRectangle(cornerRadius: 15)
+            .fill(DesignTokens.Colors.primaryContainer.opacity(0.22))
+            .overlay {
+                RoundedRectangle(cornerRadius: 15)
+                    .strokeBorder(
+                        DesignTokens.Colors.primary.opacity(0.2),
+                        lineWidth: 0.8
+                    )
+            }
+            .padding(.horizontal, 3)
+            .matchedGeometryEffect(id: "tab-selection", in: selectionNamespace)
+    }
+
+    private var slideToSelect: some Gesture {
+        DragGesture(minimumDistance: 8)
+            .onChanged { value in
+                guard barWidth > 0 else { return }
+                let tabs = AppTab.allCases
+                let position = Int(value.location.x / barWidth * CGFloat(tabs.count))
+                let tab = tabs[min(max(position, 0), tabs.count - 1)]
+                if selectedTab != tab {
+                    selectedTab = tab
+                }
+            }
     }
 
     private var fallbackTabBar: some View {

@@ -11,7 +11,9 @@ public struct AppTabView: View {
     public var body: some View {
         @Bindable var router = env.router
         
-        Group {
+        // A real container, not a Group: Group copies the modifiers onto each
+        // screen, which rebuilds the tab bar on every switch and stops it animating.
+        ZStack {
             switch router.selectedTab {
             case .projects:
                 ProjectsHomeView()
